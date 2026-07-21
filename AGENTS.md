@@ -12,6 +12,8 @@ It is not used to prepare upstream LADX disassembly changes.
   documentation on RL branches.
 - Preserve `examples/manual_debug_viewer.py` and `examples/random_agent.py` as
   standalone debugging and smoke-test entry points.
+- Preserve project artwork under `assets/` and the generated/narrative API
+  documentation under `docs/api_reference.*` and `docs/pydoc/`.
 - Append implementation and experiment milestones to `docs/progress.md`.
 - Treat `.venv/`, `.vendor/`, `runs/`, replay, checkpoints, RAM dumps, and
   screenshots as ignored local working data unless explicitly requested.

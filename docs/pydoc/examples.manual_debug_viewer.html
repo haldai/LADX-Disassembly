@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module examples.manual_debug_viewer</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="examples.html" class="white">examples</a>.manual_debug_viewer</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/examples/manual_debug_viewer.py">/home/daiwz/MyProjects/LADX-Disassembly/examples/manual_debug_viewer.py</a></td></tr></table>
+    <p><span class="code">Manual&nbsp;PyBoy&nbsp;runner&nbsp;with&nbsp;live&nbsp;LADX&nbsp;room&nbsp;tile/<a href="builtins.html#object">object</a>&nbsp;and&nbsp;state&nbsp;windows.<br>
+&nbsp;<br>
+This&nbsp;entry&nbsp;point&nbsp;intentionally&nbsp;uses&nbsp;PyBoy&nbsp;directly&nbsp;instead&nbsp;of&nbsp;the&nbsp;Gymnasium<br>
+wrapper&nbsp;so&nbsp;a&nbsp;human&nbsp;can&nbsp;play&nbsp;in&nbsp;the&nbsp;main&nbsp;emulator&nbsp;window&nbsp;while&nbsp;the&nbsp;side&nbsp;windows<br>
+show&nbsp;interpretable&nbsp;state.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="argparse.html">argparse</a><br>
+<a href="json.html">json</a><br>
+</td><td class="multicolumn"><a href="queue.html">queue</a><br>
+<a href="tkinter.scrolledtext.html">tkinter.scrolledtext</a><br>
+</td><td class="multicolumn"><a href="time.html">time</a><br>
+<a href="tkinter.html">tkinter</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="examples.manual_debug_viewer.html#DebugViewerApp">DebugViewerApp</a>
+</dt><dt class="heading-text"><a href="examples.manual_debug_viewer.html#ManualDebugApp">ManualDebugApp</a>
+</dt><dt class="heading-text"><a href="examples.manual_debug_viewer.html#PyBoyMemoryAdapter">PyBoyMemoryAdapter</a>
+</dt><dt class="heading-text"><a href="examples.manual_debug_viewer.html#SpriteMapWindow">SpriteMapWindow</a>
+</dt><dt class="heading-text"><a href="examples.manual_debug_viewer.html#StateWindow">StateWindow</a>
+</dt><dt class="heading-text"><a href="examples.manual_debug_viewer.html#TileMapWindow">TileMapWindow</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="DebugViewerApp">class <strong>DebugViewerApp</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#DebugViewerApp">DebugViewerApp</a>(state_queue:&nbsp;Any,&nbsp;stop_event:&nbsp;Any,&nbsp;state_update_ms:&nbsp;int)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="DebugViewerApp-__init__"><strong>__init__</strong></a>(self, state_queue: Any, stop_event: Any, state_update_ms: int) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="DebugViewerApp-close"><strong>close</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="DebugViewerApp-run"><strong>run</strong></a>(self) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ManualDebugApp">class <strong>ManualDebugApp</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ManualDebugApp">ManualDebugApp</a>(args:&nbsp;argparse.Namespace)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ManualDebugApp-__init__"><strong>__init__</strong></a>(self, args: argparse.Namespace) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ManualDebugApp-close"><strong>close</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="ManualDebugApp-run"><strong>run</strong></a>(self) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyBoyMemoryAdapter">class <strong>PyBoyMemoryAdapter</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#PyBoyMemoryAdapter">PyBoyMemoryAdapter</a>(pyboy:&nbsp;PyBoy)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Expose&nbsp;PyBoy&nbsp;memory&nbsp;through&nbsp;the&nbsp;small&nbsp;backend&nbsp;surface&nbsp;used&nbsp;by&nbsp;extractors.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="PyBoyMemoryAdapter-__init__"><strong>__init__</strong></a>(self, pyboy: PyBoy) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-advance"><strong>advance</strong></a>(self, frames: int) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-close"><strong>close</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-load_state"><strong>load_state</strong></a>(self, data: bytes) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-press"><strong>press</strong></a>(self, buttons) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-read_bytes"><strong>read_bytes</strong></a>(self, address: int, length: int) -&gt; bytes</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-read_u16"><strong>read_u16</strong></a>(self, address: int, *, endian: str = 'little') -&gt; int</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-read_u8"><strong>read_u8</strong></a>(self, address: int) -&gt; int</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-release_all"><strong>release_all</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-reset"><strong>reset</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-save_state"><strong>save_state</strong></a>(self) -&gt; bytes</dt></dl>
+
+<dl><dt><a name="PyBoyMemoryAdapter-screen_rgb"><strong>screen_rgb</strong></a>(self)</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>buttons</strong> = ('UP', 'DOWN', 'LEFT', 'RIGHT', 'A', 'B', 'START', 'SELECT')</dl>
+
+<dl><dt><strong>platform</strong> = 'gbc'</dl>
+
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SpriteMapWindow">class <strong>SpriteMapWindow</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SpriteMapWindow">SpriteMapWindow</a>(root:&nbsp;tk.Tk)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="SpriteMapWindow-__init__"><strong>__init__</strong></a>(self, root: tk.Tk) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="SpriteMapWindow-update"><strong>update</strong></a>(self, entities: list[dict[str, Any]], player: dict[str, Any]) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="StateWindow">class <strong>StateWindow</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#StateWindow">StateWindow</a>(root:&nbsp;tk.Tk)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="StateWindow-__init__"><strong>__init__</strong></a>(self, root: tk.Tk) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="StateWindow-update"><strong>update</strong></a>(self, state: dict[str, Any]) -&gt; None</dt></dl>
+
+<dl><dt><a name="StateWindow-update_text"><strong>update_text</strong></a>(self, text: str) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="TileMapWindow">class <strong>TileMapWindow</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#TileMapWindow">TileMapWindow</a>(root:&nbsp;tk.Tk)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="TileMapWindow-__init__"><strong>__init__</strong></a>(self, root: tk.Tk) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="TileMapWindow-update"><strong>update</strong></a>(
+    self,
+    objects_runtime: list[int] | None,
+    object_summary: list[dict[str, Any]] | None = None
+) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-main"><strong>main</strong></a>() -&gt; int</dt></dl>
+ <dl><dt><a name="-parse_args"><strong>parse_args</strong></a>() -&gt; argparse.Namespace</dt></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>CELL_SIZE</strong> = 32<br>
+<strong>DEFAULT_DEBUG_UPDATE_MS</strong> = 100<br>
+<strong>DEFAULT_ROM_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/rom/ladx.gbc')<br>
+<strong>DEFAULT_STATE_UPDATE_MS</strong> = 100<br>
+<strong>DEFAULT_SYMBOL_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/symbols/ladx.sym')<br>
+<strong>DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/states/tail_cave_room2.state')<br>
+<strong>PROJECT_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')<br>
+<strong>QUEUE_POLL_MS</strong> = 16<br>
+<strong>ROOM_COLS</strong> = 16<br>
+<strong>ROOM_ROWS</strong> = 8<br>
+<strong>VISIBLE_COLS</strong> = 10</td></tr></table>
+</body></html>

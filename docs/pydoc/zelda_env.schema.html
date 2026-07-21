@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module zelda_env.schema</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="zelda_env.html" class="white">zelda_env</a>.schema</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/schema.py">/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/schema.py</a></td></tr></table>
+    <p><span class="code">Versioned&nbsp;stable&nbsp;semantic-state&nbsp;contract&nbsp;for&nbsp;Zelda&nbsp;environments.</span></p>
+<p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-assert_state_schema"><strong>assert_state_schema</strong></a>(state: Mapping[str, Any]) -&gt; None</dt></dl>
+ <dl><dt><a name="-complete_ladx_state"><strong>complete_ladx_state</strong></a>(state: dict[str, Any]) -&gt; dict[str, Any]</dt><dd><span class="code">Zero-fill&nbsp;any&nbsp;missing&nbsp;v3&nbsp;fields&nbsp;without&nbsp;overwriting&nbsp;extracted&nbsp;values.</span></dd></dl>
+ <dl><dt><a name="-empty_ladx_state"><strong>empty_ladx_state</strong></a>(*, backend: str = 'unknown') -&gt; dict[str, Any]</dt><dd><span class="code">Return&nbsp;a&nbsp;complete&nbsp;schema-v3&nbsp;state&nbsp;with&nbsp;stable&nbsp;types&nbsp;and&nbsp;lengths.</span></dd></dl>
+ <dl><dt><a name="-validate_state_schema"><strong>validate_state_schema</strong></a>(state: Mapping[str, Any]) -&gt; list[str]</dt><dd><span class="code">Return&nbsp;structural&nbsp;schema&nbsp;violations;&nbsp;an&nbsp;empty&nbsp;list&nbsp;means&nbsp;valid&nbsp;v3&nbsp;state.</span></dd></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>DUNGEON_COUNT</strong> = 9<br>
+<strong>DUNGEON_ITEM_FIELD_COUNT</strong> = 5<br>
+<strong>ENTITY_SLOT_COUNT</strong> = 16<br>
+<strong>INVENTORY_SLOT_COUNT</strong> = 12<br>
+<strong>Mapping</strong> = typing.Mapping<br>
+<strong>ROOM_OBJECT_AREA_COUNT</strong> = 256<br>
+<strong>ROOM_OBJECT_COUNT</strong> = 239<br>
+<strong>SCHEMA_NAME</strong> = 'zelda.semantic_state'<br>
+<strong>SCHEMA_VERSION</strong> = 3</td></tr></table>
+</body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: package zelda_env.games.ladx</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="zelda_env.html" class="white">zelda_env</a>.<a href="zelda_env.games.html" class="white">games</a>.ladx</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/games/ladx/__init__.py">/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/games/ladx/__init__.py</a></td></tr></table>
+    <p><span class="code">Link's&nbsp;Awakening&nbsp;DX&nbsp;support.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Package Contents</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="zelda_env.games.ladx.constants.html">constants</a><br>
+<a href="zelda_env.games.ladx.memory_map.html">memory_map</a><br>
+</td><td class="multicolumn"><a href="zelda_env.games.ladx.state_extractor.html">state_extractor</a><br>
+<a href="zelda_env.games.ladx.static_names.html">static_names</a><br>
+</td><td class="multicolumn"><a href="zelda_env.games.ladx.symbols.html">symbols</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="zelda_env.games.ladx.state_extractor.html#LadxStateExtractor">zelda_env.games.ladx.state_extractor.LadxStateExtractor</a>
+</dt><dt class="heading-text"><a href="zelda_env.games.ladx.symbols.html#SymbolTable">zelda_env.games.ladx.symbols.SymbolTable</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="LadxStateExtractor">class <strong>LadxStateExtractor</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#LadxStateExtractor">LadxStateExtractor</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;symbols:&nbsp;<a href="#SymbolTable">SymbolTable</a>&nbsp;|&nbsp;None&nbsp;=&nbsp;None,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;*,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;repo_root:&nbsp;str&nbsp;|&nbsp;Path&nbsp;=&nbsp;'.'<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Maps&nbsp;LADX-specific&nbsp;memory&nbsp;symbols&nbsp;into&nbsp;the&nbsp;shared&nbsp;Zelda&nbsp;state&nbsp;schema.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="LadxStateExtractor-__init__"><strong>__init__</strong></a>(
+    self,
+    symbols: SymbolTable | None = None,
+    *,
+    repo_root: str | Path = '.'
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="LadxStateExtractor-extract"><strong>extract</strong></a>(self, backend: EmulatorBackend) -&gt; dict[str, Any]</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SymbolTable">class <strong>SymbolTable</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SymbolTable">SymbolTable</a>(symbols:&nbsp;dict[str,&nbsp;Symbol])&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Name-to-address&nbsp;lookup&nbsp;for&nbsp;LADX&nbsp;symbols.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="SymbolTable-__contains__"><strong>__contains__</strong></a>(self, name: str) -&gt; bool</dt></dl>
+
+<dl><dt><a name="SymbolTable-__init__"><strong>__init__</strong></a>(self, symbols: dict[str, Symbol]) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="SymbolTable-get"><strong>get</strong></a>(self, name: str, default: int | None = None) -&gt; int | None</dt></dl>
+
+<dl><dt><a name="SymbolTable-resolve"><strong>resolve</strong></a>(self, name: str) -&gt; int</dt></dl>
+
+<hr>
+Class methods defined here:<br>
+<dl><dt><a name="SymbolTable-from_sym_file"><strong>from_sym_file</strong></a>(path: str | Path) -&gt; 'SymbolTable'</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>__all__</strong> = ['LadxStateExtractor', 'SymbolTable']</td></tr></table>
+</body></html>

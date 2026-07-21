@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module zelda_env.wrappers</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="zelda_env.html" class="white">zelda_env</a>.wrappers</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/wrappers.py">/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/wrappers.py</a></td></tr></table>
+    <p><span class="code">Gymnasium&nbsp;wrappers&nbsp;for&nbsp;diagnostics&nbsp;and&nbsp;trajectory&nbsp;capture.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="json.html">json</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="zelda_env.wrappers.html#InfoStateRecorder">InfoStateRecorder</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="InfoStateRecorder">class <strong>InfoStateRecorder</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#InfoStateRecorder">InfoStateRecorder</a>(env,&nbsp;output_path:&nbsp;str&nbsp;|&nbsp;Path,&nbsp;*,&nbsp;state_mode:&nbsp;str&nbsp;=&nbsp;'full')&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Record&nbsp;action,&nbsp;reward,&nbsp;and&nbsp;semantic&nbsp;state&nbsp;to&nbsp;JSONL.<br>
+&nbsp;<br>
+This&nbsp;wrapper&nbsp;intentionally&nbsp;does&nbsp;not&nbsp;alter&nbsp;observations.&nbsp;The&nbsp;agent&nbsp;still&nbsp;sees<br>
+pixels&nbsp;only;&nbsp;the&nbsp;recorder&nbsp;persists&nbsp;`info["state"]`&nbsp;for&nbsp;offline&nbsp;analysis.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="InfoStateRecorder-__getattr__"><strong>__getattr__</strong></a>(self, name: str) -&gt; Any</dt></dl>
+
+<dl><dt><a name="InfoStateRecorder-__init__"><strong>__init__</strong></a>(self, env, output_path: str | Path, *, state_mode: str = 'full') -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="InfoStateRecorder-close"><strong>close</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="InfoStateRecorder-render"><strong>render</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="InfoStateRecorder-reset"><strong>reset</strong></a>(self, *args, **kwargs)</dt></dl>
+
+<dl><dt><a name="InfoStateRecorder-step"><strong>step</strong></a>(self, action: int)</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-compact_v2_state"><strong>compact_v2_state</strong></a>(state: dict[str, Any]) -&gt; dict[str, Any]</dt><dd><span class="code">Return&nbsp;a&nbsp;smaller&nbsp;reward/debug-oriented&nbsp;state&nbsp;snapshot.<br>
+&nbsp;<br>
+The&nbsp;compact&nbsp;form&nbsp;keeps&nbsp;the&nbsp;v2&nbsp;`map`&nbsp;and&nbsp;`sprites`&nbsp;shape&nbsp;but&nbsp;drops&nbsp;raw&nbsp;memory<br>
+tables&nbsp;and&nbsp;disabled&nbsp;sprite&nbsp;slots,&nbsp;which&nbsp;keeps&nbsp;JSONL&nbsp;trajectories&nbsp;manageable.</span></dd></dl>
+</td></tr></table>
+</body></html>

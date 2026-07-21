@@ -1,0 +1,506 @@
+---
+title: Zelda RL Python API Reference
+subtitle: Standalone environment, semantic schema, rewards, training, and visualization
+author: Zelda RL Project
+lang: en
+---
+
+![Zelda RL architecture comic](../assets/zelda-rl-architecture-comic.png)
+
+# Purpose and generated formats
+
+This reference explains the Python API of the standalone Zelda reinforcement-learning project. It is written for people changing observations, actions, rewards, tasks, emulator backends, DreamerV3 training, or debugging tools. The exact semantic field contract remains in [state_schema.md](state_schema.md), while experiment-oriented instructions remain in [training.md](training.md).
+
+The documentation build produces three complementary artifacts:
+
+- `docs/api_reference.md`: reviewable narrative source;
+- `docs/api_reference.html`: single-page browsable reference;
+- `docs/api_reference.pdf`: portable version of the same reference;
+- `docs/pydoc/index.html`: standard-library pydoc pages generated directly from every project module and docstring.
+
+Regenerate all outputs with the existing project environment:
+
+```bash
+.venv/bin/python docs/generate_api_docs.py
+```
+
+The generator imports every documented module. An import error fails the build so broken or missing API pages cannot pass silently.
+
+# Runtime architecture
+
+The dependency direction is deliberately one-way:
+
+```text
+game/rom + game/symbols + save state
+                 |
+                 v
+       PyBoyBackend / EmulatorBackend
+                 |
+                 v
+     LadxStateExtractor -> schema v3 state in info["state"]
+                 |
+                 v
+ ZeldaEnv -> task wrapper -> optional SchemaObservationWrapper
+                 |
+                 v
+ Gymnasium reset/step API -> ZeldaEmbodiedEnv -> DreamerV3
+                 |
+                 +-> replay -> training -> checkpoint
+                 |
+                 +-> evaluator / checkpoint viewer / recorder
+```
+
+The base environment returns native `160 x 144 x 3` RGB pixels. The Tail Cave task resizes them to `64 x 64 x 3`. Semantic memory-derived state is always available in `info["state"]`; it enters the policy observation only when an explicit semantic or hybrid `ObservationConfig` is installed.
+
+# Minimal environment lifecycle
+
+```python
+from zelda_env.observations import ObservationConfig
+from zelda_env.tasks import make_tail_cave_room2_env
+
+env = make_tail_cave_room2_env(
+    observation_config=ObservationConfig.pixel_only(),
+)
+try:
+    observation, info = env.reset(seed=0)
+    assert env.observation_space.contains(observation)
+
+    terminated = truncated = False
+    while not (terminated or truncated):
+        action = env.action_space.sample()
+        observation, reward, terminated, truncated, info = env.step(action)
+        state = info["state"]
+        terms = info["reward_terms"]
+        task = info["task"]
+finally:
+    env.close()
+```
+
+`terminated` means success, death, room departure, or another task terminal state. `truncated` means the time limit was reached. Consumers must not collapse the distinction before computing bootstrapping targets.
+
+# Package map
+
+| Module | Responsibility |
+| --- | --- |
+| `zelda_env.actions` | Stable logical action tables and discrete Gymnasium action spaces. |
+| `zelda_env.backends` | Emulator-neutral protocol plus the PyBoy implementation. |
+| `zelda_env.env` | Base Gymnasium lifecycle, native pixels, semantic `info`, and reward callback. |
+| `zelda_env.games.ladx` | LADX symbols, memory fields, frozen names, and semantic extraction. |
+| `zelda_env.schema` | Whole-game schema v3 defaults, completion, and structural validation. |
+| `zelda_env.observations` | Pixel, semantic, and hybrid fixed-shape policy inputs. |
+| `zelda_env.rewards` | Schema-based configurable reward factory and named terms. |
+| `zelda_env.tasks.tail_cave_room2` | Current task, action subset, reward, reset checks, and success logic. |
+| `zelda_env.wrappers` | JSONL semantic trajectory recording. |
+| `training.dreamerv3_tail_cave_r2` | Embodied adapter, bootstrap, prefill, launcher, evaluation, and viewer. |
+| `examples` | Minimal random agent and manual semantic debugger. |
+
+# Actions: `zelda_env.actions`
+
+## `ActionSpec`
+
+```python
+ActionSpec(name: str, buttons: frozenset[str])
+```
+
+An immutable logical action. `name` is the experiment-stable label used in logs and viewers. `buttons` is a simultaneous platform-neutral button set such as `frozenset({"UP", "B"})`.
+
+Action indices are part of checkpoint compatibility. Reordering, inserting, or deleting entries changes policy meaning even when the action-space size remains the same. Start a new run after changing a table.
+
+## `define_action_space(actions)`
+
+Validates that an action table is non-empty, has unique names, and contains only supported logical buttons, then returns `gymnasium.spaces.Discrete(len(actions))`.
+
+## `buttons_for_action(action, actions)`
+
+Returns the button set for an integer index. Invalid indices raise `IndexError`; non-integer-like inputs fail during conversion at the caller boundary.
+
+The general `DEFAULT_ACTIONS` table contains single buttons and direction-plus-action combinations. `TAIL_CAVE_ROOM2_ACTIONS` is a smaller task-specific ten-action table focused on movement and shield pushes.
+
+# Emulator contract: `zelda_env.backends`
+
+## `EmulatorBackend`
+
+`EmulatorBackend` is a runtime-checkable `Protocol`. A future Game Boy, SNES, Libretro, BizHawk, or remote emulator adapter must provide:
+
+| Member | Contract |
+| --- | --- |
+| `platform` | Stable platform label. |
+| `buttons` | Tuple of supported physical button names. |
+| `reset()` | Reset emulator execution state. |
+| `press(buttons)` | Apply a complete set of currently pressed buttons. |
+| `release_all()` | Release every pressed button. |
+| `advance(frames)` | Advance exactly the requested emulator frame count. |
+| `read_u8(address)` | Read one unsigned memory byte. |
+| `read_u16(address, endian="little")` | Read a 16-bit value with explicit byte order. |
+| `read_bytes(address, length)` | Read a contiguous byte sequence. |
+| `save_state()` | Return an opaque serialized emulator state. |
+| `load_state(data)` | Restore an opaque state produced by a compatible backend/version. |
+| `screen_rgb()` | Return the current RGB frame. |
+| `close()` | Release emulator and window resources. |
+
+## `PyBoyBackend`
+
+```python
+PyBoyBackend(rom_path, *, sym_path=None, window="null", cgb=True)
+```
+
+This implementation translates logical buttons to PyBoy events, advances frames, exposes memory reads, serializes save states through in-memory byte streams, and returns NumPy-compatible RGB frames. Use `window="null"` for training and an interactive PyBoy window only for manual debugging.
+
+# Base Gymnasium environment: `zelda_env.env`
+
+## `ZeldaEnv`
+
+```python
+ZeldaEnv(
+    *, game="ladx", backend="pyboy", rom_path,
+    sym_path=None, initial_state_path=None, render_mode=None,
+    frame_skip=4, max_episode_steps=None, reward_fn=None,
+    actions=DEFAULT_ACTIONS, repo_root=None,
+)
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `rom_path` | Required compiled game binary. No assembly source is consulted. |
+| `sym_path` | Compiled RGBDS symbol map used to translate names to addresses. |
+| `initial_state_path` | Optional deterministic reset state, cached as bytes during construction. |
+| `frame_skip` | Emulator frames advanced per agent action. |
+| `max_episode_steps` | Optional base time limit; task wrappers may own this instead. |
+| `reward_fn` | Callback `(previous_info, info, action) -> (reward, terms)`. |
+| `actions` | Ordered tuple of `ActionSpec` values. |
+| `repo_root` | Compatibility path for symbol discovery; normally unnecessary with explicit assets. |
+
+### `reset(seed=None, options=None)`
+
+Resets PyBoy, then loads either `options["state"]` or the configured initial-state bytes. The per-call option takes precedence and must contain backend-compatible serialized bytes. Returns native RGB pixels and an info dictionary. Emulator save states dominate the initial world state; Gymnasium seeding affects wrapper/agent randomness rather than making emulator memory stochastic.
+
+### `step(action)`
+
+Resolves the discrete action, presses its buttons, advances `frame_skip` frames, releases buttons, extracts the next semantic state, evaluates the reward callback, and returns:
+
+```python
+(observation, float_reward, terminated, truncated, info)
+```
+
+The base environment terminates on zero player health. Task wrappers can replace or extend terminal logic.
+
+### `info` contract
+
+```python
+{
+    "state": {...},
+    "reward_terms": {"step": -0.001, ...},
+    "events": {"action": 3, "elapsed_steps": 42},
+}
+```
+
+`state` follows schema v3. `reward_terms` makes the scalar reward auditable. `events.action` is the applied index, which is useful when a policy viewer is displaying both the action just applied and the next selected action.
+
+# Symbols and semantic extraction: `zelda_env.games.ladx`
+
+## `Symbol` and `SymbolTable`
+
+`Symbol(name, address, bank)` stores one compiled RGBDS symbol. `SymbolTable.from_sym_file(path)` parses `BB:AAAA name` lines. `resolve(name)` raises a descriptive `KeyError` for an unknown required symbol; `get(name, default)` supports optional fields.
+
+`default_ladx_symbol_table(repo_root)` checks `game/symbols/ladx.sym` first and the historical root location second. The isolated runtime uses the compiled symbol file and does not parse assembly.
+
+## `LadxStateExtractor`
+
+```python
+LadxStateExtractor(symbols=None, *, repo_root=".")
+state = extractor.extract(backend)
+```
+
+The extractor reads named memory locations through `EmulatorBackend`, assembles map/player/inventory/sprite/progress/effect/flag sections, applies frozen entity/object display names, calls schema completion, and returns a JSON-serializable state. All 16 sprite slots remain stable even when disabled; this prevents list reordering from changing feature identity.
+
+Treat numeric IDs and raw/private entity values as game-version-specific. Public cross-task reward code should prefer the stable schema path and use IDs only when the intended LADX behavior has been verified.
+
+# Whole-game state contract: `zelda_env.schema`
+
+## `empty_ladx_state(backend="unknown")`
+
+Returns a complete zero/default schema-v3 state with all fixed tables and slot keys present. Use it in tests, synthetic transitions, or a new extractor implementation.
+
+## `complete_ladx_state(state)`
+
+Fills missing schema-v3 sections without overwriting extracted values and refreshes compatibility aliases. This is a migration/completion helper, not a substitute for extracting meaningful fields.
+
+## `validate_state_schema(state)` and `assert_state_schema(state)`
+
+`validate_state_schema` returns every structural violation as a list of strings. `assert_state_schema` raises when that list is non-empty. Validation covers fixed table lengths, required mappings, every sprite slot, and stable numeric sections.
+
+Validate the entire checked-in corpus with:
+
+```bash
+.venv/bin/python -m zelda_env.validate_states
+```
+
+The complete path-by-path contract, units, aliases, and extension rules live in [state_schema.md](state_schema.md). Schema changes require a version increment, default values, extractor updates, observation decisions, corpus validation, and documentation.
+
+# Policy inputs: `zelda_env.observations`
+
+## `ObservationConfig`
+
+`ObservationConfig` is the single design surface for policy input. It has group switches for pixels, map location, tiles, object counts, player, inventory, sprites, progress, effects, flags, and room-status tables. Shape controls include `image_size`, `map_shape`, `max_sprites`, and `inventory_slots`.
+
+Presets:
+
+- `ObservationConfig.pixel_only()` — current training default;
+- `ObservationConfig.semantic_only()` — all stable numeric semantic groups;
+- `ObservationConfig.hybrid()` — pixels plus all semantic groups;
+- `observation_config_for_mode("pixels" | "semantic" | "hybrid")` — CLI-facing selection.
+
+Set `strict=True` while developing an extractor so missing scalar paths raise immediately. Production cross-game configurations may use zero filling deliberately. With `normalize=True`, numeric values are `float32` and scaled to documented ranges.
+
+## `define_input_space(config)`
+
+Returns the exact `gymnasium.spaces.Dict` for a configuration. Default full semantic/hybrid shapes are:
+
+| Key | Shape | Meaning |
+| --- | ---: | --- |
+| `image` | `(64, 64, 3)` | Nearest-neighbor RGB pixels. |
+| `map` | `(6,)` | Location/scroll features. |
+| `map_tiles` | `(8, 16)` | Ordered runtime room objects/tiles. |
+| `map_tile_mask` | `(8, 16)` | Valid entries versus padding. |
+| `map_objects` | `(256,)` | Object-ID histogram. |
+| `player` | `(19,)` | Position, motion, direction, health, resource features. |
+| `inventory` | `(26,)` | Equipped items, upgrades, keys, consumables, selection. |
+| `inventory_slots` | `(12,)` | Stable inventory slot IDs. |
+| `sprites` | `(16, 45)` | Stable slot-by-feature tensor. |
+| `sprite_mask` | `(16,)` | Enabled slots. |
+| `progress` | `(33,)` | Health/currency/keys/quest/spawn/equipment. |
+| `instruments` | `(8,)` | Instrument collection state. |
+| `dungeon_items` | `(9, 5)` | Per-dungeon item flags. |
+| `photos` | `(12,)` | Photo collection flags. |
+| `effects` | `(20,)` | Transient combat/resource effects. |
+| `flags` | `(7,)` | Gameplay-flow counters and flags. |
+| `room_status` | `(4, 256)` | Overworld, two indoor banks, Color Dungeon. |
+| `room_status_mask` | `(4, 256)` | Valid table cells; Color Dungeon uses 32. |
+
+## `encode_input(pixels, state_or_info, config)`
+
+Accepts either the semantic state itself or an info dictionary containing `state`. It resizes pixels, resolves documented dotted paths, pads fixed tensors, creates masks, encodes sprite categories, converts signed velocities, and returns a dictionary guaranteed to match `define_input_space` when the inputs are valid.
+
+## `SchemaObservationWrapper`
+
+Wraps any compatible Gymnasium environment and transforms only the observation. It preserves the original reward, termination flags, and info dictionary. Always assert `env.observation_space.contains(observation)` after reset and representative steps when changing a feature definition.
+
+# Reward design: `zelda_env.rewards`
+
+## `SchemaRewardConfig`
+
+All generic coefficients are explicit and immutable. The defaults enable only a small step penalty plus health/death terms; map, sprite, inventory, and player rewards are opt-in experiment decisions.
+
+| Field group | Behavior |
+| --- | --- |
+| `step_penalty`, `new_room_reward` | Time cost and exploration. |
+| `changed_map_tile_reward`, `map_object_deltas` | Room-object transitions. |
+| `removed_sprite_reward`, `removed_sprite_categories` | Entity disappearance by count/category. |
+| `sprite_status_entries` | Reward first entry into a status for the same slot/type. |
+| `new_inventory_item_reward`, `inventory_deltas` | Item acquisition and named inventory field deltas. |
+| `player_deltas` | Named player-field differences. |
+| `health_lost_per_heart`, `health_gained_per_heart` | Health changes converted using `health_units_per_heart`. |
+| `death_penalty` | One transition from positive to zero health. |
+| `room_tile_count` | Maximum ordered room entries considered. |
+
+## `define_reward_function(config, custom_terms=())`
+
+Builds a `ZeldaEnv` callback using semantic state only. It returns `(total, terms)`, where `total == sum(terms.values())`. Room-local tile and sprite terms are suppressed across room transitions so unloading a room cannot masquerade as destroying enemies or objects.
+
+`CustomRewardTerm(name, evaluate)` adds a named callable of `(previous_state, current_state, action) -> float`. Names must be unique. Custom terms should be deterministic, side-effect free, and based on documented schema paths.
+
+```python
+from zelda_env.rewards import CustomRewardTerm, SchemaRewardConfig, define_reward_function
+
+reward_fn = define_reward_function(
+    SchemaRewardConfig(
+        step_penalty=-0.001,
+        new_inventory_item_reward=0.25,
+        health_lost_per_heart=-0.5,
+    ),
+    custom_terms=(
+        CustomRewardTerm(
+            "rupee_delta",
+            lambda before, after, action:
+                0.001 * (
+                    after["progress"]["currency"]["rupees"]
+                    - before["progress"]["currency"]["rupees"]
+                ),
+        ),
+    ),
+)
+```
+
+Do not reward a field merely because it is easy to read. Define the desired behavior first, test positive and adversarial transitions, inspect term distributions, and compare against a random-policy baseline.
+
+# Tail Cave task: `zelda_env.tasks.tail_cave_room2`
+
+## `make_tail_cave_room2_env(...)`
+
+Constructs the base `ZeldaEnv` with the ten-action Tail Cave table and zero base reward, wraps it with `TailCaveRoom2Env`, and optionally adds `SchemaObservationWrapper`.
+
+## `TailCaveRoom2Env`
+
+The goal is to push both initial Hardhat Beetles into a pit without leaving map `0`, room `0x16`. Reset validation checks location, full health, and exactly two active target entities. `strict_reset=False` is useful only for diagnosis; training should keep it enabled.
+
+Success is recorded only when both original sprite slots enter the falling status or disable while the player remains in the room. Slot identity and type-aware setup prevent unrelated disappearing entities from producing success.
+
+## `TailCaveRewardConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `step_penalty` | `-0.001` | Per-agent-step cost. |
+| `beetle_cleared` | `+1.0` | First clearance of each original beetle. |
+| `completion` | `+4.0` | Both beetles cleared. |
+| `pit_potential_scale` | `+0.05` | Difference in negative normalized distance to the lower pit. |
+| `damage_per_heart` | `-0.25` | Damage penalty in hearts. |
+| `failure` | `-2.0` | Death or room departure. |
+
+Task info adds `name`, `outcome`, `success`, elapsed steps, initial/cleared slots, damage in hearts, room-departure flag, and death flag. Timeout is truncation; success/death/departure are termination.
+
+# Recording and save-state utilities
+
+## `InfoStateRecorder`
+
+```python
+InfoStateRecorder(env, output_path, *, state_mode="full")
+```
+
+Writes one flushed JSONL event per reset/step without changing observations. `full` preserves all info. `compact` uses `compact_v2_state` to retain reward/debugging state and active sprites while dropping large raw tables and disabled slots. Always call `close()` so both the file and wrapped environment close.
+
+## `generate_ladx_state`
+
+`zelda_env.setup_state.generate_ladx_state` boots a ROM for a fixed number of frames and writes a reusable emulator state. Save states are tied to the ROM and emulator serialization format; retain hashes and validate them through the extractor before using them as curriculum resets.
+
+# DreamerV3 bridge and training API
+
+## `ZeldaEmbodiedEnv`
+
+The adapter translates Gymnasium spaces and transitions into Embodied conventions. Policy observation keys are copied from `ObservationConfig`; it then adds:
+
+- `reward`, `is_first`, `is_last`, `is_terminal`;
+- `log/success`, `log/beetles_cleared`, `log/damage_hearts`;
+- `log/room_departure`, `log/death`.
+
+`is_last = terminated or truncated`; `is_terminal = terminated`. The adapter automatically resets on the next `step` after a completed episode. Its `info` property exposes the latest untouched Gymnasium info for visualization.
+
+## `RandomPrefillAgent`
+
+Wraps a Dreamer agent and replaces its first configured number of actions with reproducible uniform random actions. All state initialization, training, reporting, and save/load calls delegate to the real agent. Prefill changes data collection, not the model implementation.
+
+## Bootstrap
+
+```bash
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap
+```
+
+Uses the existing `.venv`, installs the locked CUDA/JAX requirements, installs this project editable, and checks out the pinned DreamerV3 revision into ignored `.vendor/dreamerv3`. It does not create another environment.
+
+## Launcher
+
+```bash
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher \
+  --gpu 0 --input-mode pixels --model-size size1m \
+  --steps 10000 --seed 0
+```
+
+Important options are `--rom-path`, `--sym-path`, `--state-path`, `--logdir`, `--gpu`, `--seed`, `--steps`, `--model-size`, `--input-mode`, `--random-agent`, and `--random-prefill-steps`. Unknown arguments are forwarded to Dreamer, enabling explicit config overrides without editing the pinned checkout.
+
+Each run writes `run_metadata.json` with the ROM/reset hashes, Python and package versions, pinned Dreamer revision, JAX devices, visible GPU, input mode, and full argument list. Checkpoints are compatible only when observation keys/shapes, action ordering/count, model preset, and network configuration match.
+
+## Evaluation and random baseline
+
+```bash
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.random_baseline --episodes 100
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.evaluate runs/<run> --episodes 100
+```
+
+Evaluation reports success rate, completion length, return, departures, deaths, and false successes. Use the same episode count and seeds when comparing reward/action changes. The current project acceptance target is documented in [training.md](training.md), not hard-coded into the environment.
+
+# Checkpoint visualization API
+
+```bash
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<run>
+```
+
+`CheckpointViewerApp` is the Tk dashboard. Checkpoint inference and emulator stepping remain in the main process; the UI is spawned separately so Tk cannot block policy execution and JAX is not forked after CUDA initialization.
+
+`PlaybackStats` tracks current/cumulative episodes and a bounded 5,000-transition reward history. `RewardHistogramPanel` renders negative/zero/positive reward bins without plotting dependencies. `RoomMapPanel` and `SpriteMapPanel` show semantic geometry alongside the native image.
+
+The viewer displays runtime/checkpoint metadata, applied and selected actions, native image, current reward, named terms, persistent outcome tags, success rate, reward histogram/statistics, task state, player/inventory/location, room objects, sprites, complete info JSON, and policy tensor summaries.
+
+# Example programs
+
+## `examples/random_agent.py`
+
+The smallest automated real-ROM smoke test. It constructs the environment using centralized default paths, samples the action space, handles termination/truncation, and closes resources. Use it after changing paths, actions, backend events, or save-state loading.
+
+## `examples/manual_debug_viewer.py`
+
+Interactive PyBoy play with semantic debugging windows. It is the fastest way to compare what a human sees against extracted player, map, object, sprite, inventory, progress, effect, and flag fields before those fields are used for rewards.
+
+# Extension recipes
+
+## Change the action space
+
+1. Create a new immutable tuple of `ActionSpec` values.
+2. Call `define_action_space` in a test.
+3. Document every index and button combination.
+4. Pass the table to `ZeldaEnv` or a task factory.
+5. Update viewer labels and training metadata if task-specific constants change.
+6. Start new checkpoints; old policy outputs no longer have guaranteed meaning.
+
+## Add a semantic observation
+
+1. Add or confirm a stable path in `state_schema.md` and `zelda_env.schema`.
+2. Extract and zero-fill it with a stable type.
+3. Add a `FeatureSpec` or fixed tensor in `observations.py`.
+4. Add the matching `spaces.Box` in `define_input_space` and encoder output in `encode_input`.
+5. Decide normalization/divisor and clipping explicitly.
+6. Test missing fields with both `strict=True` and `strict=False`.
+7. Assert space containment across all 54 save states.
+8. Change the input-mode/checkpoint compatibility identifier by starting a new run.
+
+## Add or change a reward
+
+1. State the behavior being encouraged and likely exploit paths.
+2. Use stable state transitions, not raw pixels or transient list positions.
+3. Give every term a unique human-readable name.
+4. Suppress room-local disappearance signals across room changes.
+5. Test no-op, positive, negative, room-transition, death, and terminal cases.
+6. Plot term magnitudes/frequencies and rerun a random baseline.
+7. Start a new replay/checkpoint for an interpretable experiment objective.
+
+## Add a task
+
+1. Wrap `ZeldaEnv`; keep generic extraction in the base package.
+2. Validate the reset state aggressively.
+3. Define task-specific actions and immutable reward configuration.
+4. Track entity identity by stable slot plus type where necessary.
+5. Separate success/failure termination from time-limit truncation.
+6. Add task info sufficient to audit every terminal outcome.
+7. Provide a factory, tests, random baseline, launcher config, and viewer labels.
+
+## Add another game or emulator
+
+1. Implement `EmulatorBackend` without leaking emulator types upward.
+2. Add a game-specific symbol/memory-map and extractor package.
+3. Produce the shared schema with complete defaults.
+4. Freeze or compile runtime metadata so training does not require a source tree.
+5. Validate action translation, frame advance, screen shape, memory reads, and save-state round trips.
+6. Reuse `ZeldaEnv`, observation/reward APIs, recorder, and agent adapters wherever the contracts match.
+
+# Validation checklist
+
+Run these gates before committing API changes:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m zelda_env.validate_states
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python examples/random_agent.py --steps 10
+.venv/bin/python docs/generate_api_docs.py
+```
+
+For training changes, also confirm `jax.devices()` reports the intended CUDA device, run a bounded real-ROM training smoke job, load its checkpoint, and inspect the live viewer.
+
+The generated pydoc index is [pydoc/index.html](pydoc/index.html). Public names documented here are intended extension points. Leading-underscore helpers and private class state are implementation details and may change without a compatibility promise.

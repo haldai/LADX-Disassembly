@@ -1,5 +1,7 @@
 # Zelda RL Environment and DreamerV3 Training
 
+![Zelda RL architecture: from pixels to policy](assets/zelda-rl-architecture-comic.png)
+
 This is the standalone Zelda reinforcement-learning project. It contains the
 Gymnasium/PyBoy environment, whole-game semantic state schema, DreamerV3
 training integration, checkpoint evaluation and visualization, all recorded
@@ -30,6 +32,7 @@ training/        pinned DreamerV3 integration, launcher, evaluation, viewer
 examples/        random agent and manual semantic debugger
 tests/           unit and integration contract tests
 docs/            training guide, schema, environment guide, plans, progress
+assets/          project artwork and documentation images
 game/            compiled ROM, symbols, and canonical task state
 save_states/     complete 54-state curriculum/debug collection
 ```
@@ -67,6 +70,15 @@ See [docs/training.md](docs/training.md) for transparent observation, action,
 reward, training, evaluation, and visualization contracts. Schema paths are in
 [docs/state_schema.md](docs/state_schema.md), and every milestone is appended to
 [docs/progress.md](docs/progress.md).
+
+The complete Python API reference is available as
+[Markdown](docs/api_reference.md), [single-page HTML](docs/api_reference.html),
+[PDF](docs/api_reference.pdf), and [generated pydoc pages](docs/pydoc/index.html).
+Regenerate every API documentation format with:
+
+```bash
+.venv/bin/python docs/generate_api_docs.py
+```
 
 ## Data and Publishing
 

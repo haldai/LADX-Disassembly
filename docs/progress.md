@@ -132,3 +132,39 @@ then record the evidence and publish the isolated branch.
 
 All required standalone gates now pass. Next: stage the exact isolation diff,
 audit the retained Git tree, commit, and push `rl-only-training`.
+
+## 2026-07-21 — Architecture comic and generated Python API reference
+
+- Generated a six-panel technical comic explaining the standalone repository,
+  Gymnasium reset/step loop, semantic schema v3, reward engine, DreamerV3 CUDA
+  training/checkpoint flow, and live inspection dashboard.
+- Preserved the 1536 x 1024 PNG as
+  `assets/zelda-rl-architecture-comic.png` and installed it as the README header
+  image.
+- Added `docs/api_reference.md`, a detailed public-API and extension guide for
+  actions, emulator backends, `ZeldaEnv`, symbols/extraction, schema validation,
+  observation tensors, rewards, the Tail Cave task, recording, DreamerV3,
+  evaluation, visualization, examples, and future game/backend work.
+- Added `docs/generate_api_docs.py`, which imports every documented module,
+  generates 33 standard-library pydoc module pages plus an index, builds a
+  standalone HTML reference, and exports the same narrative source through
+  Pandoc/XeLaTeX.
+- Generated and visually inspected `docs/api_reference.html` and the searchable
+  12-page `docs/api_reference.pdf`; the PDF includes the complete table of
+  contents, code samples, API tables, extension checklists, and architecture
+  comic.
+
+Next: run the documentation generator and full project regression gates, then
+commit and publish the documentation update.
+
+### Documentation validation gates
+
+- Rebuilt all 33 pydoc module pages, the single-page HTML reference, and the
+  PDF from scratch with exit status 0.
+- Passed all 29 project tests and schema/semantic observation validation for all
+  54 save states after the documentation and README changes.
+- Verified all eight README links resolve to existing local files.
+- Verified the final PDF is an unencrypted, searchable PDF 1.7 document with 12
+  pages and a rendered architecture-comic figure.
+
+The documentation update is complete and ready to commit/publish when desired.

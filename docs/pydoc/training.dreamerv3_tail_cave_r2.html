@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: package training.dreamerv3_tail_cave_r2</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="training.html" class="white">training</a>.dreamerv3_tail_cave_r2</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/training/dreamerv3_tail_cave_r2/__init__.py">/home/daiwz/MyProjects/LADX-Disassembly/training/dreamerv3_tail_cave_r2/__init__.py</a></td></tr></table>
+    <p><span class="code">DreamerV3&nbsp;training&nbsp;integration&nbsp;for&nbsp;the&nbsp;Tail&nbsp;Cave&nbsp;room&nbsp;2&nbsp;task.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Package Contents</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="training.dreamerv3_tail_cave_r2.adapter.html">adapter</a><br>
+<a href="training.dreamerv3_tail_cave_r2.bootstrap.html">bootstrap</a><br>
+</td><td class="multicolumn"><a href="training.dreamerv3_tail_cave_r2.checkpoint_viewer.html">checkpoint_viewer</a><br>
+<a href="training.dreamerv3_tail_cave_r2.compat.html">compat</a><br>
+</td><td class="multicolumn"><a href="training.dreamerv3_tail_cave_r2.evaluate.html">evaluate</a><br>
+<a href="training.dreamerv3_tail_cave_r2.launcher.html">launcher</a><br>
+</td><td class="multicolumn"><a href="training.dreamerv3_tail_cave_r2.prefill.html">prefill</a><br>
+<a href="training.dreamerv3_tail_cave_r2.random_baseline.html">random_baseline</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="training.dreamerv3_tail_cave_r2.adapter.html#ZeldaEmbodiedEnv">training.dreamerv3_tail_cave_r2.adapter.ZeldaEmbodiedEnv</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ZeldaEmbodiedEnv">class <strong>ZeldaEmbodiedEnv</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ZeldaEmbodiedEnv">ZeldaEmbodiedEnv</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;*,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;env=None,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;rom_path:&nbsp;str&nbsp;|&nbsp;Path&nbsp;=&nbsp;PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/rom/ladx.gbc'),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sym_path:&nbsp;str&nbsp;|&nbsp;Path&nbsp;=&nbsp;PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/symbols/ladx.sym'),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;initial_state_path:&nbsp;str&nbsp;|&nbsp;Path&nbsp;=&nbsp;PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/states/tail_cave_room2.state'),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;seed:&nbsp;int&nbsp;=&nbsp;0,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;observation_config:&nbsp;ObservationConfig&nbsp;|&nbsp;None&nbsp;=&nbsp;None<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Expose&nbsp;Zelda&nbsp;pixels&nbsp;and&nbsp;task&nbsp;signals&nbsp;using&nbsp;Embodied's&nbsp;environment&nbsp;API.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ZeldaEmbodiedEnv-__init__"><strong>__init__</strong></a>(
+    self,
+    *,
+    env=None,
+    rom_path: str | Path = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/rom/ladx.gbc'),
+    sym_path: str | Path = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/symbols/ladx.sym'),
+    initial_state_path: str | Path = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/states/tail_cave_room2.state'),
+    seed: int = 0,
+    observation_config: ObservationConfig | None = None
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<strong>act_space</strong> = &lt;functools.cached_property object&gt;
+<dl><dt><a name="ZeldaEmbodiedEnv-close"><strong>close</strong></a>(self) -&gt; None</dt></dl>
+
+<strong>obs_space</strong> = &lt;functools.cached_property object&gt;
+<dl><dt><a name="ZeldaEmbodiedEnv-render"><strong>render</strong></a>(self) -&gt; np.ndarray</dt><dd><span class="code">Return&nbsp;the&nbsp;native&nbsp;emulator&nbsp;RGB&nbsp;frame&nbsp;for&nbsp;viewers&nbsp;and&nbsp;video&nbsp;tools.</span></dd></dl>
+
+<dl><dt><a name="ZeldaEmbodiedEnv-step"><strong>step</strong></a>(self, action: dict[str, Any]) -&gt; dict[str, np.ndarray | np.generic | bool]</dt></dl>
+
+<hr>
+Readonly properties defined here:<br>
+<dl><dt><strong>info</strong></dt>
+</dl>
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>__all__</strong> = ['ZeldaEmbodiedEnv']</td></tr></table>
+</body></html>

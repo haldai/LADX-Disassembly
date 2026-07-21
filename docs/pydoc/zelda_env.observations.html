@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module zelda_env.observations</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="zelda_env.html" class="white">zelda_env</a>.observations</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/observations.py">/home/daiwz/MyProjects/LADX-Disassembly/zelda_env/observations.py</a></td></tr></table>
+    <p><span class="code">Configurable&nbsp;policy&nbsp;inputs&nbsp;built&nbsp;from&nbsp;pixels&nbsp;and&nbsp;the&nbsp;public&nbsp;state&nbsp;schema.<br>
+&nbsp;<br>
+The&nbsp;semantic&nbsp;encoder&nbsp;deliberately&nbsp;consumes&nbsp;only&nbsp;the&nbsp;stable&nbsp;``map``&nbsp;and<br>
+``sprites``&nbsp;sections&nbsp;documented&nbsp;in&nbsp;``docs/state_schema.md``.&nbsp;Raw&nbsp;emulator<br>
+memory&nbsp;and&nbsp;compatibility&nbsp;aliases&nbsp;never&nbsp;enter&nbsp;policy&nbsp;observations&nbsp;here.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="PIL.Image.html">PIL.Image</a><br>
+</td><td class="multicolumn"><a href="gymnasium.html">gymnasium</a><br>
+</td><td class="multicolumn"><a href="numpy.html">numpy</a><br>
+</td><td class="multicolumn"><a href="gymnasium.spaces.html">gymnasium.spaces</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="zelda_env.observations.html#FeatureSpec">FeatureSpec</a>
+</dt><dt class="heading-text"><a href="zelda_env.observations.html#ObservationConfig">ObservationConfig</a>
+</dt></dl>
+</dd>
+<dt class="heading-text"><a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a>(<a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="zelda_env.observations.html#SchemaObservationWrapper">SchemaObservationWrapper</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="FeatureSpec">class <strong>FeatureSpec</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#FeatureSpec">FeatureSpec</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;str,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;path:&nbsp;str,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;divisor:&nbsp;float,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;low:&nbsp;float&nbsp;=&nbsp;0.0,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;high:&nbsp;float&nbsp;=&nbsp;1.0<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+One&nbsp;documented&nbsp;scalar&nbsp;in&nbsp;a&nbsp;semantic&nbsp;feature&nbsp;vector.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="FeatureSpec-__delattr__"><strong>__delattr__</strong></a>(self, name)</dt><dd><span class="code">Implement&nbsp;delattr(self,&nbsp;name).</span></dd></dl>
+
+<dl><dt><a name="FeatureSpec-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="FeatureSpec-__hash__"><strong>__hash__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;hash(self).</span></dd></dl>
+
+<dl><dt><a name="FeatureSpec-__init__"><strong>__init__</strong></a>(
+    self,
+    name: str,
+    path: str,
+    divisor: float,
+    low: float = 0.0,
+    high: float = 1.0
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="FeatureSpec-__replace__"><strong>__replace__</strong></a> = _replace(self, /, **changes)<span class="grey"><span class="heading-text"> from <a href="dataclasses.html">dataclasses</a></span></span></dt></dl>
+
+<dl><dt><a name="FeatureSpec-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<dl><dt><a name="FeatureSpec-__setattr__"><strong>__setattr__</strong></a>(self, name, value)</dt><dd><span class="code">Implement&nbsp;setattr(self,&nbsp;name,&nbsp;value).</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__annotations__</strong> = {'divisor': 'float', 'high': 'float', 'low': 'float', 'name': 'str', 'path': 'str'}</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {'divisor': Field(name='divisor',type='float',default=&lt;datac...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'high': Field(name='high',type='float',default=1.0,defau...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'low': Field(name='low',type='float',default=0.0,defaul...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'name': Field(name='name',type='str',default=&lt;dataclasse...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'path': Field(name='path',type='str',default=&lt;dataclasse...xy({}),kw_only=False,doc=None,_field_type=_FIELD)}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__match_args__</strong> = ('name', 'path', 'divisor', 'low', 'high')</dl>
+
+<dl><dt><strong>high</strong> = 1.0</dl>
+
+<dl><dt><strong>low</strong> = 0.0</dl>
+
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ObservationConfig">class <strong>ObservationConfig</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ObservationConfig">ObservationConfig</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;pixels:&nbsp;bool&nbsp;=&nbsp;True,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;map_location:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;map_tiles:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;map_objects:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;player:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;inventory:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sprites:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;progress:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;effects:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;flags:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;room_status:&nbsp;bool&nbsp;=&nbsp;False,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;image_size:&nbsp;tuple[int,&nbsp;int]&nbsp;=&nbsp;(64,&nbsp;64),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;map_shape:&nbsp;tuple[int,&nbsp;int]&nbsp;=&nbsp;(8,&nbsp;16),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;max_sprites:&nbsp;int&nbsp;=&nbsp;16,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;inventory_slots:&nbsp;int&nbsp;=&nbsp;12,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;normalize:&nbsp;bool&nbsp;=&nbsp;True,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;strict:&nbsp;bool&nbsp;=&nbsp;False<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Select&nbsp;fixed-shape&nbsp;policy&nbsp;inputs&nbsp;from&nbsp;the&nbsp;public&nbsp;state&nbsp;schema.<br>
+&nbsp;<br>
+Missing&nbsp;fields&nbsp;are&nbsp;zero-filled&nbsp;by&nbsp;default&nbsp;for&nbsp;cross-game&nbsp;portability.&nbsp;Set<br>
+``strict=True``&nbsp;while&nbsp;developing&nbsp;a&nbsp;new&nbsp;extractor&nbsp;to&nbsp;turn&nbsp;missing&nbsp;scalar<br>
+fields&nbsp;into&nbsp;immediate&nbsp;errors.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ObservationConfig-__delattr__"><strong>__delattr__</strong></a>(self, name)</dt><dd><span class="code">Implement&nbsp;delattr(self,&nbsp;name).</span></dd></dl>
+
+<dl><dt><a name="ObservationConfig-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="ObservationConfig-__hash__"><strong>__hash__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;hash(self).</span></dd></dl>
+
+<dl><dt><a name="ObservationConfig-__init__"><strong>__init__</strong></a>(
+    self,
+    pixels: bool = True,
+    map_location: bool = False,
+    map_tiles: bool = False,
+    map_objects: bool = False,
+    player: bool = False,
+    inventory: bool = False,
+    sprites: bool = False,
+    progress: bool = False,
+    effects: bool = False,
+    flags: bool = False,
+    room_status: bool = False,
+    image_size: tuple[int, int] = (64, 64),
+    map_shape: tuple[int, int] = (8, 16),
+    max_sprites: int = 16,
+    inventory_slots: int = 12,
+    normalize: bool = True,
+    strict: bool = False
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ObservationConfig-__replace__"><strong>__replace__</strong></a> = _replace(self, /, **changes)<span class="grey"><span class="heading-text"> from <a href="dataclasses.html">dataclasses</a></span></span></dt></dl>
+
+<dl><dt><a name="ObservationConfig-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<dl><dt><a name="ObservationConfig-__setattr__"><strong>__setattr__</strong></a>(self, name, value)</dt><dd><span class="code">Implement&nbsp;setattr(self,&nbsp;name,&nbsp;value).</span></dd></dl>
+
+<hr>
+Class methods defined here:<br>
+<dl><dt><a name="ObservationConfig-hybrid"><strong>hybrid</strong></a>() -&gt; 'ObservationConfig'</dt></dl>
+
+<dl><dt><a name="ObservationConfig-pixel_only"><strong>pixel_only</strong></a>() -&gt; 'ObservationConfig'</dt></dl>
+
+<dl><dt><a name="ObservationConfig-semantic_only"><strong>semantic_only</strong></a>() -&gt; 'ObservationConfig'</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__annotations__</strong> = {'effects': 'bool', 'flags': 'bool', 'image_size': 'tuple[int, int]', 'inventory': 'bool', 'inventory_slots': 'int', 'map_location': 'bool', 'map_objects': 'bool', 'map_shape': 'tuple[int, int]', 'map_tiles': 'bool', 'max_sprites': 'int', ...}</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {'effects': Field(name='effects',type='bool',default=False,d...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'flags': Field(name='flags',type='bool',default=False,def...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'image_size': Field(name='image_size',type='tuple[int, int]',d...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'inventory': Field(name='inventory',type='bool',default=False...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'inventory_slots': Field(name='inventory_slots',type='int',default=...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'map_location': Field(name='map_location',type='bool',default=Fa...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'map_objects': Field(name='map_objects',type='bool',default=Fal...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'map_shape': Field(name='map_shape',type='tuple[int, int]',de...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'map_tiles': Field(name='map_tiles',type='bool',default=False...xy({}),kw_only=False,doc=None,_field_type=_FIELD), 'max_sprites': Field(name='max_sprites',type='int',default=16,d...xy({}),kw_only=False,doc=None,_field_type=_FIELD), ...}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__match_args__</strong> = ('pixels', 'map_location', 'map_tiles', 'map_objects', 'player', 'inventory', 'sprites', 'progress', 'effects', 'flags', 'room_status', 'image_size', 'map_shape', 'max_sprites', 'inventory_slots', 'normalize', 'strict')</dl>
+
+<dl><dt><strong>effects</strong> = False</dl>
+
+<dl><dt><strong>flags</strong> = False</dl>
+
+<dl><dt><strong>image_size</strong> = (64, 64)</dl>
+
+<dl><dt><strong>inventory</strong> = False</dl>
+
+<dl><dt><strong>inventory_slots</strong> = 12</dl>
+
+<dl><dt><strong>map_location</strong> = False</dl>
+
+<dl><dt><strong>map_objects</strong> = False</dl>
+
+<dl><dt><strong>map_shape</strong> = (8, 16)</dl>
+
+<dl><dt><strong>map_tiles</strong> = False</dl>
+
+<dl><dt><strong>max_sprites</strong> = 16</dl>
+
+<dl><dt><strong>normalize</strong> = True</dl>
+
+<dl><dt><strong>pixels</strong> = True</dl>
+
+<dl><dt><strong>player</strong> = False</dl>
+
+<dl><dt><strong>progress</strong> = False</dl>
+
+<dl><dt><strong>room_status</strong> = False</dl>
+
+<dl><dt><strong>sprites</strong> = False</dl>
+
+<dl><dt><strong>strict</strong> = False</dl>
+
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SchemaObservationWrapper">class <strong>SchemaObservationWrapper</strong></a>(<a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SchemaObservationWrapper">SchemaObservationWrapper</a>(env:&nbsp;gym.Env,&nbsp;config:&nbsp;<a href="#ObservationConfig">ObservationConfig</a>)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Expose&nbsp;a&nbsp;configured&nbsp;pixel/semantic&nbsp;dictionary&nbsp;to&nbsp;any&nbsp;Gymnasium&nbsp;agent.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="zelda_env.observations.html#SchemaObservationWrapper">SchemaObservationWrapper</a></dd>
+<dd><a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a></dd>
+<dd><a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a></dd>
+<dd><a href="gymnasium.core.html#Env">gymnasium.core.Env</a></dd>
+<dd><a href="typing.html#Generic">typing.Generic</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="SchemaObservationWrapper-__init__"><strong>__init__</strong></a>(self, env: gym.Env, config: ObservationConfig) -&gt; None</dt><dd><span class="code">Constructor&nbsp;for&nbsp;the&nbsp;observation&nbsp;wrapper.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;env:&nbsp;Environment&nbsp;to&nbsp;be&nbsp;wrapped.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-reset"><strong>reset</strong></a>(self, **kwargs)</dt><dd><span class="code">Modifies&nbsp;the&nbsp;:attr:`env`&nbsp;after&nbsp;calling&nbsp;:meth:`reset`,&nbsp;returning&nbsp;a&nbsp;modified&nbsp;observation&nbsp;using&nbsp;:meth:`self.<strong>observation</strong>`.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-step"><strong>step</strong></a>(self, action)</dt><dd><span class="code">Modifies&nbsp;the&nbsp;:attr:`env`&nbsp;after&nbsp;calling&nbsp;:meth:`step`&nbsp;using&nbsp;:meth:`self.<strong>observation</strong>`&nbsp;on&nbsp;the&nbsp;returned&nbsp;observations.</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__parameters__</strong> = ()</dl>
+
+<hr>
+Methods inherited from <a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a>:<br>
+<dl><dt><a name="SchemaObservationWrapper-observation"><strong>observation</strong></a>(self, observation: ObsType) -&gt; WrapperObsType</dt><dd><span class="code">Returns&nbsp;a&nbsp;modified&nbsp;observation.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;observation:&nbsp;The&nbsp;:attr:`env`&nbsp;observation<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;The&nbsp;modified&nbsp;observation</span></dd></dl>
+
+<hr>
+Data and other attributes inherited from <a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a>:<br>
+<dl><dt><strong>__orig_bases__</strong> = (gymnasium.core.Wrapper[~WrapperObsType, ~ActType, ~ObsType, ~ActType],)</dl>
+
+<hr>
+Methods inherited from <a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a>:<br>
+<dl><dt><a name="SchemaObservationWrapper-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Returns&nbsp;the&nbsp;string&nbsp;representation&nbsp;of&nbsp;the&nbsp;wrapper.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-__str__"><strong>__str__</strong></a>(self)</dt><dd><span class="code">Returns&nbsp;the&nbsp;wrapper&nbsp;name&nbsp;and&nbsp;the&nbsp;:attr:`env`&nbsp;representation&nbsp;string.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-close"><strong>close</strong></a>(self) -&gt; None</dt><dd><span class="code">Closes&nbsp;the&nbsp;wrapper&nbsp;and&nbsp;:attr:`env`.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-get_wrapper_attr"><strong>get_wrapper_attr</strong></a>(self, name: str) -&gt; Any</dt><dd><span class="code">Gets&nbsp;an&nbsp;attribute&nbsp;from&nbsp;the&nbsp;wrapper&nbsp;and&nbsp;lower&nbsp;environments&nbsp;if&nbsp;`name`&nbsp;doesn't&nbsp;exist&nbsp;in&nbsp;this&nbsp;<a href="builtins.html#object">object</a>.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;The&nbsp;variable&nbsp;name&nbsp;to&nbsp;get<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;The&nbsp;variable&nbsp;with&nbsp;name&nbsp;in&nbsp;wrapper&nbsp;or&nbsp;lower&nbsp;environments</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-has_wrapper_attr"><strong>has_wrapper_attr</strong></a>(self, name: str) -&gt; bool</dt><dd><span class="code">Checks&nbsp;if&nbsp;the&nbsp;given&nbsp;attribute&nbsp;is&nbsp;within&nbsp;the&nbsp;wrapper&nbsp;or&nbsp;its&nbsp;environment.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-render"><strong>render</strong></a>(self) -&gt; RenderFrame | list[RenderFrame] | None</dt><dd><span class="code">Uses&nbsp;the&nbsp;:meth:`render`&nbsp;of&nbsp;the&nbsp;:attr:`env`&nbsp;that&nbsp;can&nbsp;be&nbsp;overwritten&nbsp;to&nbsp;change&nbsp;the&nbsp;returned&nbsp;data.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-set_wrapper_attr"><strong>set_wrapper_attr</strong></a>(self, name: str, value: Any, *, force: bool = True) -&gt; bool</dt><dd><span class="code">Sets&nbsp;an&nbsp;attribute&nbsp;on&nbsp;this&nbsp;wrapper&nbsp;or&nbsp;lower&nbsp;environment&nbsp;if&nbsp;`name`&nbsp;is&nbsp;already&nbsp;defined.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;The&nbsp;variable&nbsp;name<br>
+&nbsp;&nbsp;&nbsp;&nbsp;value:&nbsp;The&nbsp;new&nbsp;variable&nbsp;value<br>
+&nbsp;&nbsp;&nbsp;&nbsp;force:&nbsp;Whether&nbsp;to&nbsp;create&nbsp;the&nbsp;attribute&nbsp;on&nbsp;this&nbsp;wrapper&nbsp;if&nbsp;it&nbsp;does&nbsp;not&nbsp;exists&nbsp;on&nbsp;the<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lower&nbsp;environment&nbsp;instead&nbsp;of&nbsp;raising&nbsp;an&nbsp;exception<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;If&nbsp;the&nbsp;variable&nbsp;has&nbsp;been&nbsp;set&nbsp;in&nbsp;this&nbsp;or&nbsp;a&nbsp;lower&nbsp;wrapper.</span></dd></dl>
+
+<hr>
+Class methods inherited from <a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a>:<br>
+<dl><dt><a name="SchemaObservationWrapper-class_name"><strong>class_name</strong></a>() -&gt; str</dt><dd><span class="code">Returns&nbsp;the&nbsp;class&nbsp;name&nbsp;of&nbsp;the&nbsp;wrapper.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-wrapper_spec"><strong>wrapper_spec</strong></a>(**kwargs: Any) -&gt; WrapperSpec</dt><dd><span class="code">Generates&nbsp;a&nbsp;`WrapperSpec`&nbsp;for&nbsp;the&nbsp;wrappers.</span></dd></dl>
+
+<hr>
+Readonly properties inherited from <a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a>:<br>
+<dl><dt><strong>np_random_seed</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;base&nbsp;environment's&nbsp;:attr:`np_random_seed`.</span></dd>
+</dl>
+<dl><dt><strong>render_mode</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`render_mode`.</span></dd>
+</dl>
+<dl><dt><strong>spec</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`spec`&nbsp;attribute&nbsp;with&nbsp;the&nbsp;`WrapperSpec`&nbsp;if&nbsp;the&nbsp;wrapper&nbsp;inherits&nbsp;from&nbsp;`EzPickle`.</span></dd>
+</dl>
+<dl><dt><strong>unwrapped</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;base&nbsp;environment&nbsp;of&nbsp;the&nbsp;wrapper.<br>
+&nbsp;<br>
+This&nbsp;will&nbsp;be&nbsp;the&nbsp;bare&nbsp;:class:`gymnasium.Env`&nbsp;environment,&nbsp;underneath&nbsp;all&nbsp;layers&nbsp;of&nbsp;wrappers.</span></dd>
+</dl>
+<hr>
+Data descriptors inherited from <a href="gymnasium.core.html#Wrapper">gymnasium.core.Wrapper</a>:<br>
+<dl><dt><strong>action_space</strong></dt>
+<dd><span class="code">Return&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`action_space`&nbsp;unless&nbsp;overwritten&nbsp;then&nbsp;the&nbsp;wrapper&nbsp;:attr:`action_space`&nbsp;is&nbsp;used.</span></dd>
+</dl>
+<dl><dt><strong>metadata</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`metadata`.</span></dd>
+</dl>
+<dl><dt><strong>np_random</strong></dt>
+<dd><span class="code">Returns&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`np_random`&nbsp;attribute.</span></dd>
+</dl>
+<dl><dt><strong>observation_space</strong></dt>
+<dd><span class="code">Return&nbsp;the&nbsp;:attr:`Env`&nbsp;:attr:`observation_space`&nbsp;unless&nbsp;overwritten&nbsp;then&nbsp;the&nbsp;wrapper&nbsp;:attr:`observation_space`&nbsp;is&nbsp;used.</span></dd>
+</dl>
+<hr>
+Methods inherited from <a href="gymnasium.core.html#Env">gymnasium.core.Env</a>:<br>
+<dl><dt><a name="SchemaObservationWrapper-__enter__"><strong>__enter__</strong></a>(self)</dt><dd><span class="code">Support&nbsp;with-statement&nbsp;for&nbsp;the&nbsp;environment.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-__exit__"><strong>__exit__</strong></a>(self, *args: Any)</dt><dd><span class="code">Support&nbsp;with-statement&nbsp;for&nbsp;the&nbsp;environment&nbsp;and&nbsp;closes&nbsp;the&nbsp;environment.</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="gymnasium.core.html#Env">gymnasium.core.Env</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes inherited from <a href="gymnasium.core.html#Env">gymnasium.core.Env</a>:<br>
+<dl><dt><strong>__annotations__</strong> = {}</dl>
+
+<hr>
+Class methods inherited from <a href="typing.html#Generic">typing.Generic</a>:<br>
+<dl><dt><a name="SchemaObservationWrapper-__class_getitem__"><strong>__class_getitem__</strong></a>(...)</dt><dd><span class="code">Parameterizes&nbsp;a&nbsp;generic&nbsp;class.<br>
+&nbsp;<br>
+At&nbsp;least,&nbsp;parameterizing&nbsp;a&nbsp;generic&nbsp;class&nbsp;is&nbsp;the&nbsp;*main*&nbsp;thing&nbsp;this<br>
+method&nbsp;does.&nbsp;For&nbsp;example,&nbsp;for&nbsp;some&nbsp;generic&nbsp;class&nbsp;`Foo`,&nbsp;this&nbsp;is&nbsp;called<br>
+when&nbsp;we&nbsp;do&nbsp;`Foo[int]`&nbsp;-&nbsp;there,&nbsp;with&nbsp;`cls=Foo`&nbsp;and&nbsp;`params=int`.<br>
+&nbsp;<br>
+However,&nbsp;note&nbsp;that&nbsp;this&nbsp;method&nbsp;is&nbsp;also&nbsp;called&nbsp;when&nbsp;defining&nbsp;generic<br>
+classes&nbsp;in&nbsp;the&nbsp;first&nbsp;place&nbsp;with&nbsp;`class&nbsp;Foo[T]:&nbsp;...`.</span></dd></dl>
+
+<dl><dt><a name="SchemaObservationWrapper-__init_subclass__"><strong>__init_subclass__</strong></a>(...)</dt><dd><span class="code">Function&nbsp;to&nbsp;initialize&nbsp;subclasses.</span></dd></dl>
+
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-define_input_space"><strong>define_input_space</strong></a>(config: ObservationConfig) -&gt; spaces.Dict</dt><dd><span class="code">Build&nbsp;the&nbsp;exact&nbsp;Gymnasium&nbsp;observation&nbsp;space&nbsp;selected&nbsp;by&nbsp;``config``.</span></dd></dl>
+ <dl><dt><a name="-encode_input"><strong>encode_input</strong></a>(
+    pixels: Any,
+    state_or_info: Mapping[str, Any],
+    config: ObservationConfig
+) -&gt; dict[str, np.ndarray]</dt><dd><span class="code">Encode&nbsp;pixels&nbsp;and&nbsp;semantic&nbsp;state&nbsp;into&nbsp;the&nbsp;fixed&nbsp;space&nbsp;from&nbsp;``define_input_space``.<br>
+&nbsp;<br>
+``state_or_info``&nbsp;may&nbsp;be&nbsp;the&nbsp;state&nbsp;dictionary&nbsp;itself&nbsp;or&nbsp;an&nbsp;environment&nbsp;info<br>
+dictionary&nbsp;containing&nbsp;``info["state"]``.</span></dd></dl>
+ <dl><dt><a name="-observation_config_for_mode"><strong>observation_config_for_mode</strong></a>(mode: str) -&gt; ObservationConfig</dt><dd><span class="code">Return&nbsp;the&nbsp;documented&nbsp;preset&nbsp;for&nbsp;``pixels``,&nbsp;``semantic``,&nbsp;or&nbsp;``hybrid``.</span></dd></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>EFFECT_FEATURES</strong> = (FeatureSpec(name='invincibility_counter', path='...ibility_counter', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_gel_clinging', path='effects.is_gel_clinging', divisor=1, low=0.0, high=1.0), FeatureSpec(name='slow_walking_speed', path='eff...w_walking_speed', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_using_spin_attack', path='e...using_spin_attack', divisor=1, low=0.0, high=1.0), FeatureSpec(name='sword_charge', path='effects.sword_charge', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_using_shield', path='effects.is_using_shield', divisor=1, low=0.0, high=1.0), FeatureSpec(name='screen_shake_countdown', path=...shake_countdown', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_shooting_arrow', path='effe...is_shooting_arrow', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_placed_bomb', path='effects.has_placed_bomb', divisor=1, low=0.0, high=1.0), FeatureSpec(name='active_projectile_count', path...projectile_count', divisor=16, low=0.0, high=1.0), FeatureSpec(name='bomb_arrow_cooldown', path='ef..._arrow_cooldown', divisor=255, low=0.0, high=1.0), FeatureSpec(name='latest_dropped_bomb_entity_slo...bomb_entity_slot', divisor=15, low=0.0, high=1.0), FeatureSpec(name='latest_shot_arrow_entity_slot'...rrow_entity_slot', divisor=15, low=0.0, high=1.0), FeatureSpec(name='active_power_up', path='effects.active_power_up', divisor=2, low=0.0, high=1.0), FeatureSpec(name='add_rupee_buffer_high', path='...pee_buffer_high', divisor=255, low=0.0, high=1.0), FeatureSpec(name='add_rupee_buffer_low', path='e...upee_buffer_low', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_rupee_buffer_high', p...pee_buffer_high', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_rupee_buffer_low', pa...upee_buffer_low', divisor=255, low=0.0, high=1.0), FeatureSpec(name='add_health_buffer', path='effe...d_health_buffer', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_health_buffer', path=...t_health_buffer', divisor=255, low=0.0, high=1.0))<br>
+<strong>FLAG_FEATURES</strong> = (FeatureSpec(name='gameplay_type', path='flags.gameplay_type', divisor=255, low=0.0, high=1.0), FeatureSpec(name='gameplay_subtype', path='flags.gameplay_subtype', divisor=255, low=0.0, high=1.0), FeatureSpec(name='inventory_selection', path='fl...entory_selection', divisor=11, low=0.0, high=1.0), FeatureSpec(name='kill_count', path='flags.kill_count', divisor=255, low=0.0, high=1.0), FeatureSpec(name='torches_count', path='flags.torches_count', divisor=255, low=0.0, high=1.0), FeatureSpec(name='color_dungeon_tombstones', pat...geon_tombstones', divisor=128, low=0.0, high=1.0), FeatureSpec(name='wind_fish_maze_offset', path='...fish_maze_offset', divisor=24, low=0.0, high=1.0))<br>
+<strong>INVENTORY_FEATURES</strong> = (FeatureSpec(name='b_button_item', path='sprites....y.b_button_item', divisor=255, low=0.0, high=1.0), FeatureSpec(name='a_button_item', path='sprites....y.a_button_item', divisor=255, low=0.0, high=1.0), FeatureSpec(name='has_flippers', path='sprites.p...tory.has_flippers', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_medicine', path='sprites.p...tory.has_medicine', divisor=1, low=0.0, high=1.0), FeatureSpec(name='trade_sequence_item', path='sp...e_sequence_item', divisor=255, low=0.0, high=1.0), FeatureSpec(name='exchanging_trade_sequence_item...ade_sequence_item', divisor=2, low=0.0, high=1.0), FeatureSpec(name='seashells', path='sprites.play...entory.seashells', divisor=99, low=0.0, high=1.0), FeatureSpec(name='golden_leaves', path='sprites....ory.golden_leaves', divisor=6, low=0.0, high=1.0), FeatureSpec(name='has_tail_key', path='sprites.p...tory.has_tail_key', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_angler_key', path='sprites...ry.has_angler_key', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_face_key', path='sprites.p...tory.has_face_key', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_bird_key', path='sprites.p...tory.has_bird_key', divisor=1, low=0.0, high=1.0), FeatureSpec(name='power_bracelet_level', path='s...er_bracelet_level', divisor=3, low=0.0, high=1.0), FeatureSpec(name='shield_level', path='sprites.p...tory.shield_level', divisor=3, low=0.0, high=1.0), FeatureSpec(name='sword_level', path='sprites.pl...ntory.sword_level', divisor=3, low=0.0, high=1.0), FeatureSpec(name='arrows', path='sprites.player.inventory.arrows', divisor=99, low=0.0, high=1.0), FeatureSpec(name='bombs', path='sprites.player.inventory.bombs', divisor=99, low=0.0, high=1.0), FeatureSpec(name='magic_powder', path='sprites.p...ory.magic_powder', divisor=99, low=0.0, high=1.0), FeatureSpec(name='ocarina_song_flags', path='spr...rina_song_flags', divisor=255, low=0.0, high=1.0), FeatureSpec(name='selected_song_index', path='sp...lected_song_index', divisor=7, low=0.0, high=1.0), ...)<br>
+<strong>MAP_FEATURES</strong> = (FeatureSpec(name='is_indoor', path='map.location.is_indoor', divisor=1, low=0.0, high=1.0), FeatureSpec(name='map_id', path='map.location.map_id', divisor=255, low=0.0, high=1.0), FeatureSpec(name='room', path='map.location.room', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_side_scrolling', path='map....is_side_scrolling', divisor=1, low=0.0, high=1.0), FeatureSpec(name='scroll_x', path='map.location.scroll_x', divisor=255, low=0.0, high=1.0), FeatureSpec(name='scroll_y', path='map.location.scroll_y', divisor=255, low=0.0, high=1.0))<br>
+<strong>Mapping</strong> = typing.Mapping<br>
+<strong>PLAYER_FEATURES</strong> = (FeatureSpec(name='x', path='sprites.player.x', divisor=255, low=0.0, high=1.0), FeatureSpec(name='y', path='sprites.player.y', divisor=255, low=0.0, high=1.0), FeatureSpec(name='z', path='sprites.player.z', divisor=255, low=0.0, high=1.0), FeatureSpec(name='final_x', path='sprites.player.final_x', divisor=255, low=0.0, high=1.0), FeatureSpec(name='final_y', path='sprites.player.final_y', divisor=255, low=0.0, high=1.0), FeatureSpec(name='speed_x', path='sprites.player.speed_x', divisor=128, low=-1, high=1), FeatureSpec(name='speed_y', path='sprites.player.speed_y', divisor=128, low=-1, high=1), FeatureSpec(name='velocity_z', path='sprites.player.velocity_z', divisor=128, low=-1, high=1), FeatureSpec(name='direction', path='sprites.player.direction', divisor=3, low=0.0, high=1.0), FeatureSpec(name='motion_state', path='sprites.player.motion_state', divisor=255, low=0.0, high=1.0), FeatureSpec(name='animation_state', path='sprite...animation_state', divisor=255, low=0.0, high=1.0), FeatureSpec(name='ground_status', path='sprites....r.ground_status', divisor=255, low=0.0, high=1.0), FeatureSpec(name='physics_modifier', path='sprit...hysics_modifier', divisor=255, low=0.0, high=1.0), FeatureSpec(name='interactive_motion_blocked', p...ve_motion_blocked', divisor=1, low=0.0, high=1.0), FeatureSpec(name='room_position', path='sprites....r.room_position', divisor=255, low=0.0, high=1.0), FeatureSpec(name='final_room_position', path='sp...l_room_position', divisor=255, low=0.0, high=1.0), FeatureSpec(name='health_current', path='sprites....health.current', divisor=255, low=0.0, high=1.0), FeatureSpec(name='max_hearts', path='sprites.player.health.max', divisor=20, low=0.0, high=1.0), FeatureSpec(name='magic_powder', path='sprites.p...ces.magic_powder', divisor=99, low=0.0, high=1.0))<br>
+<strong>PROGRESS_FEATURES</strong> = (FeatureSpec(name='death_count', path='progress.profile.death_count', divisor=999, low=0.0, high=1.0), FeatureSpec(name='health_current', path='progress.health.current', divisor=255, low=0.0, high=1.0), FeatureSpec(name='max_hearts', path='progress.health.max_hearts', divisor=20, low=0.0, high=1.0), FeatureSpec(name='heart_pieces', path='progress.health.heart_pieces', divisor=4, low=0.0, high=1.0), FeatureSpec(name='rupees', path='progress.currency.rupees', divisor=999, low=0.0, high=1.0), FeatureSpec(name='seashells', path='progress.collections.seashells', divisor=99, low=0.0, high=1.0), FeatureSpec(name='golden_leaves', path='progress...ons.golden_leaves', divisor=6, low=0.0, high=1.0), FeatureSpec(name='tail_key', path='progress.keys.tail', divisor=1, low=0.0, high=1.0), FeatureSpec(name='angler_key', path='progress.keys.angler', divisor=1, low=0.0, high=1.0), FeatureSpec(name='face_key', path='progress.keys.face', divisor=1, low=0.0, high=1.0), FeatureSpec(name='bird_key', path='progress.keys.bird', divisor=1, low=0.0, high=1.0), FeatureSpec(name='small_keys', path='progress.dungeons.small_keys', divisor=9, low=0.0, high=1.0), FeatureSpec(name='eagle_tower_pillars', path='pr...gle_tower_pillars', divisor=4, low=0.0, high=1.0), FeatureSpec(name='trade_sequence_item', path='pr...e_sequence_item', divisor=255, low=0.0, high=1.0), FeatureSpec(name='exchanging_trade_sequence_item...ade_sequence_item', divisor=2, low=0.0, high=1.0), FeatureSpec(name='has_toadstool', path='progress.quest.has_toadstool', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_stolen_from_shop', path='p..._stolen_from_shop', divisor=1, low=0.0, high=1.0), FeatureSpec(name='is_thief', path='progress.quest.is_thief', divisor=1, low=0.0, high=1.0), FeatureSpec(name='richard_spoken', path='progres...st.richard_spoken', divisor=2, low=0.0, high=1.0), FeatureSpec(name='tarin_state', path='progress.quest.tarin_state', divisor=2, low=0.0, high=1.0), ...)<br>
+<strong>SPRITE_FEATURE_NAMES</strong> = ('enabled', 'type', 'status', 'category', 'x', 'y', 'z', 'speed_x', 'speed_y', 'speed_z', 'health', 'direction', 'collision_flags', 'falling_target_x', 'falling_target_y', 'x_sign', 'y_sign', 'acceleration_x', 'acceleration_y', 'acceleration_z', ...)</td></tr></table>
+</body></html>

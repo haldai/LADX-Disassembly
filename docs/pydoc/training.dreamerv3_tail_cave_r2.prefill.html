@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module training.dreamerv3_tail_cave_r2.prefill</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="training.html" class="white">training</a>.<a href="training.dreamerv3_tail_cave_r2.html" class="white">dreamerv3_tail_cave_r2</a>.prefill</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/training/dreamerv3_tail_cave_r2/prefill.py">/home/daiwz/MyProjects/LADX-Disassembly/training/dreamerv3_tail_cave_r2/prefill.py</a></td></tr></table>
+    <p><span class="code">Random-action&nbsp;replay&nbsp;prefill&nbsp;without&nbsp;changing&nbsp;DreamerV3&nbsp;internals.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="numpy.html">numpy</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="training.dreamerv3_tail_cave_r2.prefill.html#RandomPrefillAgent">RandomPrefillAgent</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RandomPrefillAgent">class <strong>RandomPrefillAgent</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RandomPrefillAgent">RandomPrefillAgent</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;agent,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;*,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;steps:&nbsp;int,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;action_key:&nbsp;str&nbsp;=&nbsp;'action',<br>
+&nbsp;&nbsp;&nbsp;&nbsp;action_count:&nbsp;int&nbsp;=&nbsp;10,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;seed:&nbsp;int&nbsp;=&nbsp;0<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Delegate&nbsp;to&nbsp;Dreamer&nbsp;while&nbsp;replacing&nbsp;its&nbsp;first&nbsp;actions&nbsp;uniformly.<br>
+&nbsp;<br>
+Calling&nbsp;the&nbsp;wrapped&nbsp;policy&nbsp;during&nbsp;prefill&nbsp;preserves&nbsp;recurrent&nbsp;state&nbsp;and<br>
+replay&nbsp;extras;&nbsp;only&nbsp;the&nbsp;environment-facing&nbsp;discrete&nbsp;action&nbsp;is&nbsp;replaced.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="RandomPrefillAgent-__getattr__"><strong>__getattr__</strong></a>(self, name: str) -&gt; Any</dt></dl>
+
+<dl><dt><a name="RandomPrefillAgent-__init__"><strong>__init__</strong></a>(
+    self,
+    agent,
+    *,
+    steps: int,
+    action_key: str = 'action',
+    action_count: int = 10,
+    seed: int = 0
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="RandomPrefillAgent-load"><strong>load</strong></a>(self, data)</dt></dl>
+
+<dl><dt><a name="RandomPrefillAgent-policy"><strong>policy</strong></a>(self, carry, observation, mode='train')</dt></dl>
+
+<dl><dt><a name="RandomPrefillAgent-save"><strong>save</strong></a>(self)</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>
