@@ -3,6 +3,7 @@ import json
 
 from zelda_env.games.ladx.state_extractor import LadxStateExtractor
 from zelda_env.games.ladx.symbols import default_ladx_symbol_table
+from zelda_env.schema import SCHEMA_NAME, SCHEMA_VERSION, validate_state_schema
 
 
 class FakeBackend:
@@ -61,7 +62,9 @@ def test_ladx_state_extractor_returns_generic_json_safe_schema():
     json.dumps(state)
 
     assert state["meta"]["game"] == "ladx"
-    assert state["meta"]["schema_version"] == 2
+    assert state["meta"]["schema_name"] == SCHEMA_NAME
+    assert state["meta"]["schema_version"] == SCHEMA_VERSION
+    assert validate_state_schema(state) == []
     assert state["map"]["location"]["room"] == 0x92
     assert state["sprites"]["player"]["x"] == 42
     assert state["sprites"]["player"]["inventory"]["b_button_item"] == 1
@@ -84,3 +87,6 @@ def test_ladx_state_extractor_returns_generic_json_safe_schema():
     assert len(state["entities"]) == 0x10
     assert state["raw"]["entity_tables"]["status"][0] == 5
     assert state["raw"]["entity_tables"]["type"][0] == 9
+    assert len(state["map"]["room"]["status_tables"]["overworld"]) == 0x100
+    assert len(state["progress"]["dungeons"]["items"]) == 9
+    assert len(state["progress"]["collections"]["photos"]) == 12

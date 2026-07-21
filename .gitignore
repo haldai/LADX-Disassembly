@@ -1,4 +1,4 @@
-# build
+# legacy/build outputs outside the curated game runtime directory
 *.o
 *.gbc
 *.1bpp
@@ -12,11 +12,22 @@ DumpBanks
 *.sym
 *.map
 
+# The isolated RL branch intentionally versions exactly these runtime assets.
+!game/rom/ladx.gbc
+!game/symbols/ladx.sym
+!game/states/tail_cave_room2.state
+
 # precompiled python
 *.pyc
 __pycache__/
 *.egg-info/
 .pytest_cache/
+
+# local RL training dependencies and generated runs
+.venv-dreamerv3/
+.vendor/
+runs/
+.venv/
 
 # local emulator captures
 screenshots/*.png
@@ -39,6 +50,7 @@ screenshots/*.png
 *~
 
 # save files
+*.state
 *.ram
 *.sav
 *.ss*
@@ -62,3 +74,4 @@ screenshots/*.png
 *.sn7
 *.sn8
 *.sn9
+!game/states/tail_cave_room2.state

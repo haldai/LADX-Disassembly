@@ -21,6 +21,12 @@ from pyboy import PyBoy
 
 from zelda_env.games.ladx.state_extractor import LadxStateExtractor
 from zelda_env.games.ladx.symbols import SymbolTable, default_ladx_symbol_table
+from zelda_env.paths import (
+    DEFAULT_ROM_PATH,
+    DEFAULT_SYMBOL_PATH,
+    DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH,
+    PROJECT_ROOT,
+)
 
 
 ROOM_COLS = 16
@@ -497,10 +503,10 @@ def _room_grid(objects_runtime: list[int]) -> list[list[str]]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run LADX in PyBoy with live semantic debug windows.")
-    parser.add_argument("--rom-path", default="azle.gbc")
-    parser.add_argument("--sym-path", default="azle.sym")
-    parser.add_argument("--initial-state-path")
-    parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--rom-path", default=DEFAULT_ROM_PATH)
+    parser.add_argument("--sym-path", default=DEFAULT_SYMBOL_PATH)
+    parser.add_argument("--initial-state-path", default=DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH)
+    parser.add_argument("--repo-root", default=PROJECT_ROOT)
     parser.add_argument("--window", default="SDL2", help="PyBoy window backend, usually SDL2.")
     parser.add_argument("--speed", type=float, default=1.0, help="PyBoy emulation speed multiplier.")
     parser.add_argument(

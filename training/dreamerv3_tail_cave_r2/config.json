@@ -1,0 +1,27 @@
+{
+  "dreamer_configs": ["size1m"],
+  "overrides": {
+    "task": "zelda_tail_cave_room2",
+    "logger.outputs": ["jsonl"],
+    "logger.filter": "score|length|success|beetles|damage|departure|death|fps|ratio|train/loss/|train/rand/",
+    "batch_size": 16,
+    "batch_length": 64,
+    "report_length": 32,
+    "replay.size": 500000,
+    "run.steps": 10000,
+    "run.train_ratio": 64,
+    "run.envs": 1,
+    "run.eval_envs": 1,
+    "run.eval_eps": 50,
+    "run.log_every": 60,
+    "run.report_every": 300,
+    "run.save_every": 900,
+    "run.debug": true,
+    "jax.platform": "cuda",
+    "jax.compute_dtype": "float32",
+    "jax.policy_devices": [0],
+    "jax.train_devices": [0],
+    "jax.prealloc": false,
+    "jax.expect_devices": 1
+  }
+}

@@ -5,14 +5,19 @@ from __future__ import annotations
 import argparse
 
 from zelda_env.env import ZeldaEnv
+from zelda_env.paths import (
+    DEFAULT_ROM_PATH,
+    DEFAULT_SYMBOL_PATH,
+    DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH,
+)
 from zelda_env.rewards import default_progress_reward
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("rom_path")
-    parser.add_argument("--sym-path")
-    parser.add_argument("--initial-state-path")
+    parser.add_argument("rom_path", nargs="?", default=DEFAULT_ROM_PATH)
+    parser.add_argument("--sym-path", default=DEFAULT_SYMBOL_PATH)
+    parser.add_argument("--initial-state-path", default=DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH)
     parser.add_argument("--steps", type=int, default=1000)
     args = parser.parse_args()
 
@@ -38,4 +43,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

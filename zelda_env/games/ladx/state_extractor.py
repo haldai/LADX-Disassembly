@@ -15,6 +15,7 @@ from zelda_env.games.ladx.constants import (
     load_object_type_names,
 )
 from zelda_env.games.ladx.symbols import SymbolTable, default_ladx_symbol_table
+from zelda_env.schema import complete_ladx_state, empty_ladx_state
 
 
 class LadxStateExtractor:
@@ -26,37 +27,21 @@ class LadxStateExtractor:
         self.object_type_names = load_object_type_names(repo_root)
 
     def extract(self, backend: EmulatorBackend) -> dict[str, Any]:
-        state: dict[str, Any] = {
-            "meta": {
-                "game": "ladx",
-                "platform": "gbc",
-                "backend": backend.__class__.__name__,
-                "schema_version": 2,
-            },
-            "map": {},
-            "sprites": {},
-            "world": {},
-            "player": {"magic": {"current": None}},
-            "inventory": {},
-            "progress": {},
-            "entities": [],
-            "room": {},
-            "effects": {"magic_cost_modifier": None},
-            "flags": {},
-            "raw": {},
-        }
+        state = empty_ladx_state(backend=backend.__class__.__name__)
         self._read_fields(backend, state["meta"], memory_map.META_FIELDS)
         self._read_fields(backend, state["world"], memory_map.WORLD_FIELDS)
         self._read_fields(backend, state["player"], memory_map.PLAYER_FIELDS)
         self._read_fields(backend, state["inventory"], memory_map.INVENTORY_FIELDS)
         self._read_fields(backend, state["progress"], memory_map.PROGRESS_FIELDS)
         self._read_fields(backend, state["effects"], memory_map.EFFECT_FIELDS)
+        self._read_fields(backend, state["flags"], memory_map.FLAG_FIELDS)
+        self._read_fields(backend, state["room"], memory_map.ROOM_FIELDS)
         self._read_inventory_items(backend, state["inventory"])
         self._read_progress_items(backend, state["progress"])
         self._read_entities(backend, state["entities"], state["raw"])
         self._read_room(backend, state["room"])
         self._build_reward_schema(state)
-        return state
+        return complete_ladx_state(state)
 
     def _read_fields(self, backend: EmulatorBackend, target: dict[str, Any], fields: tuple[memory_map.Field, ...]) -> None:
         for field in fields:
@@ -86,11 +71,24 @@ class LadxStateExtractor:
             address = self.symbols.get(f"wHasInstrument{index}")
             if address is not None:
                 instruments.append(backend.read_u8(address))
-        progress["instruments"] = instruments
+        progress["collections"]["instruments"] = instruments
+        progress["instruments"] = instruments  # schema-v2 compatibility
         high = self.symbols.get("wRupeeCountHigh")
         low = self.symbols.get("wRupeeCountLow")
         if high is not None and low is not None:
-            progress["rupees"] = backend.read_u8(high) * 100 + backend.read_u8(low)
+            progress["currency"]["rupees"] = backend.read_u8(high) * 100 + backend.read_u8(low)
+            progress["rupees"] = progress["currency"]["rupees"]  # schema-v2 compatibility
+        death_bytes = progress["profile"]["death_count_bytes"]
+        progress["profile"]["death_count"] = sum(
+            int(value) << (8 * index) for index, value in enumerate(death_bytes)
+        )
+        flags = progress["dungeons"]["item_flags"]
+        progress["dungeons"]["items"] = [
+            flags[index : index + 5] for index in range(0, len(flags), 5)
+        ]
+        photo_flags = progress["collections"]["photos_flags"]
+        bits = int(photo_flags[0]) | (int(photo_flags[1]) << 8)
+        progress["collections"]["photos"] = [bool(bits & (1 << index)) for index in range(12)]
 
     def _read_entities(
         self,

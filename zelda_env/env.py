@@ -10,7 +10,7 @@ try:
 except ImportError:  # pragma: no cover - exercised only in dependency-light installs
     gym = None
 
-from zelda_env.actions import DEFAULT_ACTIONS, ActionSpec, buttons_for_action
+from zelda_env.actions import DEFAULT_ACTIONS, ActionSpec, buttons_for_action, define_action_space
 from zelda_env.backends.pyboy_backend import PyBoyBackend
 from zelda_env.games.ladx.state_extractor import LadxStateExtractor
 from zelda_env.games.ladx.symbols import default_ladx_symbol_table
@@ -57,7 +57,7 @@ class ZeldaEnv(gym.Env if gym is not None else object):
         self.max_episode_steps = max_episode_steps
         self.reward_fn = reward_fn or default_progress_reward
         self.actions = actions
-        self.action_space = spaces.Discrete(len(actions))
+        self.action_space = define_action_space(actions)
         self.observation_space = spaces.Box(0, 255, shape=(144, 160, 3), dtype=np.uint8)
         self.elapsed_steps = 0
         self._previous_info: dict[str, Any] | None = None
