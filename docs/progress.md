@@ -168,3 +168,17 @@ commit and publish the documentation update.
   pages and a rendered architecture-comic figure.
 
 The documentation update is complete and ready to commit/publish when desired.
+
+## 2026-07-21 — Parallel environment worker todo
+
+- Added process-isolated PyBoy environment workers to the DreamerV3 performance
+  plan rather than treating parallelism as a bare `run.envs` configuration
+  change.
+- Recorded required work for launcher configuration, run metadata, deterministic
+  per-worker seeds, CUDA-safe process startup, replay concurrency/backpressure,
+  aggregate step-budget semantics, mock and real-ROM correctness tests, and a
+  `1/2/4/8` worker throughput sweep.
+- Defined completion in terms of measured collection/GPU-utilization gains with
+  unchanged task outcomes, clean checkpoint resume, and no orphan workers.
+
+Status: planned; no parallel-worker runtime code has been implemented yet.
