@@ -1,5 +1,10 @@
 # 2D Zelda AI Agent 环境需求细化与实施计划
 
+> Historical design document. References to `src/`, `tools/`, and the ROM build
+> process describe the complete recovery baseline on branch `rl_baseline` at
+> commit `d634e40b`. The standalone RL branch uses frozen metadata plus the
+> compiled files under `game/` and has no source-tree runtime dependency.
+
 ## 目标
 
 以当前 `LADX-Disassembly` 反汇编工程为第一落地点，快速构造一个适合 AI Agent 和强化学习训练使用的 2D Zelda 模拟器环境 wrapper。第一版目标游戏是《塞尔达传说：梦见岛 DX》（LADX），但状态抽象、动作抽象和模拟器后端接口必须为未来扩展到 SNES 上的 Zelda 3 / ALTTP 保留兼容空间。这里的 ALTTP 指 *The Legend of Zelda: A Link to the Past*，也就是 Zelda 3。

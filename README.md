@@ -1,14 +1,14 @@
 # Zelda RL Environment and DreamerV3 Training
 
-This branch is the complete recovery baseline for the Zelda reinforcement-
-learning project. It contains the Gymnasium/PyBoy environment, semantic state
-schema, DreamerV3 training integration, checkpoint evaluation and visualization,
-all recorded save states, compiled runtime assets, and the original LADX source
-tree from which the ROM was built.
+This is the standalone Zelda reinforcement-learning project. It contains the
+Gymnasium/PyBoy environment, whole-game semantic state schema, DreamerV3
+training integration, checkpoint evaluation and visualization, all recorded
+save states, and the compiled runtime assets. It does not require the LADX
+assembly source or ROM build toolchain.
 
-The next branch, `rl-only-training`, is derived from a pushed baseline commit and
-removes only the disassembly/build material. This branch deliberately remains
-complete so nothing is lost during isolation.
+The complete pre-isolation project is preserved on the published
+`rl_baseline` branch at commit `d634e40b`. That branch is the recovery point for
+the removed disassembly and build files.
 
 ## Required Runtime Assets
 
@@ -16,7 +16,7 @@ complete so nothing is lost during isolation.
 game/rom/ladx.gbc                   compiled English LADX v1.0 ROM
 game/symbols/ladx.sym               compiled RGBDS memory symbols
 game/states/tail_cave_room2.state   canonical training reset
-save_states/*.state                 all 53 recorded curriculum/debug states
+save_states/*.state                 all 54 recorded curriculum/debug states
 ```
 
 The runtime defaults are centralized in `zelda_env/paths.py`. No training
@@ -31,8 +31,7 @@ examples/        random agent and manual semantic debugger
 tests/           unit and integration contract tests
 docs/            training guide, schema, environment guide, plans, progress
 game/            compiled ROM, symbols, and canonical task state
-save_states/     complete saved-state collection
-src/, tools/     original disassembly and build inputs (baseline branch only)
+save_states/     complete 54-state curriculum/debug collection
 ```
 
 ## Setup
@@ -73,4 +72,6 @@ reward, training, evaluation, and visualization contracts. Schema paths are in
 
 The ROM is copyrighted game data. Keep branches containing it private unless
 you have distribution rights. Replay buffers, checkpoints, RAM dumps, and
-screenshots remain ignored local artifacts.
+screenshots remain ignored local artifacts. The curated `save_states/` corpus
+is intentionally versioned; new state files remain ignored until explicitly
+added for reproducible environment or curriculum work.

@@ -77,3 +77,58 @@ documentation, run all unit and real-ROM/checkpoint gates, and commit the branch
 - Added `python -m zelda_env.validate_states` as a repeatable corpus gate.
 - Validated schema v3 and the full semantic Gymnasium space against all 53 saved
   emulator states with zero failures.
+
+## 2026-07-21 — Published recovery baseline and clean branch
+
+- Committed the complete implementation, all 53 existing saved states, ROM,
+  symbols, documentation, examples, tests, and original disassembly/build tree
+  as `d634e40b` on `rl_baseline`, then pushed it to `origin/rl_baseline` before
+  performing cleanup.
+- Created a fresh `rl-only-training` branch directly from that published commit.
+- Preserved the previously root-level `azle.gbc.state` as
+  `save_states/azle.gbc.state`, bringing the standalone corpus to 54 states.
+- Preserved the historical `LOG.md` content as `docs/legacy_progress.md`.
+- Removed `.circleci/`, the ROM build `Makefile`, legacy style/build reference
+  files, `revisions/`, `src/`, and `tools/`. Tracked content is recoverable from
+  the published baseline; the residual ignored `.2bpp`, object, and Python cache
+  files were reproducible generated artifacts.
+- Retained `examples/manual_debug_viewer.py` and `examples/random_agent.py` as
+  lightweight human and automated debugging entry points.
+
+Next: validate the standalone inventory and all 54 states, run unit tests, run a
+fresh GPU training smoke test, and replay a real checkpoint in the visualizer
+before committing and pushing this branch.
+
+### Standalone validation gates
+
+- Confirmed all 54 files under `save_states/` are present, the documented ROM,
+  symbol, and canonical reset hashes match, and no file remains under the
+  removed `src/`, `tools/`, or `revisions/` paths.
+- Confirmed an NVIDIA RTX 6000 Ada (49,140 MiB) and GeForce RTX 4090
+  (24,564 MiB) are visible to the project environment.
+- Passed all 29 unit tests.
+- Passed schema v3 validation and full semantic-observation containment for all
+  54 saved states with zero failures.
+- Ran `examples/random_agent.py --steps 10` against the compiled ROM and loaded
+  the complete CLI of `examples/manual_debug_viewer.py`; both exited cleanly.
+
+Next: complete a fresh DreamerV3 GPU smoke run and checkpoint visualization,
+then record the evidence and publish the isolated branch.
+
+### GPU training and visualization gates
+
+- Ran a fresh pixel-input DreamerV3 `size1m` smoke job for 128 requested agent
+  steps in `/tmp/zelda-rl-only-training-smoke-gpu-20260721` with 64 random
+  prefill steps. JAX reported `cuda:0` on the RTX 6000 Ada, initialized 686,972
+  parameters, compiled the train/report functions, saved an 8.5 MB checkpoint,
+  entered the real-ROM training loop, logged four completed episodes, and
+  exited with status 0.
+- Loaded that fresh checkpoint in `checkpoint_viewer.py` on `cuda:0`. Verified
+  checkpoint restoration, live native image rendering, policy inference,
+  emulator stepping, semantic/status panels, current reward and outcome tags,
+  and reward-distribution histogram. The visual smoke process was closed after
+  sustained live playback instead of waiting for the untrained policy's full
+  750-step episode timeout; it exited with status 0.
+
+All required standalone gates now pass. Next: stage the exact isolation diff,
+audit the retained Git tree, commit, and push `rl-only-training`.

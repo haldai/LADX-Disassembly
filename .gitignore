@@ -51,6 +51,7 @@ screenshots/*.png
 
 # save files
 *.state
+!save_states/*.state
 *.ram
 *.sav
 *.ss*
