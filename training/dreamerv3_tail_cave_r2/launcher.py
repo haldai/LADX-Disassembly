@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import subprocess
@@ -28,6 +30,19 @@ from zelda_env.tasks import TAIL_CAVE_ROOM2_ACTIONS
 UPSTREAM_REVISION = "e3f02248693a79dc8b0ebd62c93683888ddaccfe"
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parents[1]
+WORKER_SEED_STRIDE = 100_000
+MANAGED_WORKER_FLAGS = ("--run.envs", "--run.debug", "--script")
+
+
+@dataclass(frozen=True)
+class WorkerSettings:
+    """Resolved environment-worker topology applied to Dreamer's driver."""
+
+    count: int
+    requested_mode: str
+    effective_mode: str
+    driver_debug: bool
+    start_method: str
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -53,7 +68,24 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--random-agent", action="store_true")
     parser.add_argument("--random-prefill-steps", type=int, default=5000)
+    parser.add_argument(
+        "--env-workers",
+        type=_worker_count,
+        default=1,
+        help="Number of independent PyBoy collection environments (1-64)",
+    )
+    parser.add_argument(
+        "--worker-mode",
+        choices=("auto", "serial", "process"),
+        default="auto",
+        help=(
+            "auto uses serial debug mode for one worker and spawned processes "
+            "for multiple workers"
+        ),
+    )
     args, dreamer_args = parser.parse_known_args(argv)
+    _reject_managed_worker_overrides(dreamer_args)
+    worker_settings = configure_worker_settings(args.env_workers, args.worker_mode)
 
     os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
     os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
@@ -68,6 +100,8 @@ def main(argv: list[str] | None = None) -> None:
     config["dreamer_configs"] = [args.model_size]
     config["overrides"]["seed"] = args.seed
     config["overrides"]["random_agent"] = args.random_agent
+    config["overrides"]["run.envs"] = worker_settings.count
+    config["overrides"]["run.debug"] = worker_settings.driver_debug
     if args.steps is not None:
         config["overrides"]["run.steps"] = args.steps
     logdir = args.logdir or _default_logdir(args.seed)
@@ -80,7 +114,7 @@ def main(argv: list[str] | None = None) -> None:
             rom_path=args.rom_path,
             sym_path=args.sym_path,
             initial_state_path=args.state_path,
-            seed=args.seed + index * 100_000,
+            seed=worker_seed(args.seed, index),
             observation_config=observation_config,
         )
         return dreamer_main.wrap_env(env, dreamer_config)
@@ -108,8 +142,79 @@ def main(argv: list[str] | None = None) -> None:
     dreamer_main.make_agent = make_agent
     final_args = _dreamer_arguments(config) + dreamer_args
     logdir.mkdir(parents=True, exist_ok=True)
-    _write_metadata(logdir, args, final_args, dreamer_root)
+    _write_metadata(logdir, args, final_args, dreamer_root, worker_settings)
     dreamer_main.main(final_args)
+
+
+def resolve_worker_settings(
+    count: int,
+    requested_mode: str,
+    *,
+    start_method: str,
+) -> WorkerSettings:
+    """Resolve worker CLI choices into Dreamer's process/debug configuration."""
+
+    count = _worker_count(str(count))
+    if requested_mode not in {"auto", "serial", "process"}:
+        raise ValueError(f"Unknown worker mode: {requested_mode!r}")
+    effective_mode = (
+        "process" if requested_mode == "auto" and count > 1 else
+        "serial" if requested_mode == "auto" else
+        requested_mode
+    )
+    if effective_mode == "process" and start_method != "spawn":
+        raise RuntimeError(
+            "Process workers require multiprocessing start method 'spawn' to "
+            f"avoid inheriting initialized CUDA/PyBoy state; found {start_method!r}"
+        )
+    return WorkerSettings(
+        count=count,
+        requested_mode=requested_mode,
+        effective_mode=effective_mode,
+        driver_debug=effective_mode == "serial",
+        start_method=start_method,
+    )
+
+
+def configure_worker_settings(count: int, requested_mode: str) -> WorkerSettings:
+    """Resolve settings and explicitly select spawn before CUDA initialization."""
+
+    effective_mode = (
+        "process" if requested_mode == "process" or requested_mode == "auto" and count > 1
+        else "serial"
+    )
+    if effective_mode == "process":
+        multiprocessing.set_start_method("spawn", force=True)
+    return resolve_worker_settings(
+        count,
+        requested_mode,
+        start_method=multiprocessing.get_start_method(),
+    )
+
+
+def worker_seed(base_seed: int, index: int) -> int:
+    """Return the deterministic seed assigned to one environment worker."""
+
+    if index < 0:
+        raise ValueError("Worker index must be non-negative")
+    return int(base_seed) + int(index) * WORKER_SEED_STRIDE
+
+
+def _worker_count(value: str) -> int:
+    count = int(value)
+    if not 1 <= count <= 64:
+        raise argparse.ArgumentTypeError("env workers must be between 1 and 64")
+    return count
+
+
+def _reject_managed_worker_overrides(arguments: list[str]) -> None:
+    for argument in arguments:
+        flag = argument.split("=", 1)[0]
+        if flag in MANAGED_WORKER_FLAGS:
+            raise ValueError(
+                f"{flag} is managed by --env-workers/--worker-mode; "
+                "use the launcher options instead"
+            )
 
 
 def _dreamer_arguments(config: dict[str, Any]) -> list[str]:
@@ -147,6 +252,7 @@ def _write_metadata(
     args: argparse.Namespace,
     dreamer_args: list[str],
     dreamer_root: Path,
+    worker_settings: WorkerSettings,
 ) -> None:
     import jax
     import numpy
@@ -170,6 +276,18 @@ def _write_metadata(
         "dreamerv3_root": str(dreamer_root),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "input_mode": args.input_mode,
+        "environment_workers": {
+            "count": worker_settings.count,
+            "requested_mode": worker_settings.requested_mode,
+            "effective_mode": worker_settings.effective_mode,
+            "driver_debug": worker_settings.driver_debug,
+            "start_method": worker_settings.start_method,
+            "seed_stride": WORKER_SEED_STRIDE,
+            "seeds": [
+                worker_seed(args.seed, index)
+                for index in range(worker_settings.count)
+            ],
+        },
         "numpy_version": numpy.__version__,
         "rom_sha256": _sha256(args.rom_path),
         "state_sha256": _sha256(args.state_path),

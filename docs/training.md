@@ -469,6 +469,10 @@ Useful launcher flags:
 - `--input-mode`: `pixels`, `semantic`, or `hybrid`.
 - `--random-prefill-steps`: uniformly random actions before learned actions;
   default 5,000.
+- `--env-workers`: independent PyBoy collection environments, from 1 through
+  64; default 1.
+- `--worker-mode`: `auto`, `serial`, or `process`. `auto` keeps one worker
+  serial for easier debugging and uses spawned processes for two or more.
 - `--logdir`: explicit output directory. The default includes seed and UTC time.
 - `--random-agent`: diagnostic Dreamer run with random policy behavior.
 
@@ -502,6 +506,58 @@ Python/package versions, visible JAX devices, NVIDIA output, pinned Dreamer
 revision, input mode, command arguments, and SHA-256 hashes of the ROM and reset
 state. Generated runs remain under ignored `runs/` unless explicitly selected
 for version control.
+
+### Parallel environment collection
+
+Run four independent emulator workers with:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.launcher \
+  --steps 10000 \
+  --env-workers 4
+```
+
+Each process owns its own PyBoy instance, ROM handle, semantic extractor,
+reset-state data, and episode state. The learner process alone owns the
+Dreamer agent and CUDA/JAX state. Process mode explicitly selects Python's
+`spawn` start method before importing Dreamer or initializing JAX, preventing
+workers from inheriting live CUDA or emulator state.
+
+Worker `i` receives seed `base_seed + i * 100000`. The requested and effective
+mode, start method, seed stride, and complete seed list are recorded under
+`environment_workers` in `run_metadata.json`. `run.steps` and
+`--random-prefill-steps` remain aggregate transition budgets across all
+workers; they are not multiplied by the worker count. The prefill wrapper
+partially fills its final vectorized action batch when necessary, so even a
+budget not divisible by the number of workers is exact.
+
+`--worker-mode serial` is useful for direct tracebacks and deterministic
+single-process diagnosis. Raw `--run.envs`, `--run.debug`, and `--script`
+forwarding is rejected because those flags can silently violate the launcher's
+worker-safety contract.
+
+Measure collection independently from model compilation with:
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.benchmark_env_workers \
+  --workers 4 --mode process --steps 10000 --warmup-steps 1000
+```
+
+The July 2026 real-ROM sweep on this machine measured:
+
+| Spawned workers | Transitions/s | Emulator frames/s | Relative throughput |
+| ---: | ---: | ---: | ---: |
+| 1 | 487.6 | 1,950.5 | 1.00x |
+| 2 | 843.0 | 3,371.9 | 1.73x |
+| 4 | 1,415.9 | 5,663.7 | 2.90x |
+| 8 | 2,186.3 | 8,745.2 | 4.48x |
+
+Four workers are the current balanced experimental choice, but the default
+remains one. Collection-only scaling does not prove faster end-to-end learning;
+choose a production default only after a longer learner-active comparison of
+GPU utilization, replay pressure, updates per second, and task outcomes.
 
 ### Resume
 

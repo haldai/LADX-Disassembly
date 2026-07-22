@@ -182,3 +182,47 @@ The documentation update is complete and ready to commit/publish when desired.
   unchanged task outcomes, clean checkpoint resume, and no orphan workers.
 
 Status: planned; no parallel-worker runtime code has been implemented yet.
+
+## 2026-07-22 — Spawned PyBoy collection workers implemented
+
+- Added `--env-workers` and `--worker-mode` to the bounded DreamerV3 launcher.
+  Auto mode keeps one worker serial for diagnosis and runs two or more as
+  independent spawned processes.
+- Explicitly selects multiprocessing `spawn` before Dreamer/JAX initialization.
+  Each worker owns its PyBoy backend and environment state; the learner process
+  alone owns the CUDA model.
+- Added deterministic worker seeds using
+  `base_seed + worker_index * 100000`, and recorded the requested/effective
+  mode, start method, seed stride, and seed list in `run_metadata.json`.
+- Preserved aggregate experiment budgets for `run.steps` and random prefill.
+  The prefill wrapper now replaces only the remaining entries of its final
+  vectorized batch rather than overshooting when the budget is not divisible
+  by the worker count.
+- Added launcher, seed, adapter-isolation, and aggregate-prefill tests plus the
+  real-ROM `benchmark_env_workers` command.
+- Measured 10,000 real-ROM transitions after 1,000 warmup transitions. Spawned
+  1/2/4/8-worker collection reached 487.6/843.0/1,415.9/2,186.3 transitions per
+  second, or 1.00x/1.73x/2.90x/4.48x relative throughput.
+- Completed bounded 256-step CUDA training smokes with 2 and 4 process workers.
+  Both used `cuda:0`, initialized 686,972 parameters, entered Dreamer's compile
+  and training loop, wrote the standard checkpoint layout, exited normally,
+  and left no orphan worker processes.
+- Ran an additional 1,800-step, 4-worker CUDA smoke beyond replay eligibility.
+  It emitted Dreamer model losses, a replay ratio reaching 64.2, policy
+  throughput metrics, and learner throughput metrics, confirming that spawned
+  collection and in-process JAX learning operate together rather than only
+  completing initialization.
+- Relaunched that 4-worker run directory and verified Dreamer found and loaded
+  its existing checkpoint before collecting again. The restart and every
+  process-worker smoke exited without orphan worker processes.
+- Regenerated 34 pydoc module pages plus the narrative HTML and searchable
+  13-page PDF. Updated the generator to normalize pydoc's indentation-only
+  lines so generated documentation passes repository whitespace checks.
+- Passed all 38 project tests, all 54 saved-state schema and full semantic
+  observation checks, and `git diff --check` after the implementation and
+  generated-documentation update.
+
+Four workers are the current balanced experimental candidate. The default
+remains one until a longer learner-active comparison measures GPU utilization,
+replay backpressure, learner updates per second, checkpoint resume, and task
+outcome equivalence rather than collection throughput alone.

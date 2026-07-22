@@ -62,6 +62,7 @@ Bootstrap uses this same `.venv`; it does not create another environment.
 .venv/bin/python -m zelda_env.validate_states
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.random_baseline --episodes 100
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --steps 10000
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --steps 10000 --env-workers 4
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.evaluate runs/<run> --episodes 100
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<run>
 ```

@@ -37,14 +37,17 @@ class RandomPrefillAgent:
         carry, actions, outputs = self.agent.policy(carry, observation, mode=mode)
         if mode == "train" and self.completed < self.steps:
             batch_size = len(observation["is_first"])
+            remaining = min(batch_size, self.steps - self.completed)
             actions = dict(actions)
-            actions[self.action_key] = self._rng.integers(
+            selected = np.asarray(actions[self.action_key], dtype=np.int32).copy()
+            selected[:remaining] = self._rng.integers(
                 0,
                 self.action_count,
-                size=(batch_size,),
+                size=(remaining,),
                 dtype=np.int32,
             )
-            self.completed += batch_size
+            actions[self.action_key] = selected
+            self.completed += remaining
         return carry, actions, outputs
 
     def save(self):

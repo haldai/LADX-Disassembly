@@ -133,33 +133,33 @@ production-safe implementation.
 - [ ] Record a single-worker baseline: agent transitions/second, emulator
   frames/second, replay insert/sample rates, learner updates/second, GPU
   utilization, CPU utilization, memory use, and episode-outcome counts.
-- [ ] Add an explicit launcher option such as `--env-workers`, defaulting to
+- [x] Add an explicit launcher option such as `--env-workers`, defaulting to
   `1`, and persist the requested/effective worker count and worker mode in
   `run_metadata.json`.
-- [ ] Prefer Dreamer's process-isolated parallel environment mode for real
+- [x] Prefer Dreamer's process-isolated parallel environment mode for real
   scaling. Give every worker its own `PyBoyBackend`, ROM handle, extractor,
   cached reset-state bytes, and episode state; never share a PyBoy instance or
   live backend across workers.
-- [ ] Use a spawn-safe lifecycle: create environment processes without forking
+- [x] Use a spawn-safe lifecycle: create environment processes without forking
   a process that has already initialized CUDA/JAX, keep CUDA model ownership in
   the learner/agent process, and guarantee worker shutdown on normal exit,
   exceptions, and interrupts.
-- [ ] Preserve deterministic worker seeds using the existing derivation
+- [x] Preserve deterministic worker seeds using the existing derivation
   `base_seed + worker_index * 100_000`; record worker indices in diagnostics so
   trajectories can be reproduced independently.
-- [ ] Add a non-debug parallel training preset while retaining the current
+- [x] Add a non-debug parallel training preset while retaining the current
   single-worker debug preset for tracebacks, deterministic smoke tests, and
   checkpoint/viewer diagnosis.
-- [ ] Verify the meaning of `run.steps`, random-prefill steps, train ratio,
+- [x] Verify the meaning of `run.steps`, random-prefill steps, train ratio,
   logging intervals, and checkpoint intervals under aggregate multi-worker
   collection. Do not accidentally multiply the experiment budget when adding
   workers.
 - [ ] Test replay concurrency and backpressure: no corrupted sequences, mixed
   episode boundaries, dropped terminal transitions, duplicated reset records,
   or unbounded queues.
-- [ ] Add adapter/launcher tests using multiple deterministic mock environments,
+- [x] Add adapter/launcher tests using multiple deterministic mock environments,
   followed by real-ROM smoke tests with 2 and 4 isolated workers.
-- [ ] Benchmark a `1, 2, 4, 8` worker sweep. Select the smallest count that
+- [x] Benchmark a `1, 2, 4, 8` worker sweep. Select the smallest count that
   keeps learner utilization healthy; stop scaling when emulator throughput,
   CPU contention, memory use, or replay pressure stops improving end-to-end
   training throughput.

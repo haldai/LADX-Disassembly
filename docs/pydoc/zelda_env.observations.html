@@ -18,7 +18,7 @@ memory&nbsp;and&nbsp;compatibility&nbsp;aliases&nbsp;never&nbsp;enter&nbsp;polic
 <table class="section">
 <tr class="decor pkg-content-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
-    
+
 <tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><table><tr><td class="multicolumn"><a href="PIL.Image.html">PIL.Image</a><br>
 </td><td class="multicolumn"><a href="gymnasium.html">gymnasium</a><br>
@@ -28,7 +28,7 @@ memory&nbsp;and&nbsp;compatibility&nbsp;aliases&nbsp;never&nbsp;enter&nbsp;polic
 <table class="section">
 <tr class="decor index-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
-    
+
 <tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><dl>
 <dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
@@ -49,7 +49,7 @@ memory&nbsp;and&nbsp;compatibility&nbsp;aliases&nbsp;never&nbsp;enter&nbsp;polic
 <table class="section">
 <tr class="decor title-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><a name="FeatureSpec">class <strong>FeatureSpec</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
-    
+
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#FeatureSpec">FeatureSpec</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;str,<br>
@@ -109,7 +109,7 @@ Data and other attributes defined here:<br>
 <table class="section">
 <tr class="decor title-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><a name="ObservationConfig">class <strong>ObservationConfig</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
-    
+
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#ObservationConfig">ObservationConfig</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;pixels:&nbsp;bool&nbsp;=&nbsp;True,<br>
@@ -235,7 +235,7 @@ Data and other attributes defined here:<br>
 <table class="section">
 <tr class="decor title-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><a name="SchemaObservationWrapper">class <strong>SchemaObservationWrapper</strong></a>(<a href="gymnasium.core.html#ObservationWrapper">gymnasium.core.ObservationWrapper</a>)</td></tr>
-    
+
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#SchemaObservationWrapper">SchemaObservationWrapper</a>(env:&nbsp;gym.Env,&nbsp;config:&nbsp;<a href="#ObservationConfig">ObservationConfig</a>)&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
@@ -380,7 +380,7 @@ classes&nbsp;in&nbsp;the&nbsp;first&nbsp;place&nbsp;with&nbsp;`class&nbsp;Foo[T]
 <table class="section">
 <tr class="decor functions-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
-    
+
 <tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><dl><dt><a name="-define_input_space"><strong>define_input_space</strong></a>(config: ObservationConfig) -&gt; spaces.Dict</dt><dd><span class="code">Build&nbsp;the&nbsp;exact&nbsp;Gymnasium&nbsp;observation&nbsp;space&nbsp;selected&nbsp;by&nbsp;``config``.</span></dd></dl>
  <dl><dt><a name="-encode_input"><strong>encode_input</strong></a>(
@@ -396,7 +396,7 @@ dictionary&nbsp;containing&nbsp;``info["state"]``.</span></dd></dl>
 <table class="section">
 <tr class="decor data-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
-    
+
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><strong>EFFECT_FEATURES</strong> = (FeatureSpec(name='invincibility_counter', path='...ibility_counter', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_gel_clinging', path='effects.is_gel_clinging', divisor=1, low=0.0, high=1.0), FeatureSpec(name='slow_walking_speed', path='eff...w_walking_speed', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_using_spin_attack', path='e...using_spin_attack', divisor=1, low=0.0, high=1.0), FeatureSpec(name='sword_charge', path='effects.sword_charge', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_using_shield', path='effects.is_using_shield', divisor=1, low=0.0, high=1.0), FeatureSpec(name='screen_shake_countdown', path=...shake_countdown', divisor=255, low=0.0, high=1.0), FeatureSpec(name='is_shooting_arrow', path='effe...is_shooting_arrow', divisor=1, low=0.0, high=1.0), FeatureSpec(name='has_placed_bomb', path='effects.has_placed_bomb', divisor=1, low=0.0, high=1.0), FeatureSpec(name='active_projectile_count', path...projectile_count', divisor=16, low=0.0, high=1.0), FeatureSpec(name='bomb_arrow_cooldown', path='ef..._arrow_cooldown', divisor=255, low=0.0, high=1.0), FeatureSpec(name='latest_dropped_bomb_entity_slo...bomb_entity_slot', divisor=15, low=0.0, high=1.0), FeatureSpec(name='latest_shot_arrow_entity_slot'...rrow_entity_slot', divisor=15, low=0.0, high=1.0), FeatureSpec(name='active_power_up', path='effects.active_power_up', divisor=2, low=0.0, high=1.0), FeatureSpec(name='add_rupee_buffer_high', path='...pee_buffer_high', divisor=255, low=0.0, high=1.0), FeatureSpec(name='add_rupee_buffer_low', path='e...upee_buffer_low', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_rupee_buffer_high', p...pee_buffer_high', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_rupee_buffer_low', pa...upee_buffer_low', divisor=255, low=0.0, high=1.0), FeatureSpec(name='add_health_buffer', path='effe...d_health_buffer', divisor=255, low=0.0, high=1.0), FeatureSpec(name='subtract_health_buffer', path=...t_health_buffer', divisor=255, low=0.0, high=1.0))<br>
 <strong>FLAG_FEATURES</strong> = (FeatureSpec(name='gameplay_type', path='flags.gameplay_type', divisor=255, low=0.0, high=1.0), FeatureSpec(name='gameplay_subtype', path='flags.gameplay_subtype', divisor=255, low=0.0, high=1.0), FeatureSpec(name='inventory_selection', path='fl...entory_selection', divisor=11, low=0.0, high=1.0), FeatureSpec(name='kill_count', path='flags.kill_count', divisor=255, low=0.0, high=1.0), FeatureSpec(name='torches_count', path='flags.torches_count', divisor=255, low=0.0, high=1.0), FeatureSpec(name='color_dungeon_tombstones', pat...geon_tombstones', divisor=128, low=0.0, high=1.0), FeatureSpec(name='wind_fish_maze_offset', path='...fish_maze_offset', divisor=24, low=0.0, high=1.0))<br>

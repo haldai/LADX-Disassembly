@@ -342,7 +342,9 @@ API</a>
 <code>RandomPrefillAgent</code></a></li>
 <li><a href="#bootstrap" id="toc-bootstrap"><span class="toc-section-number">14.3</span> Bootstrap</a></li>
 <li><a href="#launcher" id="toc-launcher"><span class="toc-section-number">14.4</span> Launcher</a></li>
-<li><a href="#evaluation-and-random-baseline" id="toc-evaluation-and-random-baseline"><span class="toc-section-number">14.5</span> Evaluation and random
+<li><a href="#environment-worker-benchmark" id="toc-environment-worker-benchmark"><span class="toc-section-number">14.5</span> Environment worker
+benchmark</a></li>
+<li><a href="#evaluation-and-random-baseline" id="toc-evaluation-and-random-baseline"><span class="toc-section-number">14.6</span> Evaluation and random
 baseline</a></li>
 </ul></li>
 <li><a href="#checkpoint-visualization-api" id="toc-checkpoint-visualization-api"><span class="toc-section-number">15</span> Checkpoint visualization
@@ -1124,24 +1126,51 @@ not create another environment.</p>
 <h2 data-number="14.4" id="launcher"><span class="header-section-number">14.4</span> Launcher</h2>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.launcher <span class="dt">\</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gpu</span> 0 <span class="at">--input-mode</span> pixels <span class="at">--model-size</span> size1m <span class="dt">\</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--steps</span> 10000 <span class="at">--seed</span> 0</span></code></pre></div>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--steps</span> 10000 <span class="at">--seed</span> 0 <span class="at">--env-workers</span> 4</span></code></pre></div>
 <p>Important options are <code>--rom-path</code>,
 <code>--sym-path</code>, <code>--state-path</code>,
 <code>--logdir</code>, <code>--gpu</code>, <code>--seed</code>,
 <code>--steps</code>, <code>--model-size</code>,
-<code>--input-mode</code>, <code>--random-agent</code>, and
-<code>--random-prefill-steps</code>. Unknown arguments are forwarded to
-Dreamer, enabling explicit config overrides without editing the pinned
-checkout.</p>
+<code>--input-mode</code>, <code>--random-agent</code>,
+<code>--random-prefill-steps</code>, <code>--env-workers</code>, and
+<code>--worker-mode</code>. Unknown arguments are forwarded to Dreamer,
+enabling explicit config overrides without editing the pinned checkout.
+The launcher reserves <code>--run.envs</code>, <code>--run.debug</code>,
+and <code>--script</code>; use its worker options so raw Dreamer
+overrides cannot bypass the safe lifecycle.</p>
+<p><code>--worker-mode auto</code> uses serial debug execution for one
+worker and spawned processes for two or more. Every process creates an
+independent emulator and receives seed
+<code>base_seed + worker_index * 100000</code>. The launcher selects
+<code>spawn</code> before Dreamer imports or CUDA initialization, while
+JAX and the agent stay in the learner process. Both
+<code>run.steps</code> and random prefill are aggregate transition
+budgets; the vectorized prefill implementation preserves an exact final
+partial batch.</p>
 <p>Each run writes <code>run_metadata.json</code> with the ROM/reset
 hashes, Python and package versions, pinned Dreamer revision, JAX
-devices, visible GPU, input mode, and full argument list. Checkpoints
-are compatible only when observation keys/shapes, action ordering/count,
-model preset, and network configuration match.</p>
-<h2 data-number="14.5" id="evaluation-and-random-baseline"><span class="header-section-number">14.5</span> Evaluation and random
+devices, visible GPU, input mode, full argument list, and resolved
+environment-worker topology and seeds. Checkpoints are compatible only
+when observation keys/shapes, action ordering/count, model preset, and
+network configuration match.</p>
+<h2 data-number="14.5" id="environment-worker-benchmark"><span class="header-section-number">14.5</span> Environment worker
+benchmark</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-m</span> training.dreamerv3_tail_cave_r2.benchmark_env_workers <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--workers</span> 4 <span class="at">--mode</span> process <span class="at">--steps</span> 10000 <span class="at">--warmup-steps</span> 1000 <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> /tmp/zelda-workers-4.json</span></code></pre></div>
+<p>This command runs the same Embodied driver and real Zelda/PyBoy
+adapter as training, but uses a reproducible random policy so it
+measures emulator, adapter, batching, and IPC throughput without Dreamer
+compilation. Its JSON result includes requested and measured
+transitions, elapsed time, transitions and emulator frames per second,
+episode ends, successes, start method, and every worker seed. It always
+closes the driver and its worker processes in a <code>finally</code>
+block.</p>
+<h2 data-number="14.6" id="evaluation-and-random-baseline"><span class="header-section-number">14.6</span> Evaluation and random
 baseline</h2>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.random_baseline <span class="at">--episodes</span> 100</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.evaluate runs/<span class="op">&lt;</span>run<span class="op">&gt;</span> --episodes 100</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.random_baseline <span class="at">--episodes</span> 100</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.evaluate runs/<span class="op">&lt;</span>run<span class="op">&gt;</span> --episodes 100</span></code></pre></div>
 <p>Evaluation reports success rate, completion length, return,
 departures, deaths, and false successes. Use the same episode count and
 seeds when comparing reward/action changes. The current project
@@ -1149,7 +1178,7 @@ acceptance target is documented in <a href="training.md">training.md</a>, not ha
 environment.</p>
 <h1 data-number="15" id="checkpoint-visualization-api"><span class="header-section-number">15</span> Checkpoint visualization
 API</h1>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<span class="op">&lt;</span>run<span class="op">&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<span class="op">&lt;</span>run<span class="op">&gt;</span></span></code></pre></div>
 <p><code>CheckpointViewerApp</code> is the Tk dashboard. Checkpoint
 inference and emulator stepping remain in the main process; the UI is
 spawned separately so Tk cannot block policy execution and JAX is not
@@ -1251,10 +1280,10 @@ agent adapters wherever the contracts match.</li>
 </ol>
 <h1 data-number="18" id="validation-checklist"><span class="header-section-number">18</span> Validation checklist</h1>
 <p>Run these gates before committing API changes:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> <span class="at">-m</span> zelda_env.validate_states</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> examples/random_agent.py <span class="at">--steps</span> 10</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> docs/generate_api_docs.py</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> <span class="at">-m</span> zelda_env.validate_states</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONDONTWRITEBYTECODE</span><span class="op">=</span>1 <span class="ex">.venv/bin/python</span> examples/random_agent.py <span class="at">--steps</span> 10</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> docs/generate_api_docs.py</span></code></pre></div>
 <p>For training changes, also confirm <code>jax.devices()</code> reports
 the intended CUDA device, run a bounded real-ROM training smoke job,
 load its checkpoint, and inspect the live viewer.</p>

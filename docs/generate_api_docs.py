@@ -62,6 +62,13 @@ def build_pydoc_pages(module_names: list[str]) -> None:
     finally:
         os.chdir(previous_directory)
 
+    # pydoc emits indentation-only separator lines for decorated dataclasses.
+    # Normalize generated pages so repository whitespace checks stay clean.
+    for page in PYDOC_DIR.glob("*.html"):
+        source = page.read_text(encoding="utf-8")
+        normalized = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
+        page.write_text(normalized, encoding="utf-8")
+
     rows = []
     for module_name in module_names:
         module = importlib.import_module(module_name)

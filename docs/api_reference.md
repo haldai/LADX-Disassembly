@@ -401,12 +401,25 @@ Uses the existing `.venv`, installs the locked CUDA/JAX requirements, installs t
 ```bash
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher \
   --gpu 0 --input-mode pixels --model-size size1m \
-  --steps 10000 --seed 0
+  --steps 10000 --seed 0 --env-workers 4
 ```
 
-Important options are `--rom-path`, `--sym-path`, `--state-path`, `--logdir`, `--gpu`, `--seed`, `--steps`, `--model-size`, `--input-mode`, `--random-agent`, and `--random-prefill-steps`. Unknown arguments are forwarded to Dreamer, enabling explicit config overrides without editing the pinned checkout.
+Important options are `--rom-path`, `--sym-path`, `--state-path`, `--logdir`, `--gpu`, `--seed`, `--steps`, `--model-size`, `--input-mode`, `--random-agent`, `--random-prefill-steps`, `--env-workers`, and `--worker-mode`. Unknown arguments are forwarded to Dreamer, enabling explicit config overrides without editing the pinned checkout. The launcher reserves `--run.envs`, `--run.debug`, and `--script`; use its worker options so raw Dreamer overrides cannot bypass the safe lifecycle.
 
-Each run writes `run_metadata.json` with the ROM/reset hashes, Python and package versions, pinned Dreamer revision, JAX devices, visible GPU, input mode, and full argument list. Checkpoints are compatible only when observation keys/shapes, action ordering/count, model preset, and network configuration match.
+`--worker-mode auto` uses serial debug execution for one worker and spawned processes for two or more. Every process creates an independent emulator and receives seed `base_seed + worker_index * 100000`. The launcher selects `spawn` before Dreamer imports or CUDA initialization, while JAX and the agent stay in the learner process. Both `run.steps` and random prefill are aggregate transition budgets; the vectorized prefill implementation preserves an exact final partial batch.
+
+Each run writes `run_metadata.json` with the ROM/reset hashes, Python and package versions, pinned Dreamer revision, JAX devices, visible GPU, input mode, full argument list, and resolved environment-worker topology and seeds. Checkpoints are compatible only when observation keys/shapes, action ordering/count, model preset, and network configuration match.
+
+## Environment worker benchmark
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.benchmark_env_workers \
+  --workers 4 --mode process --steps 10000 --warmup-steps 1000 \
+  --output /tmp/zelda-workers-4.json
+```
+
+This command runs the same Embodied driver and real Zelda/PyBoy adapter as training, but uses a reproducible random policy so it measures emulator, adapter, batching, and IPC throughput without Dreamer compilation. Its JSON result includes requested and measured transitions, elapsed time, transitions and emulator frames per second, episode ends, successes, start method, and every worker seed. It always closes the driver and its worker processes in a `finally` block.
 
 ## Evaluation and random baseline
 
