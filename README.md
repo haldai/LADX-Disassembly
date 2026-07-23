@@ -96,6 +96,12 @@ qualitative changes and can request a policy switch. Call
 boundary to apply pending interventions. Primitive emulator actions are never
 interrupted halfway through.
 
+For a verbose manual end-to-end diagnostic, load
+`examples/neurosymbolic_manual_test.pl` instead and call `manual_help/0` or
+`manual_run/2`. It checks the real ROM, schema extraction, semantic/raw facts,
+image output, emulator stepping, a live two-Scryer message round-trip,
+proof-triggered policy switching, and zero-handle cleanup.
+
 See [docs/training.md](docs/training.md) for transparent observation, action,
 reward, training, evaluation, and visualization contracts. Schema paths are in
 [docs/state_schema.md](docs/state_schema.md). The formal language, grounding

@@ -615,6 +615,13 @@ Rules carry priority, confidence, and provenance; the highest-priority
 proved transition wins. The general built-in example requests
 <code>open_chest</code> after <code>enemy_count</code> changes from
 nonzero to zero while <code>kill_enemies</code> is active.</p>
+<p>For manual validation,
+<code>examples/neurosymbolic_manual_test.pl</code> boots the real ROM
+and exposes commands for schema/raw inspection, action listing,
+stepping, viewer isolation, an unconditional live supervisor round-trip,
+safe-boundary policy switching, and zero-handle shutdown. Run
+<code>manual_help/0</code> after loading the file for its interactive
+command list.</p>
 <p>ScryNeuro source and the tested Scryer/Python contract are tracked in
 <code>neurosymbolic/dependencies.toml</code>.
 <code>python -m neurosymbolic.bootstrap</code> builds against the

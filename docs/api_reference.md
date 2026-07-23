@@ -176,6 +176,12 @@ confidence, and provenance; the highest-priority proved transition wins. The
 general built-in example requests `open_chest` after `enemy_count` changes
 from nonzero to zero while `kill_enemies` is active.
 
+For manual validation, `examples/neurosymbolic_manual_test.pl` boots the real
+ROM and exposes commands for schema/raw inspection, action listing, stepping,
+viewer isolation, an unconditional live supervisor round-trip, safe-boundary
+policy switching, and zero-handle shutdown. Run `manual_help/0` after loading
+the file for its interactive command list.
+
 ScryNeuro source and the tested Scryer/Python contract are tracked in
 `neurosymbolic/dependencies.toml`. `python -m neurosymbolic.bootstrap` builds
 against the existing `.venv/bin/python`; it does not create a second

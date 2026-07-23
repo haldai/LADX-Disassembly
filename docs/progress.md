@@ -401,3 +401,22 @@ Final validation passed:
 DreamerV3 and primitive policy training remain unchanged. Formal induction of
 new qualitative features/rules and binding symbolic policy names to trained
 neuro-policy checkpoints are the next layer.
+
+## 2026-07-23 — Manual end-to-end Prolog diagnostic added
+
+- Added `examples/neurosymbolic_manual_test.pl` as a human-operated diagnostic
+  for the compiled ROM and complete neuro-symbolic control plane.
+- The file provides discoverable commands for ROM boot, canonical schema-v3
+  validation, curated and raw predicates, domain/atom counts, action listing,
+  real emulator stepping, predecessor retention, PNG export, desktop viewing,
+  safe manual viewer closure, supervisor status, messaging, and shutdown.
+- Its messaging check installs a temporary formal `always` meta-rule, advances
+  the real ROM, waits for the independent Scryer supervisor, and verifies the
+  proof-triggered `manual_probe -> manual_confirmed` policy intervention at an
+  explicit safe boundary.
+- A full noninteractive invocation of `manual_run/2` followed by
+  `manual_close/1` passed. It extracted 234 domain terms and 4,762 ground atoms,
+  observed two enabled enemy sprites, advanced the ROM frame counter, handled
+  a stale message from a previous interrupted run, applied the new correlated
+  intervention, and closed viewer, supervisor, emulator, and embedded Python
+  with zero handles.

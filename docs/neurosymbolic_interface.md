@@ -481,6 +481,48 @@ At the prompt:
 ?- demo_close(Session).
 ```
 
+### Manual end-to-end diagnostic
+
+`examples/neurosymbolic_manual_test.pl` is the verbose human-operated test
+entrypoint:
+
+```bash
+export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
+export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+scryer-prolog examples/neurosymbolic_manual_test.pl
+```
+
+Start with:
+
+```prolog
+?- manual_help.
+?- manual_start(Session, Situation).
+```
+
+`manual_start/2` boots the compiled ROM, validates all canonical schema roots,
+generic and curated state access, raw entity tables, finite domain/atom
+counts, PNG export, the desktop viewer, and the independent supervisor. Close
+the viewer window yourself and call:
+
+```prolog
+?- manual_after_viewer_close(Session, Situation).
+```
+
+The full round-trip check installs an unconditional temporary meta-rule,
+advances the real emulator, waits for the second Scryer process, and verifies
+that `manual_probe` changes to `manual_confirmed` only at the controller policy
+boundary:
+
+```prolog
+?- manual_check_messaging(Session, NextSituation).
+?- manual_close(Session).
+```
+
+For a single automated interactive sequence that leaves the session open for
+inspection, use `manual_run(Session, FinalSituation)`. Always finish with
+`manual_close(Session)`; it checks that the viewer, supervisor, emulator, and
+embedded Python close with zero ScryNeuro handles.
+
 ## Extending the language safely
 
 ### Add a generic schema field
