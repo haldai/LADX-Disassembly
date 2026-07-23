@@ -253,3 +253,21 @@ outcome equivalence rather than collection throughput alone.
 No local Scryer compilation or ScryNeuro source patch is currently necessary.
 Next: add a tracked dependency manifest and reproducible bootstrap command
 before implementing the first-order Zelda language and grounding wrapper.
+
+## 2026-07-23 — Neuro-symbolic Zelda interface plan approved
+
+- Recorded the general, task-independent interface design in
+  `docs/plans/neuro_symbolic_zelda_interface.md`.
+- Defined the first implementation boundary as Prolog-to-environment
+  communication, immutable schema-v3 situation grounding, generic and curated
+  queries, raw entity-table transparency, and a process-isolated desktop
+  viewer.
+- Explicitly deferred Dreamer integration, learned grounding, predicate
+  invention, and task-specific planning until the communication and model
+  semantics are validated.
+- Accepted the finite Tarski/Herbrand interpretation, explicit unknown values,
+  and strict separation between pure logical backtracking and irreversible
+  emulator effects.
+
+Next: publish this plan, then implement the pinned dependency bootstrap and
+formal/runtime module boundaries.
