@@ -123,6 +123,7 @@ and imported facts alive:
 ?- buttons.
 ?- help(press_button/2).
 ?- worker_status.
+?- press_button([noop], 50).
 ?- press_button([up, a], 100).
 ?- show.
 ?- load_policy('runs/<run>', rocm, 0).

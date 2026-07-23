@@ -204,10 +204,11 @@ only when `zelda_policy_boundary/3` is explicitly called.
 
 `ControlSequence` is the shared validated message value for prompt-to-PyBoy
 input. It accepts a simultaneous button list and a duration from 1 through
-10,000 ms, normalizes button case, rejects unknown/opposing inputs, and emits a
-JSON-safe payload. `ZeldaLogicInterface.press_buttons_json(...)` consumes the
-same value, advances emulated 60 Hz frames, releases all buttons, and records
-the successor without changing the learned discrete-action contract.
+10,000 ms, normalizes button case, accepts singleton `NOOP` as an empty physical
+button set, rejects invalid combinations and unknown/opposing inputs, and emits
+a JSON-safe payload. `ZeldaLogicInterface.press_buttons_json(...)` consumes
+the same value, advances emulated 60 Hz frames, releases all buttons, and
+records the successor without changing the learned discrete-action contract.
 
 The supervisor's constrained event language covers feature equality/change,
 increase/decrease, transition to zero, threshold crossings, conjunction,
@@ -244,6 +245,10 @@ An immutable logical action. `name` is the experiment-stable label used in logs 
 
 Action indices are part of checkpoint compatibility. Reordering, inserting, or deleting entries changes policy meaning even when the action-space size remains the same. Start a new run after changing a table.
 
+`NOOP_ACTION` is the reusable no-operation specification with stable name
+`NOOP` and an empty physical button set. It remains index 0 in the existing
+general and Tail Cave action tables.
+
 ## `define_action_space(actions)`
 
 Validates that an action table is non-empty, has unique names, and contains only supported logical buttons, then returns `gymnasium.spaces.Discrete(len(actions))`.
@@ -258,6 +263,12 @@ The general `DEFAULT_ACTIONS` table contains single buttons and direction-plus-a
 
 Normalizes case and returns a `frozenset`. Unknown Game Boy buttons and
 opposing vertical or horizontal directions fail before emulator execution.
+
+## `normalize_control_buttons(buttons)`
+
+Normalizes a manual Python/Prolog control set. A singleton `["NOOP"]` is a
+readable alias for the empty physical button set. Combining `NOOP` with a real
+button fails before emulator execution.
 
 ## `combination_action_table(buttons=("A", "B"))`
 

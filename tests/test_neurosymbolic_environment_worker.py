@@ -20,12 +20,15 @@ def test_environment_process_owns_pyboy_in_a_detached_session():
         assert status["session_id"] == worker_pid
 
         first = json.loads(client.reset_json())
+        nooped = json.loads(client.press_buttons_json('["noop"]', 50))
         second = json.loads(client.press_buttons_json('["up","a"]', 100))
         control = json.loads(
             client.control_interpretation_json(second["situation"])
         )
 
-        assert second["situation"] != first["situation"]
+        assert nooped["situation"] != first["situation"]
+        assert nooped["reward"] == 0.0
+        assert second["situation"] != nooped["situation"]
         assert second["reward"] == 0.0
         assert control["domain"] == []
         assert any(

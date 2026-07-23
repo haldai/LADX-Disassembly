@@ -39,6 +39,7 @@ manual_help :-
     format("  ~s~n", ["manual_step(Session, Action, NextSituation)."]),
     format("      Apply one of the 17 general discrete actions.~n", []),
     format("  ~s~n", ["press_button([up], 50)."]),
+    format("  ~s~n", ["press_button([noop], 50)."]),
     format("      Press one button set for milliseconds in the active prompt session.~n", []),
     format("  ~s~n", ["press_button([up, a], 100)."]),
     format("      Press UP and A simultaneously for 100 ms; keys are case-insensitive.~n", []),

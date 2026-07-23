@@ -52,9 +52,11 @@ in <code>neurosymbolic/prolog/zelda_runtime.pl</code>; state predicates live in
 </table>
 <h2>Buttons</h2>
 <h3><code>button(?Button)</code> is nondet</h3>
-<p>Enumerates every button accepted by <code>press_button/2</code>:</p>
+<p>Enumerates the explicit no-operation token and every physical button accepted
+by <code>press_button/2</code>:</p>
 <pre><code class="language-prolog">?- button(Button).
-   Button = up
+   Button = noop
+;  Button = up
 ;  Button = down
 ;  Button = left
 ;  Button = right
@@ -63,21 +65,22 @@ in <code>neurosymbolic/prolog/zelda_runtime.pl</code>; state predicates live in
 ;  Button = start
 ;  Button = select.
 </code></pre>
-<p>Button atoms are case-insensitive when passed to the Python control boundary,
-but the enumerator deliberately returns the canonical lower-case spelling.</p>
+<p>Control atoms are case-insensitive when passed to the Python boundary, but the
+enumerator deliberately returns the canonical lower-case spelling. <code>noop</code> is
+a logical action token rather than a physical Game Boy button.</p>
 <h3><code>buttons</code> is det</h3>
 <p>Prints the complete button list and simultaneous-direction restriction:</p>
 <pre><code class="language-prolog">?- buttons.
-Buttons=[up,down,left,right,a,b,start,select]
-Any subset may be simultaneous except [up,down] and [left,right].
+Buttons=[noop,up,down,left,right,a,b,start,select]
+noop must be alone; other subsets may be simultaneous except opposing directions.
 </code></pre>
 <h3><code>buttons(-Buttons)</code> is det</h3>
 <p>Returns the complete ordered list:</p>
 <pre><code class="language-prolog">?- buttons(Buttons).
-   Buttons = [up,down,left,right,a,b,start,select].
+   Buttons = [noop,up,down,left,right,a,b,start,select].
 </code></pre>
-<p>Any subset may be held simultaneously except a set containing both <code>up</code> and
-<code>down</code>, or both <code>left</code> and <code>right</code>.</p>
+<p><code>noop</code> must appear alone. Other subsets may be held simultaneously except a
+set containing both <code>up</code> and <code>down</code>, or both <code>left</code> and <code>right</code>.</p>
 <h2>Prompt help</h2>
 <h3><code>help</code> is det</h3>
 <p>Lists every high-level predicate documented by <code>help/1</code>.</p>
@@ -135,16 +138,20 @@ request-pipe EOF closes the worker counterpart.</p>
 <h3><code>press_button(+Buttons, +DurationMs)</code> is det</h3>
 <p>Holds one simultaneous button set for emulated time and imports exactly one
 live successor projection.</p>
-<pre><code class="language-prolog">?- press_button([up], 50).
+<pre><code class="language-prolog">?- press_button([noop], 50).
+?- press_button([up], 50).
 ?- press_button([up, a], 100).
 ?- press_button([left, b], 1000).
 </code></pre>
 <p><code>DurationMs</code> must be from 1 through 10,000. The worker converts it to the
 smallest covering number of 60 Hz frames and advances those frames without a
 wall-clock sleep.</p>
+<p><code>[noop]</code> explicitly advances those frames with no physical button held and is
+equivalent to the empty set <code>[]</code>. It cannot be combined with another token.</p>
 <p>The call rejects:</p>
 <ul>
 <li>an unknown button;</li>
+<li><code>noop</code> together with a physical button;</li>
 <li><code>up</code> together with <code>down</code>;</li>
 <li><code>left</code> together with <code>right</code>;</li>
 <li>a duration outside the accepted range.</li>

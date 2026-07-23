@@ -17,7 +17,7 @@ from zelda_env.actions import (
     ButtonSet,
     buttons_for_action,
     define_action_space,
-    normalize_buttons,
+    normalize_control_buttons,
 )
 from zelda_env.backends.pyboy_backend import PyBoyBackend
 from zelda_env.games.ladx.state_extractor import LadxStateExtractor
@@ -133,7 +133,7 @@ class ZeldaEnv(gym.Env if gym is not None else object):
         reward term, but produces ordinary state/termination metadata.
         """
 
-        held = normalize_buttons(buttons)
+        held = normalize_control_buttons(buttons)
         duration = int(duration_ms)
         if duration <= 0 or duration > 10_000:
             raise ValueError("duration_ms must be between 1 and 10000")

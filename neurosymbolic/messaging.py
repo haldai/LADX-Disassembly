@@ -26,7 +26,7 @@ import time
 from typing import Any
 import uuid
 
-from zelda_env.actions import ButtonSet, normalize_buttons
+from zelda_env.actions import ButtonSet, normalize_control_buttons
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ class ControlSequence:
         buttons: ButtonSet | set[str] | tuple[str, ...] | list[str],
         duration_ms: int,
     ) -> None:
-        self.buttons = normalize_buttons(buttons)
+        self.buttons = normalize_control_buttons(buttons)
         self.duration_ms = int(duration_ms)
         if not 0 < self.duration_ms <= MAX_CONTROL_DURATION_MS:
             raise ValueError(

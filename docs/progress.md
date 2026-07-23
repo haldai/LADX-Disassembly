@@ -723,3 +723,25 @@ backend-neutral unit-test setting, as do the Zelda language and supervisor
 Prolog suites, prompt reference test, and neuro-symbolic predicate template
 test. Regenerated 46 pydoc pages and the three linked Prolog/template HTML
 manuals; the build used its `md2html` fallback because Pandoc was unavailable.
+
+## 2026-07-24 — Explicit no-operation control
+
+- Added reusable Python `NOOP_ACTION` while preserving the existing general
+  and Tail Cave action indices: no-operation remains index 0 with an empty
+  physical button set.
+- Added `normalize_control_buttons()` so manual Python and message controls
+  accept singleton `NOOP` as an explicit alias for the empty set and reject it
+  when combined with a physical button.
+- Added Prolog `noop` discovery and
+  `press_button([noop], DurationMs)`. The call advances emulated time with no
+  button held, produces a normal immutable successor, and retains the same
+  duration, grounding, policy-carry reset, and error semantics as other manual
+  controls.
+
+Validation passed all 134 Python tests, the pure prompt reference test, the
+real-ROM low-level Prolog lifecycle, and the literal high-level
+`start(...), press_button([noop], 50), close` sequence. The no-op successor
+advanced three 60 Hz frames for 50 ms, retained Link's position and health,
+returned zero reward, and closed with zero live ScryNeuro handles. Regenerated
+46 pydoc pages and the linked Prolog HTML manuals; the existing API PDF was
+retained because Pandoc was unavailable.

@@ -24,11 +24,13 @@ in `neurosymbolic/prolog/zelda_runtime.pl`; state predicates live in
 
 ### `button(?Button)` is nondet
 
-Enumerates every button accepted by `press_button/2`:
+Enumerates the explicit no-operation token and every physical button accepted
+by `press_button/2`:
 
 ```prolog
 ?- button(Button).
-   Button = up
+   Button = noop
+;  Button = up
 ;  Button = down
 ;  Button = left
 ;  Button = right
@@ -38,8 +40,9 @@ Enumerates every button accepted by `press_button/2`:
 ;  Button = select.
 ```
 
-Button atoms are case-insensitive when passed to the Python control boundary,
-but the enumerator deliberately returns the canonical lower-case spelling.
+Control atoms are case-insensitive when passed to the Python boundary, but the
+enumerator deliberately returns the canonical lower-case spelling. `noop` is
+a logical action token rather than a physical Game Boy button.
 
 ### `buttons` is det
 
@@ -47,8 +50,8 @@ Prints the complete button list and simultaneous-direction restriction:
 
 ```prolog
 ?- buttons.
-Buttons=[up,down,left,right,a,b,start,select]
-Any subset may be simultaneous except [up,down] and [left,right].
+Buttons=[noop,up,down,left,right,a,b,start,select]
+noop must be alone; other subsets may be simultaneous except opposing directions.
 ```
 
 ### `buttons(-Buttons)` is det
@@ -57,11 +60,11 @@ Returns the complete ordered list:
 
 ```prolog
 ?- buttons(Buttons).
-   Buttons = [up,down,left,right,a,b,start,select].
+   Buttons = [noop,up,down,left,right,a,b,start,select].
 ```
 
-Any subset may be held simultaneously except a set containing both `up` and
-`down`, or both `left` and `right`.
+`noop` must appear alone. Other subsets may be held simultaneously except a
+set containing both `up` and `down`, or both `left` and `right`.
 
 ## Prompt help
 
@@ -157,6 +160,7 @@ Holds one simultaneous button set for emulated time and imports exactly one
 live successor projection.
 
 ```prolog
+?- press_button([noop], 50).
 ?- press_button([up], 50).
 ?- press_button([up, a], 100).
 ?- press_button([left, b], 1000).
@@ -166,9 +170,13 @@ live successor projection.
 smallest covering number of 60 Hz frames and advances those frames without a
 wall-clock sleep.
 
+`[noop]` explicitly advances those frames with no physical button held and is
+equivalent to the empty set `[]`. It cannot be combined with another token.
+
 The call rejects:
 
 - an unknown button;
+- `noop` together with a physical button;
 - `up` together with `down`;
 - `left` together with `right`;
 - a duration outside the accepted range.

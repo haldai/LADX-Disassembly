@@ -12,7 +12,7 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image
 
-from zelda_env.actions import ActionSpec
+from zelda_env.actions import ActionSpec, NOOP_ACTION
 from zelda_env.env import ZeldaEnv
 from zelda_env.observations import ObservationConfig, SchemaObservationWrapper
 from zelda_env.paths import (
@@ -30,7 +30,7 @@ HEALTH_UNITS_PER_HEART = 8
 LOWER_PIT_TARGET = (136, 96)
 
 TAIL_CAVE_ROOM2_ACTIONS: tuple[ActionSpec, ...] = (
-    ActionSpec("NOOP", frozenset()),
+    NOOP_ACTION,
     ActionSpec("UP", frozenset({"UP"})),
     ActionSpec("DOWN", frozenset({"DOWN"})),
     ActionSpec("LEFT", frozenset({"LEFT"})),

@@ -93,6 +93,11 @@ impossible&nbsp;opposite-direction&nbsp;combinations&nbsp;before&nbsp;an&nbsp;em
 &nbsp;<br>
 This&nbsp;is&nbsp;shared&nbsp;by&nbsp;discrete&nbsp;action&nbsp;tables&nbsp;and&nbsp;manual&nbsp;control&nbsp;sequences,&nbsp;so<br>
 both&nbsp;surfaces&nbsp;reject&nbsp;unknown&nbsp;buttons&nbsp;and&nbsp;opposing&nbsp;directions&nbsp;consistently.</span></dd></dl>
+ <dl><dt><a name="-normalize_control_buttons"><strong>normalize_control_buttons</strong></a>(buttons: Iterable[str]) -&gt; ButtonSet</dt><dd><span class="code">Normalize&nbsp;one&nbsp;manual&nbsp;control&nbsp;set,&nbsp;including&nbsp;explicit&nbsp;``NOOP``.<br>
+&nbsp;<br>
+Discrete&nbsp;action&nbsp;tables&nbsp;continue&nbsp;to&nbsp;represent&nbsp;no-operation&nbsp;as&nbsp;an&nbsp;empty<br>
+physical&nbsp;button&nbsp;set.&nbsp;The&nbsp;manual&nbsp;Python/Prolog&nbsp;boundary&nbsp;additionally&nbsp;accepts<br>
+``["NOOP"]``&nbsp;as&nbsp;a&nbsp;readable&nbsp;alias&nbsp;for&nbsp;that&nbsp;empty&nbsp;set.&nbsp;NOOP&nbsp;must&nbsp;appear&nbsp;alone.</span></dd></dl>
 </td></tr></table><p>
 <table class="section">
 <tr class="decor data-decor heading-text">
@@ -103,6 +108,8 @@ both&nbsp;surfaces&nbsp;reject&nbsp;unknown&nbsp;buttons&nbsp;and&nbsp;opposing&
 <strong>ButtonSet</strong> = frozenset[str]<br>
 <strong>DEFAULT_ACTIONS</strong> = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'A', 'UP'})), ActionSpec(name='DOWN_A', buttons=frozenset({'A', 'DOWN'})), ActionSpec(name='LEFT_A', buttons=frozenset({'A', 'LEFT'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'A', 'RIGHT'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'})))<br>
 <strong>Iterable</strong> = typing.Iterable<br>
+<strong>NOOP_ACTION</strong> = ActionSpec(name='NOOP', buttons=frozenset())<br>
+<strong>NOOP_TOKEN</strong> = 'NOOP'<br>
 <strong>VALID_BUTTONS</strong> = frozenset({'A', 'B', 'DOWN', 'LEFT', 'RIGHT', 'SELECT', ...})<br>
 <strong>__annotations__</strong> = {'DEFAULT_ACTIONS': 'tuple[ActionSpec, ...]'}<br>
 <strong>__conditional_annotations__</strong> = set()</td></tr></table>

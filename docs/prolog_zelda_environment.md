@@ -110,9 +110,9 @@ starting another.
 | `start(StatePath).` | Start a headless environment at a saved state. |
 | `start(StatePath, RunDir).` | Start the environment and load the latest policy checkpoint. |
 | `start(StatePath, RunDir, Accelerator, Device).` | Start and load a policy on an explicit CPU/CUDA/ROCm device. |
-| `button(Button).` | Enumerate canonical button atoms on backtracking. |
-| `buttons.` | Print all buttons and combination restrictions. |
-| `buttons(Buttons).` | Return the ordered button list. |
+| `button(Button).` | Enumerate `noop` and canonical button atoms on backtracking. |
+| `buttons.` | Print all control tokens and combination restrictions. |
+| `buttons(Buttons).` | Return the ordered control-token list. |
 | `press_button(Buttons, DurationMs).` | Apply one simultaneous button set and return its successor. |
 | `load_policy(RunDir).` | Load the checkpoint selected by `RunDir/ckpt/latest`. |
 | `load_policy(RunDir, Checkpoint).` | Load a specific checkpoint directory. |
@@ -129,20 +129,25 @@ starting another.
 
 ## Manual controls
 
-Button names are case-insensitive:
+Control names are case-insensitive:
 
 ```prolog
+?- press_button([noop], 50).
 ?- press_button([up], 50).
 ?- press_button([up, a], 100).
 ?- press_button([left, b], 1000).
 ?- press_button([start], 50).
 ```
 
-Supported buttons are:
+Supported control tokens are:
 
 ```text
-up down left right a b start select
+noop up down left right a b start select
 ```
+
+`noop` is the explicit no-operation action. It advances the requested emulated
+time while pressing no physical Game Boy button. It must appear alone;
+`press_button([], DurationMs)` is the equivalent lower-level empty-set form.
 
 They are also discoverable directly at the prompt:
 
@@ -154,8 +159,9 @@ They are also discoverable directly at the prompt:
 ```
 
 Every list is one simultaneous set. Thus `[up, a]` holds UP and A together; it
-is not a sequence of two actions. Unknown buttons and contradictory directions
-such as `[up, down]` or `[left, right]` fail before PyBoy advances.
+is not a sequence of two actions. `noop` combined with any physical button,
+unknown buttons, and contradictory directions such as `[up, down]` or
+`[left, right]` fail before PyBoy advances.
 
 The duration must be from 1 through 10,000 milliseconds. It denotes emulated
 button-hold time. PyBoy advances the smallest covering number of 60 Hz frames

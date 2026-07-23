@@ -243,10 +243,10 @@ An action table is an ordered tuple of `ActionSpec`. The tuple index is the
 integer action seen by Gymnasium and Dreamer:
 
 ```python
-from zelda_env.actions import ActionSpec, define_action_space
+from zelda_env.actions import ActionSpec, NOOP_ACTION, define_action_space
 
 actions = (
-    ActionSpec("NOOP", frozenset()),
+    NOOP_ACTION,
     ActionSpec("UP", frozenset({"UP"})),
     ActionSpec("B", frozenset({"B"})),
     ActionSpec("UP_B", frozenset({"UP", "B"})),
@@ -255,8 +255,9 @@ action_space = define_action_space(actions)  # Discrete(4)
 ```
 
 `define_action_space()` rejects an empty table, duplicate or empty names,
-unknown buttons, and simultaneous opposite directions. Valid logical buttons
-are `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, and `SELECT`.
+unknown buttons, and simultaneous opposite directions. Valid physical buttons
+are `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, and `SELECT`. The
+checkpoint-stable `NOOP_ACTION` uses an empty physical button set.
 
 `ZeldaEnv.step(i)` looks up `actions[i].buttons`, holds those buttons while the
 emulator advances `frame_skip` frames, then releases all buttons. Therefore:
@@ -281,6 +282,11 @@ The Tail Cave task uses 10 actions in this exact order:
 The Gymnasium environment, Embodied adapter, random baseline, and random-prefill
 policy derive the count from the action table. If a task changes its count or
 ordering, add an adapter test and start a new checkpoint before training.
+
+Manual Python control accepts `["NOOP"]` through
+`normalize_control_buttons()` as a readable alias for the empty set. It must
+appear alone. This matches Prolog `press_button([noop], DurationMs)` and does
+not insert or reorder any discrete action.
 
 ## 4. Reward API
 

@@ -20,6 +20,7 @@ The high-level session is deliberately small:
 ?- start('save_states/azle.gbc.state').
 ?- buttons.
 ?- help(press_button/2).
+?- press_button([noop], 50).
 ?- press_button([up, a], 100).
 ?- load_policy('/path/to/run').
 ?- load_policy('/path/to/run', rocm, 0).
@@ -152,7 +153,9 @@ policy_step :-
 
 %% button(?Button) is nondet.
 %
-% Enumerate the valid lower-case Game Boy buttons accepted by press_button/2.
+% Enumerate the no-operation token and lower-case Game Boy buttons accepted by
+% press_button/2.
+button(noop).
 button(up).
 button(down).
 button(left).
@@ -164,27 +167,27 @@ button(select).
 
 %% buttons is det.
 %
-% Print every valid button and the simultaneous-combination constraints.
+% Print every valid control token and its combination constraints.
 buttons :-
     buttons(Buttons),
     format("Buttons=~q~n", [Buttons]),
     format(
-        "Any subset may be simultaneous except [up,down] and [left,right].~n",
+        "noop must be alone; other subsets may be simultaneous except opposing directions.~n",
         []
     ),
     !.
 
 %% buttons(-Buttons) is det.
 %
-% Return the ordered list of valid lower-case Game Boy button atoms.
+% Return noop followed by the ordered lower-case Game Boy button atoms.
 buttons(Buttons) :-
     findall(Button, button(Button), Buttons),
     !.
 
 %% press_button(+Buttons, +DurationMs) is det.
 %
-% Hold one simultaneous button set for 1..10000 milliseconds of emulated time
-% and import one live successor projection.
+% Apply noop or hold one simultaneous physical button set for 1..10000
+% milliseconds of emulated time and import one live successor projection.
 press_button(Buttons, DurationMs) :-
     active_session(Session),
     zelda_press_buttons(
@@ -306,26 +309,27 @@ predicate_manual(
 predicate_manual(
     button/1,
     "button(?Button) is nondet.",
-    "Enumerate up, down, left, right, a, b, start, and select.",
+    "Enumerate noop, up, down, left, right, a, b, start, and select.",
     ["button(Button)."]
 ).
 predicate_manual(
     buttons/0,
     "buttons is det.",
-    "Print all valid buttons and the opposing-direction restriction.",
+    "Print all valid control tokens and their combination restrictions.",
     ["buttons."]
 ).
 predicate_manual(
     buttons/1,
     "buttons(-Buttons) is det.",
-    "Return the ordered list [up,down,left,right,a,b,start,select].",
+    "Return the ordered list [noop,up,down,left,right,a,b,start,select].",
     ["buttons(Buttons)."]
 ).
 predicate_manual(
     press_button/2,
     "press_button(+Buttons, +DurationMs) is det.",
-    "Hold one simultaneous valid button set for 1..10000 ms of emulated time and import its successor.",
+    "Apply noop or hold one simultaneous physical button set for 1..10000 ms and import its successor.",
     [
+        "press_button([noop], 50).",
         "press_button([up], 50).",
         "press_button([up, a], 100)."
     ]

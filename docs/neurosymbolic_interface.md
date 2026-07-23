@@ -554,6 +554,7 @@ At the prompt, pass the saved state directly to the environment entrance:
 ```prolog
 ?- start('save_states/azle.gbc.state').
 ?- worker_status.
+?- press_button([noop], 50).
 ?- press_button([up, a], 100).
 ?- show.
 ?- current_situation(Situation).
@@ -617,6 +618,7 @@ The manual example registers that session as the active interactive target.
 The exact prompt forms below remain available until `manual_close/1`:
 
 ```prolog
+?- press_button([noop], 50).
 ?- press_button([up], 50).
 ?- press_button([up, a], 100).
 ?- manual_press_button(Session, [left, b], 75, NextSituation).

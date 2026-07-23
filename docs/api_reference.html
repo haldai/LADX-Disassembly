@@ -260,7 +260,9 @@ lifecycle</a></li>
 <code>buttons_for_action(action, actions)</code></a></li>
 <li><a href="#normalize_buttonsbuttons" id="toc-normalize_buttonsbuttons"><span class="toc-section-number">6.4</span>
 <code>normalize_buttons(buttons)</code></a></li>
-<li><a href="#combination_action_tablebuttonsa-b" id="toc-combination_action_tablebuttonsa-b"><span class="toc-section-number">6.5</span>
+<li><a href="#normalize_control_buttonsbuttons" id="toc-normalize_control_buttonsbuttons"><span class="toc-section-number">6.5</span>
+<code>normalize_control_buttons(buttons)</code></a></li>
+<li><a href="#combination_action_tablebuttonsa-b" id="toc-combination_action_tablebuttonsa-b"><span class="toc-section-number">6.6</span>
 <code>combination_action_table(buttons=(&quot;A&quot;, &quot;B&quot;))</code></a></li>
 </ul></li>
 <li><a href="#emulator-contract-zelda_env.backends" id="toc-emulator-contract-zelda_env.backends"><span class="toc-section-number">7</span> Emulator contract:
@@ -652,8 +654,9 @@ stale situations, and changes its symbolic active policy only when
 <code>zelda_policy_boundary/3</code> is explicitly called.</p>
 <p><code>ControlSequence</code> is the shared validated message value
 for prompt-to-PyBoy input. It accepts a simultaneous button list and a
-duration from 1 through 10,000 ms, normalizes button case, rejects
-unknown/opposing inputs, and emits a JSON-safe payload.
+duration from 1 through 10,000 ms, normalizes button case, accepts
+singleton <code>NOOP</code> as an empty physical button set, rejects
+invalid combinations and unknown/opposing inputs, and emits a JSON-safe payload.
 <code>ZeldaLogicInterface.press_buttons_json(...)</code> consumes the
 same value, advances emulated 60 Hz frames, releases all buttons, and
 records the successor without changing the learned discrete-action
@@ -696,6 +699,9 @@ is a simultaneous platform-neutral button set such as
 inserting, or deleting entries changes policy meaning even when the
 action-space size remains the same. Start a new run after changing a
 table.</p>
+<p><code>NOOP_ACTION</code> is the reusable no-operation specification
+with stable name <code>NOOP</code> and an empty physical button set. It
+remains index 0 in the existing general and Tail Cave action tables.</p>
 <h2 data-number="6.2" id="define_action_spaceactions"><span class="header-section-number">6.2</span>
 <code>define_action_space(actions)</code></h2>
 <p>Validates that an action table is non-empty, has unique names, and
@@ -715,7 +721,13 @@ ten-action table focused on movement and shield pushes.</p>
 <p>Normalizes case and returns a <code>frozenset</code>. Unknown Game
 Boy buttons and opposing vertical or horizontal directions fail before
 emulator execution.</p>
-<h2 data-number="6.5" id="combination_action_tablebuttonsa-b"><span class="header-section-number">6.5</span>
+<h2 data-number="6.5" id="normalize_control_buttonsbuttons"><span class="header-section-number">6.5</span>
+<code>normalize_control_buttons(buttons)</code></h2>
+<p>Normalizes a manual Python/Prolog control set. A singleton
+<code>[&quot;NOOP&quot;]</code> is a readable alias for the empty physical
+button set. Combining <code>NOOP</code> with a real button fails before
+emulator execution.</p>
+<h2 data-number="6.6" id="combination_action_tablebuttonsa-b"><span class="header-section-number">6.6</span>
 <code>combination_action_table(buttons=(&quot;A&quot;, &quot;B&quot;))</code></h2>
 <p>Builds an opt-in, deterministic discrete table containing all nine
 valid direction states (neutral, four cardinals, and four diagonals)

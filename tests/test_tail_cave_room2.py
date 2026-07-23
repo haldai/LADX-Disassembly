@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from gymnasium import spaces
 
+from zelda_env.actions import NOOP_ACTION
 from zelda_env.tasks.tail_cave_room2 import (
     TAIL_CAVE_ROOM2_ACTIONS,
     TailCaveRoom2Env,
@@ -32,6 +33,7 @@ class ScriptedEnv(gym.Env):
 
 
 def test_action_set_matches_task_contract():
+    assert TAIL_CAVE_ROOM2_ACTIONS[0] is NOOP_ACTION
     assert [action.name for action in TAIL_CAVE_ROOM2_ACTIONS] == [
         "NOOP", "UP", "DOWN", "LEFT", "RIGHT", "B",
         "UP_B", "DOWN_B", "LEFT_B", "RIGHT_B",

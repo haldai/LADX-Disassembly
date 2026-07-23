@@ -8,6 +8,7 @@ from typing import Iterable
 
 
 VALID_BUTTONS = frozenset({"UP", "DOWN", "LEFT", "RIGHT", "A", "B", "START", "SELECT"})
+NOOP_TOKEN = "NOOP"
 ACTION_BUTTONS = ("A", "B", "START", "SELECT")
 
 
@@ -33,8 +34,11 @@ class ActionSpec:
     buttons: ButtonSet
 
 
+NOOP_ACTION = ActionSpec(NOOP_TOKEN, frozenset())
+
+
 DEFAULT_ACTIONS: tuple[ActionSpec, ...] = (
-    ActionSpec("NOOP", frozenset()),
+    NOOP_ACTION,
     ActionSpec("UP", frozenset({"UP"})),
     ActionSpec("DOWN", frozenset({"DOWN"})),
     ActionSpec("LEFT", frozenset({"LEFT"})),
@@ -80,6 +84,24 @@ def normalize_buttons(buttons: Iterable[str]) -> ButtonSet:
     if {"LEFT", "RIGHT"} <= normalized:
         raise ValueError("cannot press LEFT and RIGHT together")
     return normalized
+
+
+def normalize_control_buttons(buttons: Iterable[str]) -> ButtonSet:
+    """Normalize one manual control set, including explicit ``NOOP``.
+
+    Discrete action tables continue to represent no-operation as an empty
+    physical button set. The manual Python/Prolog boundary additionally accepts
+    ``["NOOP"]`` as a readable alias for that empty set. NOOP must appear alone.
+    """
+
+    if isinstance(buttons, (str, bytes)):
+        raise TypeError("buttons must be an iterable of button names, not one string")
+    requested = frozenset(str(button).upper() for button in buttons)
+    if NOOP_TOKEN in requested:
+        if len(requested) != 1:
+            raise ValueError("NOOP cannot be combined with physical buttons")
+        return frozenset()
+    return normalize_buttons(requested)
 
 
 def combination_action_table(

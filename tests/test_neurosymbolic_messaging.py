@@ -75,14 +75,19 @@ def test_release_redelivers_and_invalid_names_are_rejected(tmp_path):
 
 def test_control_sequence_validates_timed_simultaneous_buttons():
     control = ControlSequence.from_json('["up","A"]', 100)
+    noop = ControlSequence.from_json('["noop"]', 50)
 
     assert control.buttons == frozenset({"UP", "A"})
     assert control.payload() == {"buttons": ["A", "UP"], "duration_ms": 100}
+    assert noop.buttons == frozenset()
+    assert noop.payload() == {"buttons": [], "duration_ms": 50}
 
     with pytest.raises(ValueError, match="button-name strings"):
         ControlSequence.from_json('["up",7]', 50)
     with pytest.raises(ValueError, match="UP and DOWN"):
         ControlSequence(["up", "down"], 50)
+    with pytest.raises(ValueError, match="NOOP cannot be combined"):
+        ControlSequence(["noop", "a"], 50)
     with pytest.raises(ValueError, match="between 1 and 10000"):
         ControlSequence(["up"], 0)
 

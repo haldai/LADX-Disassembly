@@ -3,7 +3,7 @@
 run_prolog_environment_reference :-
     findall(Button, button(Button), Buttons),
     must(
-        Buttons = [up, down, left, right, a, b, start, select],
+        Buttons = [noop, up, down, left, right, a, b, start, select],
         canonical_button_order
     ),
     must(buttons(Buttons), buttons_list),

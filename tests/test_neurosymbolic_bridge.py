@@ -164,13 +164,17 @@ def test_bridge_timed_button_control_records_a_successor_and_combination():
     bridge = ZeldaLogicInterface({"history_limit": 3}, env=_FakeEnv())
     try:
         reset = json.loads(bridge.reset_json())
+        nooped = json.loads(bridge.press_buttons_json('["noop"]', 50))
         controlled = json.loads(bridge.press_buttons_json('["up","a"]', 100))
 
+        assert nooped["situation"] != reset["situation"]
         assert controlled["situation"] != reset["situation"]
         assert controlled["reward"] == 0.0
-        assert json.loads(bridge.state_json())["meta"]["frame"] == 6
+        assert json.loads(bridge.state_json())["meta"]["frame"] == 9
         assert json.loads(bridge.state_json())["sprites"]["player"]["x"] == 2
 
+        with pytest.raises(ValueError, match="NOOP cannot be combined"):
+            bridge.press_buttons_json('["noop","a"]', 50)
         with pytest.raises(ValueError, match="UP and DOWN"):
             bridge.press_buttons_json('["up","down"]', 50)
         with pytest.raises(ValueError, match="between 1 and 10000"):

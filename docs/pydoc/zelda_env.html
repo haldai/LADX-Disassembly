@@ -601,6 +601,11 @@ dictionary&nbsp;containing&nbsp;``info["state"]``.</span></dd></dl>
 &nbsp;<br>
 This&nbsp;is&nbsp;shared&nbsp;by&nbsp;discrete&nbsp;action&nbsp;tables&nbsp;and&nbsp;manual&nbsp;control&nbsp;sequences,&nbsp;so<br>
 both&nbsp;surfaces&nbsp;reject&nbsp;unknown&nbsp;buttons&nbsp;and&nbsp;opposing&nbsp;directions&nbsp;consistently.</span></dd></dl>
+ <dl><dt><a name="-normalize_control_buttons"><strong>normalize_control_buttons</strong></a>(buttons: Iterable[str]) -&gt; ButtonSet</dt><dd><span class="code">Normalize&nbsp;one&nbsp;manual&nbsp;control&nbsp;set,&nbsp;including&nbsp;explicit&nbsp;``NOOP``.<br>
+&nbsp;<br>
+Discrete&nbsp;action&nbsp;tables&nbsp;continue&nbsp;to&nbsp;represent&nbsp;no-operation&nbsp;as&nbsp;an&nbsp;empty<br>
+physical&nbsp;button&nbsp;set.&nbsp;The&nbsp;manual&nbsp;Python/Prolog&nbsp;boundary&nbsp;additionally&nbsp;accepts<br>
+``["NOOP"]``&nbsp;as&nbsp;a&nbsp;readable&nbsp;alias&nbsp;for&nbsp;that&nbsp;empty&nbsp;set.&nbsp;NOOP&nbsp;must&nbsp;appear&nbsp;alone.</span></dd></dl>
  <dl><dt><a name="-validate_state_schema"><strong>validate_state_schema</strong></a>(state: Mapping[str, Any]) -&gt; list[str]</dt><dd><span class="code">Return&nbsp;structural&nbsp;schema&nbsp;violations;&nbsp;an&nbsp;empty&nbsp;list&nbsp;means&nbsp;valid&nbsp;v3&nbsp;state.</span></dd></dl>
 </td></tr></table><p>
 <table class="section">
@@ -608,7 +613,8 @@ both&nbsp;surfaces&nbsp;reject&nbsp;unknown&nbsp;buttons&nbsp;and&nbsp;opposing&
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
 
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><strong>SCHEMA_NAME</strong> = 'zelda.semantic_state'<br>
+<td class="singlecolumn"><strong>NOOP_ACTION</strong> = ActionSpec(name='NOOP', buttons=frozenset())<br>
+<strong>SCHEMA_NAME</strong> = 'zelda.semantic_state'<br>
 <strong>SCHEMA_VERSION</strong> = 3<br>
-<strong>__all__</strong> = ['ActionSpec', 'ObservationConfig', 'SchemaRewardConfig', 'SCHEMA_NAME', 'SCHEMA_VERSION', 'ZeldaEnv', 'combination_action_table', 'define_action_space', 'define_input_space', 'define_reward_function', 'encode_input', 'normalize_buttons', 'validate_state_schema']</td></tr></table>
+<strong>__all__</strong> = ['ActionSpec', 'NOOP_ACTION', 'ObservationConfig', 'SchemaRewardConfig', 'SCHEMA_NAME', 'SCHEMA_VERSION', 'ZeldaEnv', 'combination_action_table', 'define_action_space', 'define_input_space', 'define_reward_function', 'encode_input', 'normalize_buttons', 'normalize_control_buttons', 'validate_state_schema']</td></tr></table>
 </body></html>

@@ -86,6 +86,20 @@ check_session(Session) :-
     must(
         zelda_press_buttons(
             Session,
+            [noop],
+            50,
+            NoopSituation,
+            0.0,
+            false,
+            false
+        ),
+        timed_noop
+    ),
+    must(Second \= NoopSituation, timed_noop_successor),
+    must(player_health(NoopSituation, link, _, _), timed_noop_grounded),
+    must(
+        zelda_press_buttons(
+            Session,
             [up, a],
             100,
             Third,
@@ -95,7 +109,7 @@ check_session(Session) :-
         ),
         timed_combination
     ),
-    must(Second \= Third, timed_combination_successor),
+    must(NoopSituation \= Third, timed_combination_successor),
     must(player_health(Third, link, _, _), timed_combination_grounded),
     must(
         catch(
