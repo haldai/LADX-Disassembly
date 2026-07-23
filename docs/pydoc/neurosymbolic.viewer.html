@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module neurosymbolic.viewer</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="neurosymbolic.html" class="white">neurosymbolic</a>.viewer</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/viewer.py">/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/viewer.py</a></td></tr></table>
+    <p><span class="code">Process-isolated&nbsp;desktop&nbsp;viewer&nbsp;for&nbsp;neuro-symbolic&nbsp;Zelda&nbsp;sessions.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="PIL.Image.html">PIL.Image</a><br>
+<a href="argparse.html">argparse</a><br>
+</td><td class="multicolumn"><a href="numpy.html">numpy</a><br>
+<a href="os.html">os</a><br>
+</td><td class="multicolumn"><a href="subprocess.html">subprocess</a><br>
+<a href="sys.html">sys</a><br>
+</td><td class="multicolumn"><a href="tempfile.html">tempfile</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="neurosymbolic.viewer.html#ViewerProcess">ViewerProcess</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ViewerProcess">class <strong>ViewerProcess</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ViewerProcess">ViewerProcess</a>(*,&nbsp;title:&nbsp;str&nbsp;=&nbsp;'Zelda&nbsp;neuro-symbolic&nbsp;environment')&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Manage&nbsp;a&nbsp;nonblocking&nbsp;viewer&nbsp;subprocess&nbsp;without&nbsp;sharing&nbsp;GUI&nbsp;state.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ViewerProcess-__init__"><strong>__init__</strong></a>(self, *, title: str = 'Zelda neuro-symbolic environment') -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ViewerProcess-close"><strong>close</strong></a>(self, timeout: float = 3.0) -&gt; dict[str, Any]</dt><dd><span class="code">Terminate&nbsp;only&nbsp;the&nbsp;viewer&nbsp;and&nbsp;release&nbsp;its&nbsp;temporary&nbsp;image.</span></dd></dl>
+
+<dl><dt><a name="ViewerProcess-show"><strong>show</strong></a>(self, image: np.ndarray) -&gt; dict[str, Any]</dt><dd><span class="code">Start&nbsp;or&nbsp;update&nbsp;the&nbsp;viewer&nbsp;and&nbsp;return&nbsp;its&nbsp;current&nbsp;status.</span></dd></dl>
+
+<dl><dt><a name="ViewerProcess-status"><strong>status</strong></a>(self) -&gt; dict[str, Any]</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-main"><strong>main</strong></a>(argv: list[str] | None = None) -&gt; int</dt></dl>
+ <dl><dt><a name="-write_png_atomic"><strong>write_png_atomic</strong></a>(image: np.ndarray, path: Path) -&gt; Path</dt><dd><span class="code">Write&nbsp;one&nbsp;RGB&nbsp;frame&nbsp;without&nbsp;exposing&nbsp;a&nbsp;partially&nbsp;written&nbsp;file.</span></dd></dl>
+</td></tr></table>
+</body></html>

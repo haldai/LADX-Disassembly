@@ -29,7 +29,7 @@ PYDOC_DIR = DOCS_DIR / "pydoc"
 SOURCE = DOCS_DIR / "api_reference.md"
 HTML_OUTPUT = DOCS_DIR / "api_reference.html"
 PDF_OUTPUT = DOCS_DIR / "api_reference.pdf"
-PACKAGE_ROOTS = ("zelda_env", "training.dreamerv3_tail_cave_r2")
+PACKAGE_ROOTS = ("neurosymbolic", "zelda_env", "training.dreamerv3_tail_cave_r2")
 EXTRA_MODULES = ("examples.manual_debug_viewer", "examples.random_agent")
 
 
@@ -125,7 +125,7 @@ def run_pandoc(output: Path, *extra_args: str) -> None:
             "--number-sections",
             "--highlight-style=tango",
             "--metadata",
-            "title=Zelda RL Python API Reference",
+        "title=Zelda RL and Neuro-Symbolic Python API Reference",
             "--output",
             output.name,
             *extra_args,

@@ -1,6 +1,6 @@
 ---
-title: Zelda RL Python API Reference
-subtitle: Standalone environment, semantic schema, rewards, training, and visualization
+title: Zelda RL and Neuro-Symbolic Python API Reference
+subtitle: Environment, semantic schema, logical grounding, training, and visualization
 author: Zelda RL Project
 lang: en
 ---
@@ -9,7 +9,7 @@ lang: en
 
 # Purpose and generated formats
 
-This reference explains the Python API of the standalone Zelda reinforcement-learning project. It is written for people changing observations, actions, rewards, tasks, emulator backends, DreamerV3 training, or debugging tools. The exact semantic field contract remains in [state_schema.md](state_schema.md), while experiment-oriented instructions remain in [training.md](training.md).
+This reference explains the Python API of the standalone Zelda reinforcement-learning and neuro-symbolic project. It is written for people changing observations, actions, rewards, tasks, emulator backends, logical grounding, DreamerV3 training, or debugging tools. The exact semantic field contract remains in [state_schema.md](state_schema.md), experiment-oriented instructions remain in [training.md](training.md), and the complete Python/Prolog logic interface is explained in [neurosymbolic_interface.md](neurosymbolic_interface.md).
 
 The documentation build produces three complementary artifacts:
 
@@ -37,12 +37,17 @@ game/rom + game/symbols + save state
        PyBoyBackend / EmulatorBackend
                  |
                  v
-     LadxStateExtractor -> schema v3 state in info["state"]
+     ZeldaEnv + LadxStateExtractor
                  |
-                 v
- ZeldaEnv -> task wrapper -> optional SchemaObservationWrapper
-                 |
-                 v
+       +---------+-------------------------+
+       |                                   |
+       v                                   v
+schema v3 -> SchemaV3Grounder      task wrapper
+       |                                   |
+       v                                   v
+ScryNeuro / Scryer Prolog        optional SchemaObservationWrapper
+                                           |
+                                           v
  Gymnasium reset/step API -> ZeldaEmbodiedEnv -> DreamerV3
                  |
                  +-> replay -> training -> checkpoint
@@ -91,8 +96,92 @@ finally:
 | `zelda_env.rewards` | Schema-based configurable reward factory and named terms. |
 | `zelda_env.tasks.tail_cave_room2` | Current task, action subset, reward, reset checks, and success logic. |
 | `zelda_env.wrappers` | JSONL semantic trajectory recording. |
+| `neurosymbolic.grounding` | Finite typed schema-v3 domains, ground atoms, truth status, and provenance. |
+| `neurosymbolic.wrapper` | Immutable situation history added to Gymnasium `info` without changing the RL contract. |
+| `neurosymbolic.bridge` | ScryNeuro-facing environment, state, action, image, and viewer lifecycle. |
+| `neurosymbolic.messaging` | Atomic acknowledged two-process Prolog mailbox and supervisor launcher. |
+| `neurosymbolic.bootstrap` | Pinned ScryNeuro build and existing-virtualenv compatibility probe. |
+| `neurosymbolic.viewer` | Process-isolated nonblocking desktop frame viewer. |
 | `training.dreamerv3_tail_cave_r2` | Embodied adapter, bootstrap, prefill, launcher, evaluation, and viewer. |
 | `examples` | Minimal random agent and manual semantic debugger. |
+
+# Neuro-symbolic grounding: `neurosymbolic`
+
+The neuro-symbolic package interprets schema v3 without changing observations,
+actions, rewards, or episode signals. Every reset or step receives a unique
+immutable situation identifier and a finite structure `M_s = <D_s, I_s>`.
+`D_s` contains typed Zelda terms; `I_s` contains ground atoms with explicit
+truth, confidence, schema source path, and `semantic` versus `raw` evidence.
+
+```python
+from neurosymbolic import NeuroSymbolicEnvWrapper, SchemaV3Grounder
+
+wrapped = NeuroSymbolicEnvWrapper(
+    env,
+    grounder=SchemaV3Grounder(include_raw=True),
+    history_limit=256,
+    include_interpretation_in_info=False,
+)
+observation, info = wrapped.reset(seed=0)
+situation = info["logic"]["situation"]
+interpretation = wrapped.interpretation(situation)
+```
+
+`SchemaV3Grounder` validates the complete state and grounds only canonical
+`meta`, `map`, `sprites`, `progress`, `effects`, `flags`, and `raw` roots.
+Compatibility aliases are deliberately excluded. Generic `schema_value` atoms
+cover every scalar leaf, while curated atoms provide typed terms for Link,
+location, room objects and cells, inventory, sprites, progress, flags, raw
+entity tables, and actions. JSON null is represented as explicit `unknown`,
+not silently equated with logical falsity.
+
+`ZeldaLogicInterface` is the stable JSON boundary used by ScryNeuro:
+
+```python
+from neurosymbolic import ZeldaLogicInterface
+
+bridge = ZeldaLogicInterface({"state_path": "save_states/azle.gbc.state"})
+try:
+    reset = bridge.reset_json(seed=0)
+    state = bridge.state_json()
+    interpretation = bridge.interpretation_json()
+    health = bridge.schema_value_json("sprites.player.health.current")
+    viewer = bridge.show_frame_json()
+finally:
+    bridge.close()
+```
+
+`ZeldaBridgeConfig` accepts ROM, symbol, saved-state, seed, frame-skip,
+time-limit, history-limit, and raw-data fields. Unknown keys fail immediately.
+The full interpretation and state snapshots are bounded by `history_limit`;
+expired identifiers raise `KeyError` rather than aliasing mutable current
+state.
+
+`ViewerProcess` launches `python -m neurosymbolic.viewer` separately and shares
+only an atomically replaced latest-frame PNG. User window closure therefore
+cannot terminate or block Scryer, embedded Python, or PyBoy.
+
+`AtomicJsonMailbox` and `ControllerChannel` implement the asynchronous
+two-Scryer control plane. The object-level process publishes a compact
+situation interpretation through an acknowledged, at-least-once JSON queue.
+The independent supervisor meta-interprets qualitative changes and sends
+correlated intervention proofs. The controller deduplicates message IDs,
+rejects requests for stale situations, and changes its symbolic active policy
+only when `zelda_policy_boundary/3` is explicitly called.
+
+The supervisor's constrained event language covers feature equality/change,
+increase/decrease, transition to zero, threshold crossings, conjunction,
+disjunction, and explicit negation-as-no-proof. Rules carry priority,
+confidence, and provenance; the highest-priority proved transition wins. The
+general built-in example requests `open_chest` after `enemy_count` changes
+from nonzero to zero while `kill_enemies` is active.
+
+ScryNeuro source and the tested Scryer/Python contract are tracked in
+`neurosymbolic/dependencies.toml`. `python -m neurosymbolic.bootstrap` builds
+against the existing `.venv/bin/python`; it does not create a second
+environment. See [the neuro-symbolic interface guide](neurosymbolic_interface.md)
+for every Prolog predicate, the formal signature, truth semantics, raw-table
+policy, example shell, and learned neuro-predicate extension contract.
 
 # Actions: `zelda_env.actions`
 

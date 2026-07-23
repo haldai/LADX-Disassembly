@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module neurosymbolic.bootstrap</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="neurosymbolic.html" class="white">neurosymbolic</a>.bootstrap</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/bootstrap.py">/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/bootstrap.py</a></td></tr></table>
+    <p><span class="code">Build&nbsp;the&nbsp;pinned&nbsp;ScryNeuro&nbsp;bridge&nbsp;against&nbsp;the&nbsp;existing&nbsp;project&nbsp;virtualenv.<br>
+&nbsp;<br>
+This&nbsp;bootstrap&nbsp;deliberately&nbsp;does&nbsp;not&nbsp;create&nbsp;or&nbsp;activate&nbsp;another&nbsp;environment.<br>
+It&nbsp;binds&nbsp;PyO3&nbsp;to&nbsp;``.venv/bin/python``,&nbsp;builds&nbsp;the&nbsp;ignored&nbsp;upstream&nbsp;checkout,<br>
+copies&nbsp;the&nbsp;resulting&nbsp;shared&nbsp;library&nbsp;into&nbsp;that&nbsp;checkout,&nbsp;and&nbsp;runs&nbsp;the&nbsp;local<br>
+Scryer&nbsp;compatibility&nbsp;probe.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="argparse.html">argparse</a><br>
+<a href="json.html">json</a><br>
+</td><td class="multicolumn"><a href="os.html">os</a><br>
+<a href="shutil.html">shutil</a><br>
+</td><td class="multicolumn"><a href="subprocess.html">subprocess</a><br>
+<a href="sys.html">sys</a><br>
+</td><td class="multicolumn"><a href="tomllib.html">tomllib</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-build_scryneuro"><strong>build_scryneuro</strong></a>(path: Path, python: Path, python_info: Mapping[str, Any]) -&gt; Path</dt><dd><span class="code">Compile&nbsp;ScryNeuro&nbsp;against&nbsp;the&nbsp;selected&nbsp;virtualenv&nbsp;interpreter.</span></dd></dl>
+ <dl><dt><a name="-built_library"><strong>built_library</strong></a>(path: Path) -&gt; Path</dt></dl>
+ <dl><dt><a name="-check_scryer"><strong>check_scryer</strong></a>(executable: str, config: Mapping[str, Any]) -&gt; str</dt><dd><span class="code">Verify&nbsp;that&nbsp;Scryer&nbsp;Prolog&nbsp;exists&nbsp;and&nbsp;can&nbsp;load&nbsp;its&nbsp;FFI&nbsp;library.</span></dd></dl>
+ <dl><dt><a name="-checkout_dependency"><strong>checkout_dependency</strong></a>(path: Path, *, url: str, revision: str) -&gt; None</dt><dd><span class="code">Clone&nbsp;or&nbsp;update&nbsp;the&nbsp;ignored&nbsp;dependency&nbsp;without&nbsp;overwriting&nbsp;local&nbsp;edits.</span></dd></dl>
+ <dl><dt><a name="-inspect_python"><strong>inspect_python</strong></a>(python: Path) -&gt; dict[str, Any]</dt><dd><span class="code">Return&nbsp;and&nbsp;validate&nbsp;shared-library&nbsp;information&nbsp;for&nbsp;the&nbsp;project&nbsp;Python.</span></dd></dl>
+ <dl><dt><a name="-load_manifest"><strong>load_manifest</strong></a>(
+    path: Path = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/dependencies.toml')
+) -&gt; dict[str, dict[str, Any]]</dt><dd><span class="code">Load&nbsp;the&nbsp;tracked&nbsp;native&nbsp;dependency&nbsp;manifest.</span></dd></dl>
+ <dl><dt><a name="-main"><strong>main</strong></a>(argv: list[str] | None = None) -&gt; int</dt></dl>
+ <dl><dt><a name="-run_probe"><strong>run_probe</strong></a>(
+    *,
+    scryer: str,
+    python: Path,
+    scryneuro_root: Path,
+    python_info: Mapping[str, Any]
+) -&gt; None</dt><dd><span class="code">Run&nbsp;the&nbsp;checked-in&nbsp;Prolog/Python&nbsp;compatibility&nbsp;probe.</span></dd></dl>
+ <dl><dt><a name="-runtime_environment"><strong>runtime_environment</strong></a>(
+    *,
+    python: Path,
+    scryneuro_root: Path,
+    python_info: Mapping[str, Any]
+) -&gt; dict[str, str]</dt><dd><span class="code">Return&nbsp;an&nbsp;environment&nbsp;that&nbsp;embeds&nbsp;this&nbsp;repository's&nbsp;virtualenv.</span></dd></dl>
+ <dl><dt><a name="-verify_revision"><strong>verify_revision</strong></a>(path: Path, expected: str) -&gt; None</dt><dd><span class="code">Require&nbsp;the&nbsp;exact&nbsp;tracked&nbsp;ScryNeuro&nbsp;source&nbsp;revision.</span></dd></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>DEFAULT_PROBE</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/prolog/scryneuro_probe.pl')<br>
+<strong>DEFAULT_PYTHON</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.venv/bin/python')<br>
+<strong>DEFAULT_SCRYNEURO_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.vendor/scryneuro')<br>
+<strong>MANIFEST_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/dependencies.toml')<br>
+<strong>Mapping</strong> = typing.Mapping<br>
+<strong>PACKAGE_DIR</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic')<br>
+<strong>REPO_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')</td></tr></table>
+</body></html>

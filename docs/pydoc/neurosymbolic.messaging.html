@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module neurosymbolic.messaging</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="neurosymbolic.html" class="white">neurosymbolic</a>.messaging</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/messaging.py">/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/messaging.py</a></td></tr></table>
+    <p><span class="code">Reliable&nbsp;local&nbsp;messaging&nbsp;for&nbsp;the&nbsp;two-process&nbsp;Prolog&nbsp;control&nbsp;plane.<br>
+&nbsp;<br>
+The&nbsp;transport&nbsp;is&nbsp;intentionally&nbsp;boring:&nbsp;versioned&nbsp;JSON&nbsp;envelopes&nbsp;are&nbsp;written<br>
+to&nbsp;two&nbsp;directional&nbsp;filesystem&nbsp;queues&nbsp;with&nbsp;atomic&nbsp;rename.&nbsp;Receivers&nbsp;claim<br>
+messages&nbsp;into&nbsp;a&nbsp;private&nbsp;processing&nbsp;directory&nbsp;and&nbsp;acknowledge&nbsp;them&nbsp;explicitly.<br>
+Claims&nbsp;left&nbsp;by&nbsp;a&nbsp;crashed&nbsp;endpoint&nbsp;are&nbsp;recovered&nbsp;when&nbsp;that&nbsp;role&nbsp;restarts.<br>
+&nbsp;<br>
+Exactly&nbsp;one&nbsp;live&nbsp;consumer&nbsp;is&nbsp;supported&nbsp;for&nbsp;each&nbsp;role&nbsp;in&nbsp;a&nbsp;channel.&nbsp;Delivery&nbsp;is<br>
+at&nbsp;least&nbsp;once,&nbsp;so&nbsp;higher&nbsp;layers&nbsp;deduplicate&nbsp;by&nbsp;``message_id``&nbsp;and&nbsp;make&nbsp;policy<br>
+interventions&nbsp;idempotent.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="json.html">json</a><br>
+<a href="os.html">os</a><br>
+</td><td class="multicolumn"><a href="re.html">re</a><br>
+<a href="shutil.html">shutil</a><br>
+</td><td class="multicolumn"><a href="subprocess.html">subprocess</a><br>
+<a href="time.html">time</a><br>
+</td><td class="multicolumn"><a href="uuid.html">uuid</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="neurosymbolic.messaging.html#AtomicJsonMailbox">AtomicJsonMailbox</a>
+</dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControllerChannel">ControllerChannel</a>
+</dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#SupervisorEndpoint">SupervisorEndpoint</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="AtomicJsonMailbox">class <strong>AtomicJsonMailbox</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#AtomicJsonMailbox">AtomicJsonMailbox</a>(root:&nbsp;str&nbsp;|&nbsp;Path,&nbsp;channel:&nbsp;str,&nbsp;role:&nbsp;str)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+One&nbsp;role's&nbsp;acknowledged&nbsp;endpoint&nbsp;in&nbsp;a&nbsp;bidirectional&nbsp;local&nbsp;channel.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="AtomicJsonMailbox-__init__"><strong>__init__</strong></a>(self, root: str | Path, channel: str, role: str) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-ack_json"><strong>ack_json</strong></a>(self, receipts_json: str) -&gt; int</dt><dd><span class="code">Acknowledge&nbsp;claimed&nbsp;receipt&nbsp;names&nbsp;and&nbsp;return&nbsp;the&nbsp;removed&nbsp;count.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-claim_json"><strong>claim_json</strong></a>(self, limit: int = 32) -&gt; str</dt><dd><span class="code">Claim&nbsp;up&nbsp;to&nbsp;``limit``&nbsp;ordered&nbsp;messages&nbsp;without&nbsp;acknowledging&nbsp;them.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-close"><strong>close</strong></a>(self) -&gt; bool</dt></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-pending_json"><strong>pending_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;queue&nbsp;diagnostics&nbsp;without&nbsp;changing&nbsp;delivery&nbsp;state.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-release_json"><strong>release_json</strong></a>(self, receipts_json: str) -&gt; int</dt><dd><span class="code">Return&nbsp;claimed&nbsp;messages&nbsp;to&nbsp;the&nbsp;inbox&nbsp;for&nbsp;redelivery.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-send_json"><strong>send_json</strong></a>(self, kind: str, payload_json: str = '{}', correlation_id: str = '') -&gt; str</dt><dd><span class="code">Atomically&nbsp;enqueue&nbsp;one&nbsp;envelope&nbsp;and&nbsp;return&nbsp;it&nbsp;as&nbsp;compact&nbsp;JSON.</span></dd></dl>
+
+<dl><dt><a name="AtomicJsonMailbox-wait_json"><strong>wait_json</strong></a>(self, timeout_ms: int = 250, limit: int = 32, poll_ms: int = 20) -&gt; str</dt><dd><span class="code">Wait&nbsp;bounded&nbsp;time&nbsp;for&nbsp;messages,&nbsp;then&nbsp;return&nbsp;a&nbsp;claimed&nbsp;JSON&nbsp;list.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ControllerChannel">class <strong>ControllerChannel</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ControllerChannel">ControllerChannel</a>(root:&nbsp;str,&nbsp;channel:&nbsp;str,&nbsp;scryer_prolog:&nbsp;str&nbsp;=&nbsp;'scryer-prolog')&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Controller&nbsp;mailbox&nbsp;plus&nbsp;the&nbsp;independently&nbsp;running&nbsp;supervisor&nbsp;process.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ControllerChannel-__init__"><strong>__init__</strong></a>(self, root: str, channel: str, scryer_prolog: str = 'scryer-prolog') -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ControllerChannel-ack_json"><strong>ack_json</strong></a>(self, receipts_json: str) -&gt; int</dt></dl>
+
+<dl><dt><a name="ControllerChannel-claim_json"><strong>claim_json</strong></a>(self, limit: int = 32) -&gt; str</dt></dl>
+
+<dl><dt><a name="ControllerChannel-close"><strong>close</strong></a>(self, timeout_seconds: float = 5.0) -&gt; bool</dt></dl>
+
+<dl><dt><a name="ControllerChannel-release_json"><strong>release_json</strong></a>(self, receipts_json: str) -&gt; int</dt></dl>
+
+<dl><dt><a name="ControllerChannel-send_json"><strong>send_json</strong></a>(self, kind: str, payload_json: str, correlation_id: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="ControllerChannel-start"><strong>start</strong></a>(self) -&gt; bool</dt></dl>
+
+<dl><dt><a name="ControllerChannel-status_json"><strong>status_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="ControllerChannel-wait_json"><strong>wait_json</strong></a>(self, timeout_ms: int = 250) -&gt; str</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SupervisorEndpoint">class <strong>SupervisorEndpoint</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SupervisorEndpoint">SupervisorEndpoint</a>(root:&nbsp;str,&nbsp;channel:&nbsp;str,&nbsp;controller_pid:&nbsp;int)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Mailbox&nbsp;endpoint&nbsp;owned&nbsp;by&nbsp;the&nbsp;independent&nbsp;supervisory&nbsp;Scryer&nbsp;process.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="SupervisorEndpoint-__init__"><strong>__init__</strong></a>(self, root: str, channel: str, controller_pid: int) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="SupervisorEndpoint-ack_json"><strong>ack_json</strong></a>(self, receipts_json: str) -&gt; int</dt></dl>
+
+<dl><dt><a name="SupervisorEndpoint-close"><strong>close</strong></a>(self) -&gt; bool</dt></dl>
+
+<dl><dt><a name="SupervisorEndpoint-controller_alive"><strong>controller_alive</strong></a>(self) -&gt; bool</dt></dl>
+
+<dl><dt><a name="SupervisorEndpoint-release_json"><strong>release_json</strong></a>(self, receipts_json: str) -&gt; int</dt></dl>
+
+<dl><dt><a name="SupervisorEndpoint-send_json"><strong>send_json</strong></a>(self, kind: str, payload_json: str, correlation_id: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="SupervisorEndpoint-wait_json"><strong>wait_json</strong></a>(self, timeout_ms: int = 250) -&gt; str</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>DEFAULT_RUNTIME_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.runtime/neurosymbolic')<br>
+<strong>PROJECT_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')<br>
+<strong>PROTOCOL</strong> = 'zelda.logic.control.v1'<br>
+<strong>ROLES</strong> = frozenset({'controller', 'supervisor'})<br>
+<strong>SUPERVISOR_SCRIPT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/prolog/zelda_supervisor_main.pl')</td></tr></table>
+</body></html>

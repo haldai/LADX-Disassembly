@@ -271,3 +271,133 @@ before implementing the first-order Zelda language and grounding wrapper.
 
 Next: publish this plan, then implement the pinned dependency bootstrap and
 formal/runtime module boundaries.
+
+## 2026-07-23 — General neuro-symbolic Zelda interface implemented
+
+- Added the tracked `neurosymbolic/dependencies.toml` manifest and
+  `python -m neurosymbolic.bootstrap`. The bootstrap pins ScryNeuro revision
+  `33f0acf0bc8070e8a5458ed5e88d05663a82a3e5`, validates Scryer
+  `v0.10.0-276-g4e7d9f90` and `library(ffi)`, builds against the existing
+  Python 3.14 `.venv`, and runs a zero-handle compatibility probe.
+- Fixed the bootstrap to preserve the logical `.venv/bin/python` path rather
+  than resolving its symlink to `/usr/bin/python`. The latter loses
+  virtualenv discovery and was caught when the probe could not import
+  Gymnasium.
+- Added `SchemaV3Grounder`, typed domain/atom records, canonical state
+  detachment, strict generic path lookup, and explicit three-valued
+  `true`/`false`/`unknown` grounding with confidence and exact provenance.
+- Grounded the complete canonical schema-v3 scalar tree, all 239 lossless
+  runtime room objects, the first `16 x 8` policy-grid cells, every sprite
+  slot, player/inventory/location state, whole-game progress/effects/flags,
+  all primitive actions, and transparent raw entity tables. Compatibility
+  aliases are excluded to prevent duplicate facts.
+- Added `NeuroSymbolicEnvWrapper` with globally unique immutable situations,
+  bounded snapshot history, and unchanged Gymnasium observation, action,
+  reward, termination, and truncation contracts.
+- Added `ZeldaLogicInterface` for configurable environment boot, reset, step,
+  full state and interpretation JSON, direct schema paths, action enumeration,
+  atomic PNG export, viewer status, and deterministic idempotent closure.
+- Added a bounded process-isolated desktop viewer. Closing or terminating the
+  window affects only the viewer subprocess; the Scryer shell, embedded
+  Python, PyBoy session, and prior logical situations remain available.
+- Added the task-independent formal signature in
+  `neurosymbolic/prolog/zelda_language.pl`, the separately editable curated
+  schema primitives in `zelda_schema_primitives.pl`, and the impure
+  ScryNeuro lifecycle in `zelda_runtime.pl`. Backtracking is pure over
+  imported situations and cannot replay emulator actions.
+- Added generic and curated Prolog access for maps, all lossless room objects,
+  player state, health, inventory, sprites, progress, effects, flags,
+  primitive actions, and `raw.entity_tables`. Null fields remain explicitly
+  unknown rather than being treated as false.
+- Added `examples/neurosymbolic_environment.pl`, pure language tests,
+  fake-environment lifecycle tests, all-save-state grounding tests, and a
+  real-ROM Prolog integration test covering reset, full JSON, generic/curated
+  agreement, raw values, actions, image saving, isolated viewer closure,
+  successor import, predecessor retention, failed-open cleanup, and zero
+  foreign handles.
+- Added `docs/neurosymbolic_interface.md` with the Tarski/Herbrand model,
+  language-first grounding boundary, every Python and Prolog API, raw-data
+  policy, code-extension workflow, viewer process model, and future learned
+  neuro-predicate contract. Updated the README and narrative API reference.
+- Regenerated 40 standard-library pydoc module pages, the embedded single-page
+  HTML reference, and an unencrypted searchable 14-page PDF titled
+  “Zelda RL and Neuro-Symbolic Python API Reference.”
+
+Final validation passed:
+
+- all 98 Python tests;
+- schema and semantic validation for all 54 preserved save states;
+- the standalone Prolog language test;
+- the real-ROM Prolog/ScryNeuro runtime and viewer test;
+- the pinned no-rebuild bootstrap compatibility probe; and
+- `git diff --check`.
+
+This completes the communication and finite-model interface phase. DreamerV3
+training behavior was not changed. Learned term grounding, predicate
+invention, rule induction, and symbolic planning remain the next phase.
+
+## 2026-07-23 — Asynchronous supervisory Prolog meta-agent implemented
+
+- Extended the checked-in neuro-symbolic plan with two explicit Scryer process
+  roles. The object-level controller owns PyBoy, full schema/raw facts, and the
+  active policy symbol. The independent supervisor owns qualitative features,
+  event rules, proofs, priorities, and intervention decisions.
+- Added `neurosymbolic.messaging` with versioned bidirectional JSON envelopes,
+  atomic ordered writes, role-isolated inboxes, explicit claim/ack/release,
+  restart recovery of unacknowledged claims, correlation IDs, path-safe
+  channels/receipts, and ignored `.runtime/` queue storage.
+- Added `ControllerChannel` to launch and reap
+  `zelda_supervisor_main.pl` as a second Scryer operating-system process. The
+  controller sends graceful shutdown before terminate/kill fallback; the
+  supervisor also checks that its controller PID remains alive.
+- Added `zelda_messaging.pl` as the ScryNeuro binding for both process roles,
+  with every temporary Python handle scoped and released.
+- Added `zelda_supervisor.pl`, a constrained qualitative meta-interpreter that
+  never calls arbitrary message-supplied goals. Its formal event language
+  covers equality, change, increase/decrease, transition to zero, numeric
+  threshold crossings, conjunction, disjunction, and explicit
+  negation-as-no-proof.
+- Added initial high-level feature interpretations for enemy count, enabled
+  sprite count, current eighth-heart health, maximum hearts, and room
+  identity. Every successful interpretation produces a JSON-shaped proof with
+  exact before/after values.
+- Added prioritized `supervision_rule/7` facts and validated dynamic
+  `add_supervision_rule/7`/`remove_supervision_rule/1` APIs. Rules retain
+  confidence and provenance. JSON `rule_add` and `rule_remove` messages allow
+  on-demand meta-control without granting unrestricted Prolog execution.
+- Added the general example transition
+  `kill_enemies --became_zero(enemy_count)--> open_chest`. A real independent
+  supervisor process imported two synthetic situations, proved the
+  `1 -> 0` qualitative change, and returned a correlated intervention with
+  the selected rule and proof.
+- Added object-controller policy APIs and safe intervention boundaries:
+  `zelda_set_policy/2`, `zelda_active_policy/2`,
+  `zelda_policy_boundary/3`, `zelda_apply_intervention/3`, supervisor
+  attach/status/command/detach, stale-situation rejection, and message-ID
+  deduplication. A policy request cannot interrupt a primitive emulator action
+  halfway through.
+- Added a compact, extensible supervisor projection instead of copying the
+  4,000-plus generic/raw atoms on every step. The projection retains location,
+  player, inventory, all 239 runtime room objects, sprites, progress, effects,
+  flags, and actions. Full generic and raw facts remain in the first process;
+  the supervisor bounds its own situation history to 32.
+- Extended the interactive example, README, detailed neuro-symbolic guide,
+  narrative API reference, and plan. Regenerated 41 Python pydoc pages,
+  single-page HTML, and the searchable unencrypted 14-page PDF.
+
+Final validation passed:
+
+- all 102 Python tests, including mailbox ordering, recovery, release,
+  correlation, path rejection, and a live two-Scryer policy intervention;
+- schema and semantic validation for all 54 saved states;
+- the pure formal-language and supervisor meta-interpreter Prolog tests;
+- the real-ROM Prolog lifecycle test, including idempotent policy application,
+  supervisor attach/detach, viewer isolation, failed-open cleanup, and zero
+  foreign handles;
+- the pinned ScryNeuro bootstrap compatibility probe;
+- an explicit check that no supervisor process remained; and
+- `git diff --check`.
+
+DreamerV3 and primitive policy training remain unchanged. Formal induction of
+new qualitative features/rules and binding symbolic policy names to trained
+neuro-policy checkpoints are the next layer.

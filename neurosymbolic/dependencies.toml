@@ -1,0 +1,9 @@
+[scryneuro]
+url = "git@github.com:sporeking/ScryNeuro.git"
+revision = "33f0acf0bc8070e8a5458ed5e88d05663a82a3e5"
+pyo3 = "0.23.5"
+python = "3.14"
+
+[scryer_prolog]
+tested_version = "v0.10.0-276-g4e7d9f90"
+required_library = "ffi"

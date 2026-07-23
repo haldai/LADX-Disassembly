@@ -28,6 +28,7 @@ __pycache__/
 .vendor/
 runs/
 .venv/
+.runtime/
 
 # local emulator captures
 screenshots/*.png
