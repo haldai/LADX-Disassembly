@@ -431,29 +431,124 @@ immediately instead of silently training a different task.
 Use the existing project `.venv`:
 
 ```bash
-.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator cuda
 ```
 
 Bootstrap verifies Python 3.14, installs the locked training requirements into
 that environment, installs this repository editable, and checks out the pinned
 DreamerV3 revision under ignored `.vendor/` storage. It does not create another
-virtual environment.
+virtual environment. Use `--accelerator cpu`, `cuda`, or `rocm` to select one
+active dependency profile. `auto` prefers an already installed JAX plugin,
+then detected hardware, then CPU. Bootstrap removes the other vendor's PJRT
+plugin because CUDA uses JAX 0.7.1 while ROCm 7.14 uses JAX 0.10.0; leaving
+both versioned plugins installed would make JAX initialization ambiguous.
+
+The dependency inputs and generated locks are deliberately split:
+
+| File | Purpose |
+| --- | --- |
+| `requirements-common.in` | backend-neutral Dreamer dependencies |
+| `requirements-cpu.in/.txt` | JAX 0.7.1 CPU regression profile |
+| `requirements-cuda.in/.txt` | established JAX 0.7.1 CUDA 12 profile |
+| `requirements-rocm-runtime.txt` | ROCm 7.14 libraries and `gfx1151` kernels |
+| `requirements-rocm.in/.txt` | JAX 0.10.0 and ROCm 7.14 PJRT/plugin |
+| `requirements.in/.txt` | backward-compatible CUDA aliases |
+
+### ROCm 7.14 on Ryzen AI Max+ 395
+
+The Radeon 8060S integrated GPU is an RDNA 3.5 `gfx1151` device. This profile
+is for native x86-64 Linux. It does not use `HSA_OVERRIDE_GFX_VERSION`: the
+actual architecture is officially packaged, and disguising it as another GPU
+would defeat the compatibility checks.
+
+The version pins follow AMD's
+[ROCm 7.14 installation guide](https://rocm.docs.amd.com/en/latest/install/rocm.html)
+and [release matrix](https://rocm.docs.amd.com/en/docs-7.14.0/about/release-notes.html),
+plus JAX's
+[ROCm backend contract](https://docs.jax.dev/en/latest/installation.html#amd-gpu-linux).
+
+ROCm userspace libraries can live in this project's existing `.venv`, but the
+kernel driver cannot. On Ubuntu 24.04, install the kernel version required by
+AMD's ROCm 7.14 compatibility matrix (currently the 6.14 OEM/inbox driver),
+reboot, and ensure the training user can access `/dev/kfd` and the DRM render
+device. Membership in the `render` and `video` groups is the normal
+least-privilege setup. These are host-administration steps and are intentionally
+not performed by project bootstrap.
+
+Check the host before installing Python packages:
+
+```bash
+uname -r
+ls -l /dev/kfd /dev/dri/renderD*
+id
+```
+
+Then install both checked-in ROCm locks into the same existing environment:
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.bootstrap \
+  --accelerator rocm
+```
+
+The runtime lock requests
+`rocm[libraries,device-gfx1151]==7.14.0` from AMD's multi-architecture index.
+The application lock requests `jax==0.10.0`, `jaxlib==0.10.0`, and the exact
+`0.10.0+rocm7.14.0` PJRT/plugin builds. Do not replace those with PyPI's
+similarly named legacy ROCm plugin.
+
+Run the accelerator gate before Dreamer:
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.accelerator_smoke \
+  --accelerator rocm \
+  --device 0
+```
+
+The command must print `resolved: "rocm"`, a `RocmDevice`, the exact package
+versions, and finite compiled loss/gradient values. An explicit accelerator
+sets `JAX_PLATFORMS=rocm`; missing drivers, plugins, permissions, or devices
+therefore fail instead of falling back to CPU.
+
+Start an AMD run with:
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.launcher \
+  --accelerator rocm \
+  --device 0 \
+  --input-mode pixels \
+  --model-size size1m \
+  --steps 10000 \
+  --env-workers 4 \
+  --seed 0
+```
+
+PyBoy and the environment workers remain CPU processes. Only the learner's JAX
+arrays and compiled Dreamer computations use ROCm. The same observation,
+action, reward, replay, checkpoint, and Prolog interfaces are used on CPU,
+CUDA, and ROCm.
 
 Before a long run:
 
 ```bash
 nvidia-smi
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.accelerator_smoke \
+  --accelerator cuda --device 0
 .venv/bin/python -m pytest -q
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.random_baseline --episodes 100
 ```
 
 ### Start a run
 
-The current pixel-only GPU sanity command is:
+The current pixel-only CUDA sanity command is:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
+.venv/bin/python \
   -m training.dreamerv3_tail_cave_r2.launcher \
+  --accelerator cuda \
+  --device 0 \
   --input-mode pixels \
   --model-size size1m \
   --steps 10000 \
@@ -462,7 +557,11 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
 
 Useful launcher flags:
 
-- `--gpu`: value assigned to `CUDA_VISIBLE_DEVICES` by the launcher.
+- `--accelerator`: `auto`, `cpu`, `cuda`, or `rocm`. An explicit choice
+  rejects silent fallback.
+- `--device`: comma-separated device IDs. It sets `CUDA_VISIBLE_DEVICES` for
+  CUDA or both `ROCR_VISIBLE_DEVICES` and `HIP_VISIBLE_DEVICES` for ROCm.
+- `--gpu`: deprecated compatibility alias for `--device`.
 - `--seed`: environment, prefill, and Dreamer seed.
 - `--steps`: overrides `run.steps` from `config.json`.
 - `--model-size`: official Dreamer model preset, currently `size1m` by default.
@@ -495,34 +594,37 @@ or metadata when comparing experiments.
 | evaluation environments | 1 |
 | evaluation episodes | 50 |
 | checkpoint interval | 900 seconds |
-| JAX platform/dtype | CUDA / float32 |
+| JAX platform/dtype | selected accelerator / float32 |
 
 One agent step advances four emulator frames. Training `steps` means agent
 transitions, not Game Boy frames and not gradient updates. The train ratio
 controls replayed training work relative to collected transitions.
 
 Each run writes Dreamer logs/checkpoints plus `run_metadata.json`, including
-Python/package versions, visible JAX devices, NVIDIA output, pinned Dreamer
-revision, input mode, command arguments, and SHA-256 hashes of the ROM and reset
-state. Generated runs remain under ignored `runs/` unless explicitly selected
-for version control.
+the requested and resolved accelerator, default JAX backend, device platforms,
+visible JAX devices, CUDA/ROCm visibility variables, JAX and vendor-plugin
+versions, bounded `nvidia-smi` or ROCm probes, pinned Dreamer revision, input
+mode, command arguments, and SHA-256 hashes of the ROM and reset state.
+Generated runs remain under ignored `runs/` unless explicitly selected for
+version control.
 
 ### Parallel environment collection
 
-Run four independent emulator workers with:
+Run four independent emulator workers with either GPU backend:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
+.venv/bin/python \
   -m training.dreamerv3_tail_cave_r2.launcher \
+  --accelerator cuda --device 0 \
   --steps 10000 \
   --env-workers 4
 ```
 
 Each process owns its own PyBoy instance, ROM handle, semantic extractor,
 reset-state data, and episode state. The learner process alone owns the
-Dreamer agent and CUDA/JAX state. Process mode explicitly selects Python's
-`spawn` start method before importing Dreamer or initializing JAX, preventing
-workers from inheriting live CUDA or emulator state.
+Dreamer agent and JAX accelerator state. Process mode explicitly selects
+Python's `spawn` start method before importing Dreamer or initializing JAX,
+preventing workers from inheriting live CUDA, ROCm, or emulator state.
 
 Worker `i` receives seed `base_seed + i * 100000`. The requested and effective
 mode, start method, seed stride, and complete seed list are recorded under
@@ -573,9 +675,10 @@ a new run for interpretable results.
 ### Evaluate
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
+.venv/bin/python \
   -m training.dreamerv3_tail_cave_r2.evaluate \
   runs/dreamerv3_tail_cave_r2/<run> \
+  --accelerator cuda --device 0 \
   --episodes 100
 ```
 
@@ -595,9 +698,10 @@ Use the checkpoint viewer to watch deterministic evaluation while inspecting
 the exact state and signals used by the environment:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python \
+.venv/bin/python \
   -m training.dreamerv3_tail_cave_r2.checkpoint_viewer \
-  runs/dreamerv3_tail_cave_r2/<run>
+  runs/dreamerv3_tail_cave_r2/<run> \
+  --accelerator cuda --device 0
 ```
 
 The viewer restores `ckpt/latest` by default and opens a live dashboard with:
@@ -654,13 +758,15 @@ Before training a changed API:
 7. Test slot reuse where a new entity type appears in the same sprite slot.
 8. Test success, death, room departure, and timeout separately.
 9. Recompute a random-policy baseline after action or reward changes.
-10. Confirm JAX uses the intended GPU and losses remain finite before scaling up.
+10. Run `accelerator_smoke` with an explicit backend and confirm that JAX uses
+    the intended device and produces finite compiled values before scaling up.
 
 The relevant regression tests are:
 
 - `tests/test_observations_schema_rewards.py`
 - `tests/test_tail_cave_room2.py`
 - `tests/test_dreamerv3_adapter.py`
+- `tests/test_accelerator.py`
 
 Run all tests with:
 

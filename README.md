@@ -49,13 +49,20 @@ python3.14 -m venv .venv
 ```
 
 Install the pinned DreamerV3/JAX environment and checkout into ignored
-`.vendor/` storage:
+`.vendor/` storage. Select the accelerator profile for this machine:
 
 ```bash
-.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator cuda
+# AMD Ryzen AI Max+ 395 on native Linux:
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator rocm
 ```
 
 Bootstrap uses this same `.venv`; it does not create another environment.
+The ROCm profile pins ROCm 7.14, `gfx1151` libraries, and the matching JAX
+0.10.0 plugin. CPU and CUDA profiles remain available. See the
+[training guide](docs/training.md#rocm-714-on-ryzen-ai-max-395) before the
+first AMD installation because the Linux kernel driver and device permissions
+are system prerequisites.
 
 For the neuro-symbolic interface, bootstrap the pinned ignored ScryNeuro
 checkout against that same environment:
@@ -70,10 +77,11 @@ checkout against that same environment:
 .venv/bin/python -m pytest -q
 .venv/bin/python -m zelda_env.validate_states
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.random_baseline --episodes 100
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --steps 10000
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --steps 10000 --env-workers 4
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.evaluate runs/<run> --episodes 100
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<run>
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.accelerator_smoke --accelerator cuda --device 0
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --accelerator cuda --device 0 --steps 10000
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --accelerator cuda --device 0 --steps 10000 --env-workers 4
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.evaluate runs/<run> --accelerator cuda --device 0 --episodes 100
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<run> --accelerator cuda --device 0
 ```
 
 Start an interactive Prolog-controlled environment with:

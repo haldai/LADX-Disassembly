@@ -486,24 +486,45 @@ Wraps a Dreamer agent and replaces its first configured number of actions with r
 ## Bootstrap
 
 ```bash
-.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator cuda
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator rocm
 ```
 
-Uses the existing `.venv`, installs the locked CUDA/JAX requirements, installs this project editable, and checks out the pinned DreamerV3 revision into ignored `.vendor/dreamerv3`. It does not create another environment.
+Uses the existing `.venv`, selects the CPU, CUDA, or ROCm dependency lock, removes conflicting vendor PJRT plugins, installs this project editable, and checks out the pinned DreamerV3 revision into ignored `.vendor/dreamerv3`. It does not create another environment. The native-Linux ROCm profile pins ROCm 7.14 userspace and `gfx1151` kernels for the Ryzen AI Max+ 395, followed by JAX 0.10.0 and AMD's exact `0.10.0+rocm7.14.0` plugin/PJRT artifacts.
+
+## Accelerator selection
+
+`training.dreamerv3_tail_cave_r2.accelerator` owns all backend configuration before JAX import:
+
+- `configure_accelerator(requested, device_selector)` sets strict `JAX_PLATFORMS` and vendor visibility variables;
+- `validate_accelerator(...)` returns immutable `AcceleratorRuntime` data and rejects an explicit CUDA/ROCm request if JAX falls back to CPU;
+- `diagnostic_metadata(runtime)` records packages, devices, environment variables, and bounded vendor probes;
+- `detect_install_accelerator()` selects a bootstrap profile from installed plugins or host devices;
+- `requirement_lock(package_dir, accelerator)` maps a concrete backend to its generated lock.
+
+Run a compiled matrix/gradient synchronization gate independently of Dreamer:
+
+```bash
+.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.accelerator_smoke \
+  --accelerator rocm --device 0
+```
+
+The command returns JSON only after device discovery, JIT execution, automatic differentiation, host synchronization, and finite-value checks pass.
 
 ## Launcher
 
 ```bash
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher \
-  --gpu 0 --input-mode pixels --model-size size1m \
+  --accelerator rocm --device 0 --input-mode pixels --model-size size1m \
   --steps 10000 --seed 0 --env-workers 4
 ```
 
-Important options are `--rom-path`, `--sym-path`, `--state-path`, `--logdir`, `--gpu`, `--seed`, `--steps`, `--model-size`, `--input-mode`, `--random-agent`, `--random-prefill-steps`, `--env-workers`, and `--worker-mode`. Unknown arguments are forwarded to Dreamer, enabling explicit config overrides without editing the pinned checkout. The launcher reserves `--run.envs`, `--run.debug`, and `--script`; use its worker options so raw Dreamer overrides cannot bypass the safe lifecycle.
+Important options are `--rom-path`, `--sym-path`, `--state-path`, `--logdir`, `--accelerator`, `--device`, `--seed`, `--steps`, `--model-size`, `--input-mode`, `--random-agent`, `--random-prefill-steps`, `--env-workers`, and `--worker-mode`. `--gpu` remains a deprecated alias for `--device`. Unknown arguments are forwarded to Dreamer, enabling explicit config overrides without editing the pinned checkout. The launcher reserves `--run.envs`, `--run.debug`, and `--script`; use its worker options so raw Dreamer overrides cannot bypass the safe lifecycle.
 
-`--worker-mode auto` uses serial debug execution for one worker and spawned processes for two or more. Every process creates an independent emulator and receives seed `base_seed + worker_index * 100000`. The launcher selects `spawn` before Dreamer imports or CUDA initialization, while JAX and the agent stay in the learner process. Both `run.steps` and random prefill are aggregate transition budgets; the vectorized prefill implementation preserves an exact final partial batch.
+`--worker-mode auto` uses serial debug execution for one worker and spawned processes for two or more. Every process creates an independent emulator and receives seed `base_seed + worker_index * 100000`. The launcher selects `spawn` before Dreamer imports or accelerator initialization, while JAX and the agent stay in the learner process. Both `run.steps` and random prefill are aggregate transition budgets; the vectorized prefill implementation preserves an exact final partial batch.
 
-Each run writes `run_metadata.json` with the ROM/reset hashes, Python and package versions, pinned Dreamer revision, JAX devices, visible GPU, input mode, full argument list, and resolved environment-worker topology and seeds. Checkpoints are compatible only when observation keys/shapes, action ordering/count, model preset, and network configuration match.
+Each run writes `run_metadata.json` with the ROM/reset hashes, Python and package versions, pinned Dreamer revision, requested/resolved accelerator, JAX backend/devices, CUDA/ROCm visibility, bounded vendor diagnostics, input mode, full argument list, and resolved environment-worker topology and seeds. The launcher replaces the CUDA value stored in `config.json` with the validated runtime backend before Dreamer builds the agent. Evaluation and visualization do the same, allowing a compatible checkpoint to run on another JAX backend. Checkpoints are compatible only when observation keys/shapes, action ordering/count, model preset, and network configuration match.
 
 ## Environment worker benchmark
 
@@ -531,7 +552,7 @@ Evaluation reports success rate, completion length, return, departures, deaths, 
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer runs/<run>
 ```
 
-`CheckpointViewerApp` is the Tk dashboard. Checkpoint inference and emulator stepping remain in the main process; the UI is spawned separately so Tk cannot block policy execution and JAX is not forked after CUDA initialization.
+`CheckpointViewerApp` is the Tk dashboard. Checkpoint inference and emulator stepping remain in the main process; the UI is spawned separately so Tk cannot block policy execution and JAX is not forked after CUDA or ROCm initialization.
 
 `PlaybackStats` tracks current/cumulative episodes and a bounded 5,000-transition reward history. `RewardHistogramPanel` renders negative/zero/positive reward bins without plotting dependencies. `RoomMapPanel` and `SpriteMapPanel` show semantic geometry alongside the native image.
 

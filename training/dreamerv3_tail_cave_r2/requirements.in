@@ -1,14 +1,3 @@
-jax[cuda12]==0.7.1
-numpy==2.4.6
-chex
-colored-traceback
-einops
-elements>=3.19.1
-granular>=0.20.3
-jaxtyping
-ninjax>=3.5.1
-optax
-portal>=3.5.0
-psutil
-ruamel.yaml
-tqdm
+# Backward-compatible input alias. New tooling selects requirements-cpu.in,
+# requirements-cuda.in, or requirements-rocm.in explicitly.
+-r requirements-cuda.in

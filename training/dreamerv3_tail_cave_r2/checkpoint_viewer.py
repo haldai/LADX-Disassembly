@@ -2,7 +2,7 @@
 
 The Tk viewer runs in a spawned process while checkpoint inference and emulator
 stepping stay in the main process. This avoids blocking policy execution on UI
-rendering and avoids forking a process after JAX has initialized CUDA.
+rendering and avoids forking a process after JAX has initialized an accelerator.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from dataclasses import field
 import json
 import multiprocessing
-import os
 from pathlib import Path
 import queue
 import sys
@@ -23,6 +22,11 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from training.dreamerv3_tail_cave_r2.accelerator import (
+    add_accelerator_arguments,
+    configure_accelerator,
+    validate_accelerator,
+)
 from training.dreamerv3_tail_cave_r2.adapter import ZeldaEmbodiedEnv
 from training.dreamerv3_tail_cave_r2.compat import apply as apply_compatibility
 from training.dreamerv3_tail_cave_r2.evaluate import (
@@ -140,7 +144,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("run_dir", type=Path, help="Dreamer run containing config.yaml")
     parser.add_argument("--checkpoint", type=Path, help="Checkpoint directory; defaults to ckpt/latest")
     parser.add_argument("--episodes", type=int, default=0, help="Stop after N episodes; 0 plays continuously")
-    parser.add_argument("--gpu", default="0", help="CUDA_VISIBLE_DEVICES value")
+    add_accelerator_arguments(parser)
     parser.add_argument("--input-mode", choices=("pixels", "semantic", "hybrid"))
     parser.add_argument("--dreamer-root", type=Path, default=REPO_ROOT / ".vendor" / "dreamerv3")
     parser.add_argument("--rom-path", type=Path, default=DEFAULT_ROM_PATH)
@@ -218,19 +222,23 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run_checkpoint(args, updates, controls, stop_event, viewer) -> None:
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
-    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    configure_accelerator(args.accelerator, args.device)
     dreamer_root = args.dreamer_root.resolve()
     _verify_upstream(dreamer_root)
     sys.path.insert(0, str(dreamer_root))
     apply_compatibility()
+    accelerator_runtime = validate_accelerator(args.accelerator, args.device)
 
     import elements
     import embodied
     from dreamerv3 import main as dreamer_main
 
     config = elements.Config.load(args.run_dir / "config.yaml")
-    config = elements.Config({**config.flat, "jax.profiler": False})
+    config = elements.Config({
+        **config.flat,
+        "jax.platform": accelerator_runtime.resolved,
+        "jax.profiler": False,
+    })
     input_mode = args.input_mode or _input_mode_from_metadata(args.run_dir)
     observation_config = observation_config_for_mode(input_mode)
 
@@ -275,7 +283,7 @@ def _run_checkpoint(args, updates, controls, stop_event, viewer) -> None:
         "checkpoint": str(Path(checkpoint).resolve()),
         "dreamerv3_revision": UPSTREAM_REVISION,
         "input_mode": input_mode,
-        "gpu": args.gpu,
+        "accelerator": accelerator_runtime.as_dict(),
         "seed": int(config.seed),
         "action_count": len(TAIL_CAVE_ROOM2_ACTIONS),
     }

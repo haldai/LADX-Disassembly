@@ -1,0 +1,5 @@
+# ROCm 7.14 userspace libraries and precompiled gfx1151 kernels for the
+# Radeon 8060S in the Ryzen AI Max+ 395. Install this before requirements-rocm.txt.
+--index-url https://repo.amd.com/rocm/whl-multi-arch/
+
+rocm[libraries,device-gfx1151]==7.14.0

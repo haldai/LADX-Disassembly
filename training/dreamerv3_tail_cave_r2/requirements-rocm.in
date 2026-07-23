@@ -1,0 +1,11 @@
+-r requirements-common.in
+
+# AMD's architecture-aware index contains the JAX plugin/PJRT builds. Exact
+# local versions prevent pip from selecting the similarly named legacy ROCm
+# plugin published on PyPI. The larger runtime is kept in its own install lock.
+--extra-index-url https://repo.amd.com/rocm/whl-multi-arch/
+
+jax==0.10.0
+jaxlib==0.10.0
+jax-rocm7-plugin==0.10.0+rocm7.14.0
+jax-rocm7-pjrt==0.10.0+rocm7.14.0

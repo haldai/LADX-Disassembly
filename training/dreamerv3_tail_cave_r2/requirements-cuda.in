@@ -1,0 +1,4 @@
+-r requirements-common.in
+
+# Established NVIDIA profile; CUDA libraries are installed from PyPI.
+jax[cuda12]==0.7.1

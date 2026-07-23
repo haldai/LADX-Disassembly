@@ -12,11 +12,18 @@ python3.14 -m venv .venv
 ```
 
 The core lock installs Gymnasium, NumPy, Pillow, PyBoy, pytest, and this package.
-DreamerV3/JAX dependencies have a separate additive lock:
+DreamerV3/JAX dependencies have separate CPU, CUDA, and ROCm locks:
 
 ```bash
-.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator cpu
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator cuda
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.bootstrap --accelerator rocm
 ```
+
+Choose one active profile per environment. Bootstrap removes conflicting JAX
+PJRT plugins before installing the requested lock. The ROCm profile targets
+native Linux, ROCm 7.14, and the Ryzen AI Max+ 395's `gfx1151` GPU. System
+driver/kernel prerequisites are documented in [training.md](training.md).
 
 ## Runtime Files
 
@@ -90,6 +97,7 @@ and event fields while omitting large raw memory tables.
 ```bash
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q
 .venv/bin/python -m zelda_env.validate_states
+.venv/bin/python -m training.dreamerv3_tail_cave_r2.accelerator_smoke --accelerator cpu
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.launcher --help
 .venv/bin/python -m training.dreamerv3_tail_cave_r2.checkpoint_viewer --help
 ```

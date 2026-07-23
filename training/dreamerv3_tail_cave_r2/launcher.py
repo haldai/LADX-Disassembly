@@ -15,6 +15,13 @@ import subprocess
 import sys
 from typing import Any
 
+from training.dreamerv3_tail_cave_r2.accelerator import (
+    AcceleratorRuntime,
+    add_accelerator_arguments,
+    configure_accelerator,
+    diagnostic_metadata,
+    validate_accelerator,
+)
 from training.dreamerv3_tail_cave_r2.adapter import ZeldaEmbodiedEnv
 from training.dreamerv3_tail_cave_r2.compat import apply as apply_compatibility
 from training.dreamerv3_tail_cave_r2.prefill import RandomPrefillAgent
@@ -56,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
         default=DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH,
     )
     parser.add_argument("--logdir", type=Path)
-    parser.add_argument("--gpu", default="0", help="CUDA_VISIBLE_DEVICES value")
+    add_accelerator_arguments(parser)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int)
     parser.add_argument("--model-size", default="size1m")
@@ -87,12 +94,12 @@ def main(argv: list[str] | None = None) -> None:
     _reject_managed_worker_overrides(dreamer_args)
     worker_settings = configure_worker_settings(args.env_workers, args.worker_mode)
 
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
-    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    configure_accelerator(args.accelerator, args.device)
     dreamer_root = args.dreamer_root.resolve()
     _verify_upstream(dreamer_root)
     sys.path.insert(0, str(dreamer_root))
     apply_compatibility()
+    accelerator_runtime = validate_accelerator(args.accelerator, args.device)
 
     from dreamerv3 import main as dreamer_main
 
@@ -102,6 +109,7 @@ def main(argv: list[str] | None = None) -> None:
     config["overrides"]["random_agent"] = args.random_agent
     config["overrides"]["run.envs"] = worker_settings.count
     config["overrides"]["run.debug"] = worker_settings.driver_debug
+    config["overrides"]["jax.platform"] = accelerator_runtime.resolved
     if args.steps is not None:
         config["overrides"]["run.steps"] = args.steps
     logdir = args.logdir or _default_logdir(args.seed)
@@ -142,7 +150,14 @@ def main(argv: list[str] | None = None) -> None:
     dreamer_main.make_agent = make_agent
     final_args = _dreamer_arguments(config) + dreamer_args
     logdir.mkdir(parents=True, exist_ok=True)
-    _write_metadata(logdir, args, final_args, dreamer_root, worker_settings)
+    _write_metadata(
+        logdir,
+        args,
+        final_args,
+        dreamer_root,
+        worker_settings,
+        accelerator_runtime,
+    )
     dreamer_main.main(final_args)
 
 
@@ -165,7 +180,7 @@ def resolve_worker_settings(
     if effective_mode == "process" and start_method != "spawn":
         raise RuntimeError(
             "Process workers require multiprocessing start method 'spawn' to "
-            f"avoid inheriting initialized CUDA/PyBoy state; found {start_method!r}"
+            f"avoid inheriting initialized JAX/PyBoy state; found {start_method!r}"
         )
     return WorkerSettings(
         count=count,
@@ -177,7 +192,7 @@ def resolve_worker_settings(
 
 
 def configure_worker_settings(count: int, requested_mode: str) -> WorkerSettings:
-    """Resolve settings and explicitly select spawn before CUDA initialization."""
+    """Resolve settings and explicitly select spawn before JAX initialization."""
 
     effective_mode = (
         "process" if requested_mode == "process" or requested_mode == "auto" and count > 1
@@ -253,28 +268,29 @@ def _write_metadata(
     dreamer_args: list[str],
     dreamer_root: Path,
     worker_settings: WorkerSettings,
+    accelerator_runtime: AcceleratorRuntime,
 ) -> None:
-    import jax
     import numpy
 
     packages = {}
-    for name in ("jax", "jaxlib", "jax-cuda12-plugin", "numpy", "pyboy", "gymnasium"):
+    for name in ("numpy", "pyboy", "gymnasium"):
         try:
             packages[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
             packages[name] = None
-    try:
-        nvidia_smi = subprocess.check_output(["nvidia-smi"], text=True)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        nvidia_smi = f"unavailable: {exc}"
+    accelerator = diagnostic_metadata(accelerator_runtime)
+    packages.update(accelerator.pop("packages"))
     metadata = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "python": sys.version,
         "packages": packages,
-        "jax_devices": [str(device) for device in jax.devices()],
+        "accelerator": accelerator,
+        # Retained for readers of metadata written before accelerator profiles.
+        "jax_devices": list(accelerator_runtime.devices),
         "dreamerv3_revision": UPSTREAM_REVISION,
         "dreamerv3_root": str(dreamer_root),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "rocr_visible_devices": os.environ.get("ROCR_VISIBLE_DEVICES"),
         "input_mode": args.input_mode,
         "environment_workers": {
             "count": worker_settings.count,
@@ -292,7 +308,6 @@ def _write_metadata(
         "rom_sha256": _sha256(args.rom_path),
         "state_sha256": _sha256(args.state_path),
         "arguments": dreamer_args,
-        "nvidia_smi": nvidia_smi,
     }
     (logdir / "run_metadata.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8"

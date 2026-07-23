@@ -1,0 +1,4 @@
+-r requirements-common.in
+
+# Keep the regression profile aligned with the established CUDA environment.
+jax[cpu]==0.7.1

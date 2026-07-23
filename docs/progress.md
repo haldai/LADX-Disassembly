@@ -420,3 +420,52 @@ neuro-policy checkpoints are the next layer.
   a stale message from a previous interrupted run, applied the new correlated
   intervention, and closed viewer, supervisor, emulator, and embedded Python
   with zero handles.
+
+## 2026-07-23 — Native Linux ROCm 7.14 training backend added
+
+- Added a backend-neutral accelerator layer shared by training, evaluation,
+  checkpoint visualization, and a standalone compiled smoke test. The public
+  selector is `auto`, `cpu`, `cuda`, or `rocm`; an explicit backend sets
+  `JAX_PLATFORMS` and rejects silent CPU fallback.
+- Added generic `--device` visibility handling for CUDA and ROCm while
+  preserving `--gpu` as a deprecated compatibility alias.
+- Split Dreamer dependencies into common, CPU, CUDA, and ROCm inputs and
+  generated locks. CPU/CUDA retain JAX 0.7.1. The native-Linux Ryzen AI Max+
+  395 profile pins ROCm 7.14 `gfx1151` libraries, JAX/JAXlib 0.10.0, and AMD's
+  exact `0.10.0+rocm7.14.0` PJRT/plugin artifacts.
+- Kept the large ROCm userspace/device package in a transparent first-stage
+  runtime lock. Bootstrap installs both ROCm stages into the existing project
+  `.venv`, never creates another environment, and removes incompatible vendor
+  PJRT plugins when switching profiles.
+- Overrode Dreamer's historical `jax.platform: cuda` setting with the
+  validated runtime backend in the launcher, evaluator, and viewer. PyBoy,
+  state extraction, parallel workers, spaces, rewards, replay, checkpoints,
+  and neuro-symbolic interfaces remain backend-independent.
+- Expanded run metadata with requested/resolved accelerator, backend,
+  platforms, devices, visibility variables, CUDA/ROCm package versions, and
+  bounded vendor diagnostics.
+- Added `accelerator_smoke.py` to compile matrix work and gradients,
+  synchronize results, require finite values, and print machine-readable
+  diagnostics before a training run.
+- Updated the README, runtime guide, detailed training guide, and narrative API
+  reference with the native-Linux host prerequisites, exact installation
+  contracts, smoke gate, commands, and extension behavior.
+
+Validation passed:
+
+- all 111 Python tests with the final backend code and lock assertions;
+- schema and semantic validation for all 54 preserved save states;
+- compiled CPU JAX smoke on the established JAX 0.7.1 environment;
+- 23 accelerator/Dreamer/parallel-worker tests under a temporary JAX 0.10.0
+  import target without changing the project environment;
+- real Dreamer `size1m` agent construction, 686,972-parameter initialization,
+  train/report compilation, checkpoint save, and one-step real-ROM run under
+  JAX 0.10.0 on CPU;
+- exact ROCm 7.14/gfx1151 and matching local JAX artifact resolution from
+  AMD's official package index; and
+- Python compilation plus `git diff --check`.
+
+A physical `RocmDevice` execution remains to be run on the Ryzen AI Max+ 395
+computer because this development host has no AMD GPU. The checked-in strict
+smoke command will fail rather than report success if that machine's driver,
+permissions, runtime, plugin, or device discovery is incorrect.

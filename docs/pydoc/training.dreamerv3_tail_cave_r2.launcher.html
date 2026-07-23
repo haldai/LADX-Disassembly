@@ -100,7 +100,7 @@ Data and other attributes defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
 
 <tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><dl><dt><a name="-configure_worker_settings"><strong>configure_worker_settings</strong></a>(count: int, requested_mode: str) -&gt; WorkerSettings</dt><dd><span class="code">Resolve&nbsp;settings&nbsp;and&nbsp;explicitly&nbsp;select&nbsp;spawn&nbsp;before&nbsp;CUDA&nbsp;initialization.</span></dd></dl>
+<td class="singlecolumn"><dl><dt><a name="-configure_worker_settings"><strong>configure_worker_settings</strong></a>(count: int, requested_mode: str) -&gt; WorkerSettings</dt><dd><span class="code">Resolve&nbsp;settings&nbsp;and&nbsp;explicitly&nbsp;select&nbsp;spawn&nbsp;before&nbsp;JAX&nbsp;initialization.</span></dd></dl>
  <dl><dt><a name="-main"><strong>main</strong></a>(argv: list[str] | None = None) -&gt; None</dt></dl>
  <dl><dt><a name="-resolve_worker_settings"><strong>resolve_worker_settings</strong></a>(count: int, requested_mode: str, *, start_method: str) -&gt; WorkerSettings</dt><dd><span class="code">Resolve&nbsp;worker&nbsp;CLI&nbsp;choices&nbsp;into&nbsp;Dreamer's&nbsp;process/debug&nbsp;configuration.</span></dd></dl>
  <dl><dt><a name="-worker_seed"><strong>worker_seed</strong></a>(base_seed: int, index: int) -&gt; int</dt><dd><span class="code">Return&nbsp;the&nbsp;deterministic&nbsp;seed&nbsp;assigned&nbsp;to&nbsp;one&nbsp;environment&nbsp;worker.</span></dd></dl>
@@ -116,7 +116,7 @@ Data and other attributes defined here:<br>
 <strong>MANAGED_WORKER_FLAGS</strong> = ('--run.envs', '--run.debug', '--script')<br>
 <strong>PACKAGE_DIR</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/training/dreamerv3_tail_cave_r2')<br>
 <strong>REPO_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')<br>
-<strong>TAIL_CAVE_ROOM2_ACTIONS</strong> = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='UP_B', buttons=frozenset({'UP', 'B'})), ActionSpec(name='DOWN_B', buttons=frozenset({'DOWN', 'B'})), ActionSpec(name='LEFT_B', buttons=frozenset({'LEFT', 'B'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'RIGHT', 'B'})))<br>
+<strong>TAIL_CAVE_ROOM2_ACTIONS</strong> = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'})))<br>
 <strong>UPSTREAM_REVISION</strong> = 'e3f02248693a79dc8b0ebd62c93683888ddaccfe'<br>
 <strong>WORKER_SEED_STRIDE</strong> = 100000</td></tr></table>
 </body></html>

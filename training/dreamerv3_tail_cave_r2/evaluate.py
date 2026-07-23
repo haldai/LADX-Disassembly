@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
 import numpy as np
 
+from training.dreamerv3_tail_cave_r2.accelerator import (
+    add_accelerator_arguments,
+    configure_accelerator,
+    validate_accelerator,
+)
 from training.dreamerv3_tail_cave_r2.adapter import ZeldaEmbodiedEnv
 from training.dreamerv3_tail_cave_r2.compat import apply as apply_compatibility
 from training.dreamerv3_tail_cave_r2.launcher import REPO_ROOT, UPSTREAM_REVISION, _verify_upstream
@@ -28,7 +32,7 @@ def main() -> None:
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--episodes", type=int, default=100)
-    parser.add_argument("--gpu", default="0")
+    add_accelerator_arguments(parser)
     parser.add_argument("--input-mode", choices=("pixels", "semantic", "hybrid"))
     parser.add_argument("--dreamer-root", type=Path, default=REPO_ROOT / ".vendor" / "dreamerv3")
     parser.add_argument("--rom-path", type=Path, default=DEFAULT_ROM_PATH)
@@ -40,18 +44,22 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
-    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    configure_accelerator(args.accelerator, args.device)
     _verify_upstream(args.dreamer_root.resolve())
     sys.path.insert(0, str(args.dreamer_root.resolve()))
     apply_compatibility()
+    accelerator_runtime = validate_accelerator(args.accelerator, args.device)
 
     import elements
     import embodied
     from dreamerv3 import main as dreamer_main
 
     config = elements.Config.load(args.run_dir / "config.yaml")
-    config = elements.Config({**config.flat, "jax.profiler": False})
+    config = elements.Config({
+        **config.flat,
+        "jax.platform": accelerator_runtime.resolved,
+        "jax.profiler": False,
+    })
     input_mode = args.input_mode or _input_mode_from_metadata(args.run_dir)
     observation_config = observation_config_for_mode(input_mode)
 
