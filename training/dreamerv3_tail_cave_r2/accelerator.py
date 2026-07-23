@@ -124,7 +124,11 @@ def validate_accelerator(
         raise RuntimeError("JAX initialized without any devices")
     default_backend = str(jax_module.default_backend()).lower()
     platforms = tuple(str(device.platform).lower() for device in devices)
-    resolved = classify_accelerator(default_backend, platforms)
+    resolved = classify_accelerator(
+        default_backend,
+        platforms,
+        device_identities=tuple(map(str, devices)),
+    )
     if requested != "auto" and resolved != requested:
         raise RuntimeError(
             f"Requested JAX accelerator {requested!r}, but initialized "
@@ -141,13 +145,22 @@ def validate_accelerator(
     )
 
 
-def classify_accelerator(default_backend: str, platforms: Sequence[str]) -> str:
+def classify_accelerator(
+    default_backend: str,
+    platforms: Sequence[str],
+    *,
+    device_identities: Sequence[str] = (),
+) -> str:
     """Map JAX backend/device platform names to the public accelerator names."""
 
-    names = {str(default_backend).lower(), *(str(item).lower() for item in platforms)}
-    if "rocm" in names:
+    names = {
+        str(default_backend).lower(),
+        *(str(item).lower() for item in platforms),
+        *(str(item).lower() for item in device_identities),
+    }
+    if any("rocm" in name for name in names):
         return "rocm"
-    if "cuda" in names:
+    if any("cuda" in name for name in names):
         return "cuda"
     if names == {"cpu"} or "cpu" in names and not names.intersection({"gpu"}):
         return "cpu"

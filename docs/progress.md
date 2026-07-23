@@ -469,3 +469,45 @@ A physical `RocmDevice` execution remains to be run on the Ryzen AI Max+ 395
 computer because this development host has no AMD GPU. The checked-in strict
 smoke command will fail rather than report success if that machine's driver,
 permissions, runtime, plugin, or device discovery is incorrect.
+
+## 2026-07-23 — Initial Ryzen AI Max+ ROCm runtime diagnostic
+
+- Created the ignored project `.venv` with Python 3.14.6. No CUDA packages
+  were requested or installed.
+- Confirmed the host is the intended Radeon 8060S / `gfx1151` platform: PCI
+  device `1002:1586` is bound to `amdgpu`, `rocm-smi` reports `gfx1151`, and
+  the boot log records that KFD added the device.
+- The physical smoke gate is presently blocked before JAX initialization:
+  `/dev/kfd` and `/dev/dri/renderD128` are absent from this user session.
+  `rocminfo` therefore reports that it cannot open `/dev/kfd`, while
+  `rocm-smi` cannot authenticate its DRM query. The current user also lacks
+  visible `render`/`video` supplementary groups.
+- The initial non-CUDA dependency bootstrap is independently blocked by DNS:
+  the configured Python package mirror resolves to an unavailable host, so
+  `pip install -r requirements-dev.txt` cannot obtain the required setuptools
+  build dependency. The ROCm application/runtime locks and JAX plugin are not
+  installed yet, and the strict `accelerator_smoke --accelerator rocm` gate
+  remains pending until package access and the host device nodes are restored.
+
+## 2026-07-23 — Radeon 8060S physical ROCm gate passed
+
+- Restored host visibility of `/dev/kfd` and `/dev/dri/renderD128`; the
+  training user is in both the `render` and `video` groups. `rocminfo` now
+  identifies the Radeon 8060S as a kernel-dispatch-capable `gfx1151` GPU.
+- Created the isolated Python 3.14.6 environment without CUDA packages,
+  installed the locked non-CUDA project/test dependencies, and bootstrapped
+  the pinned DreamerV3 revision. Installed ROCm 7.14 / `gfx1151`, JAX 0.10.0,
+  JAXlib 0.10.0, and AMD's matching
+  `jax-rocm7-{plugin,pjrt}==0.10.0+rocm7.14.0` artifacts.
+- Found and fixed a strict-backend classifier defect: this JAX ROCm build
+  reports generic `gpu` for both `default_backend()` and `device.platform`,
+  while exposing `RocmDevice` / `rocm:0` as its device identity. The validator
+  now uses the device identity to distinguish generic ROCm and CUDA platforms,
+  preserving rejection of an unqualified GPU backend.
+- Added a generic-platform ROCm regression case; all 10 accelerator tests
+  pass. The physical compiled ROCm smoke resolved `rocm:0`, ran the JIT
+  matrix/gradient workload, and produced finite results (loss 454.764,
+  gradient norm 49.239).
+- Completed bounded real-ROM DreamerV3 ROCm runs. The policy-enabled `size1m`
+  one-step gate initialized the real model on `rocm:0`, saved the standard
+  8.5 MB agent checkpoint, and exited without leaving a launcher process.

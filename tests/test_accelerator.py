@@ -48,6 +48,14 @@ def test_accelerator_classification(backend, platforms, expected):
     assert classify_accelerator(backend, platforms) == expected
 
 
+def test_generic_jax_gpu_platform_uses_the_device_identity():
+    assert classify_accelerator(
+        "gpu",
+        ("gpu",),
+        device_identities=("RocmDevice(id=0)",),
+    ) == "rocm"
+
+
 def test_configuration_sets_backend_specific_visibility():
     rocm_environment = {}
     configure_accelerator("rocm", "1,2", environ=rocm_environment)
