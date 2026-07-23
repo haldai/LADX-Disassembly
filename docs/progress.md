@@ -226,3 +226,30 @@ Four workers are the current balanced experimental candidate. The default
 remains one until a longer learner-active comparison measures GPU utilization,
 replay backpressure, learner updates per second, checkpoint resume, and task
 outcome equivalence rather than collection throughput alone.
+
+## 2026-07-23 — Scryer Prolog and ScryNeuro compatibility verified
+
+- Created the `neuro-symbolic-rl` branch from the clean, published
+  `rl-only-training` branch.
+- Verified the upgraded Scryer Prolog
+  `v0.10.0-55-gcd1ed106` loads `library(ffi)` successfully.
+- Cloned `git@github.com:sporeking/ScryNeuro.git` into ignored local
+  `.vendor/scryneuro` storage and recorded upstream revision
+  `33f0acf0bc8070e8a5458ed5e88d05663a82a3e5`.
+- Built upstream ScryNeuro unchanged against the existing project
+  `.venv/bin/python` 3.14.6 using PyO3 0.23.5 and
+  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`. The resulting shared library links
+  to `/usr/lib/libpython3.14.so.1.0`.
+- Passed ScryNeuro's 26 low-level FFI tests, all 32 higher-level Prolog API
+  tests, the minimal smoke tests, and the complete basic example suite with
+  the upgraded Scryer binary.
+- Confirmed embedded Python resolves the project virtual environment as
+  `sys.prefix`, including NumPy 2.4.6, JAX 0.7.1, Gymnasium 1.3.0, PyBoy 2.7.0,
+  and the local Zelda schema v3 package.
+- Ran a JAX JIT computation from Scryer through ScryNeuro on `cuda:0` and
+  `cuda:1`; the calculation returned the expected result and the bridge
+  finalized with zero live Python handles.
+
+No local Scryer compilation or ScryNeuro source patch is currently necessary.
+Next: add a tracked dependency manifest and reproducible bootstrap command
+before implementing the first-order Zelda language and grounding wrapper.
