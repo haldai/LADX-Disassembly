@@ -5,11 +5,15 @@
 :- use_module(library(lists)).
 :- use_module(library(serialization/json)).
 
+:- dynamic(manual_prompt_session/1).
+
 /** <module> Interactive end-to-end test for the neuro-symbolic Zelda runtime.
 
 Run from the repository root:
 
 ```
+export VIRTUAL_ENV="$PWD/.venv"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
 export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
 export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 scryer-prolog examples/neurosymbolic_manual_test.pl
@@ -36,6 +40,12 @@ manual_help :-
     format("      Re-run schema, curated, raw, and logical fact checks.~n", []),
     format("  ~s~n", ["manual_step(Session, Action, NextSituation)."]),
     format("      Apply one of the 17 general discrete actions.~n", []),
+    format("  ~s~n", ["press_button([up], 50)."]),
+    format("      Press one button set for milliseconds in the active prompt session.~n", []),
+    format("  ~s~n", ["press_button([up, a], 100)."]),
+    format("      Press UP and A simultaneously for 100 ms; keys are case-insensitive.~n", []),
+    format("  ~s~n", ["manual_press_button(Session, Buttons, DurationMs, NextSituation)."]),
+    format("      Session-explicit timed button control with successor binding.~n", []),
     format("  ~s~n", ["manual_actions(Session)."]),
     format("      Print action indices, names, and controller buttons.~n", []),
     format("  ~s~n", ["manual_after_viewer_close(Session, Situation)."]),
@@ -57,6 +67,8 @@ manual_start(Session, Situation) :-
             throw(Error)
         )
     ),
+    retractall(manual_prompt_session(_)),
+    assertz(manual_prompt_session(Session)),
     !.
 
 manual_initialize(Session, Situation) :-
@@ -226,6 +238,50 @@ manual_step(Session, Action, NextSituation) :-
     ),
     format("Viewer update: ~q~n", [ViewerStatus]).
 
+%% press_button(+Buttons, +DurationMs)
+%
+% Prompt-friendly shorthand after manual_start/2. The call is synchronous only
+% for its requested emulated duration; the Prolog shell remains interactive.
+press_button(Buttons, DurationMs) :-
+    manual_prompt_session(Session),
+    manual_press_button(Session, Buttons, DurationMs, _),
+    !.
+
+manual_press_button(Session, Buttons, DurationMs, NextSituation) :-
+    zelda_current_situation(Session, PreviousSituation),
+    schema_value(PreviousSituation, 'meta.frame', PreviousFrame),
+    zelda_press_buttons(
+        Session,
+        Buttons,
+        DurationMs,
+        NextSituation,
+        Reward,
+        Terminated,
+        Truncated
+    ),
+    schema_value(NextSituation, 'meta.frame', NextFrame),
+    must(PreviousSituation \= NextSituation, manual_control_successor),
+    must(NextFrame \= PreviousFrame, manual_control_advanced_rom),
+    must(
+        player_position(NextSituation, link, X, Y, Z),
+        manual_control_player_position
+    ),
+    format(
+        "[PASS] buttons=~q duration_ms=~w frame=~w->~w position=(~w,~w,~w) reward=~w done=(~w,~w).~n",
+        [
+            Buttons,
+            DurationMs,
+            PreviousFrame,
+            NextFrame,
+            X,
+            Y,
+            Z,
+            Reward,
+            Terminated,
+            Truncated
+        ]
+    ).
+
 manual_actions(Session) :-
     zelda_actions(Session, list(Actions)),
     length(Actions, Count),
@@ -310,6 +366,7 @@ wait_for_manual_intervention(_, 0, _, _) :-
 
 manual_close(Session) :-
     zelda_close(Session),
+    retractall(manual_prompt_session(Session)),
     zelda_handle_count(Count),
     must(Count = 0, zero_scryneuro_handles),
     format(

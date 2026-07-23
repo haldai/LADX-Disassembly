@@ -2,6 +2,7 @@
     zelda_open/2,
     zelda_reset/3,
     zelda_step/6,
+    zelda_press_buttons/7,
     zelda_state/3,
     zelda_state_json/3,
     zelda_ground/2,
@@ -166,6 +167,56 @@ zelda_step(Session, Action, Situation, Reward, Terminated, Truncated) :-
         Situation,
         PreviousSituation,
         step,
+        Interpretation
+    ),
+    !.
+
+%% zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)
+%
+% Press one simultaneous set of lower- or upper-case Game Boy button atoms
+% for 1..10000 milliseconds. The Python bridge advances the corresponding
+% emulated 60 Hz frame count, releases every button, and imports a successor.
+% Unlike zelda_step/6, this is an interactive control sequence rather than a
+% learned discrete-policy action.
+zelda_press_buttons(
+    Session,
+    Buttons,
+    DurationMs,
+    Situation,
+    Reward,
+    Terminated,
+    Truncated
+) :-
+    session_object(Session, Object),
+    buttons_json(Buttons, ButtonsJson),
+    ( zelda_current_situation(Session, PreviousSituation) ->
+        true
+    ; PreviousSituation = none
+    ),
+    text_chars(ButtonsJson, ButtonChars),
+    py_from_str(ButtonChars, ButtonHandle),
+    with_py(ButtonHandle, (
+        py_from_int(DurationMs, DurationHandle),
+        with_py(DurationHandle, python_json_call2(
+            Object,
+            "press_buttons_json",
+            ButtonHandle,
+            DurationHandle,
+            Metadata
+        ))
+    )),
+    metadata_situation(Metadata, Situation),
+    json_field(reward, Metadata, number(Reward)),
+    json_field(terminated, Metadata, boolean(Terminated)),
+    json_field(truncated, Metadata, boolean(Truncated)),
+    ground_interpretation(Session, Situation, Interpretation),
+    retractall(zelda_current_situation(Session, _)),
+    assertz(zelda_current_situation(Session, Situation)),
+    publish_situation_safely(
+        Session,
+        Situation,
+        PreviousSituation,
+        manual_control,
         Interpretation
     ),
     !.
@@ -426,6 +477,13 @@ python_json_call1(Object, Method, Argument, Value) :-
     python_string_call1(Object, Method, Argument, Json),
     json_to_value(Json, Value).
 
+python_json_call2(Object, Method, First, Second, Value) :-
+    py_call(Object, Method, First, Second, Result),
+    with_py(Result, (
+        py_to_str(Result, Json),
+        json_to_value(Json, Value)
+    )).
+
 python_string_call0(Object, Method, String) :-
     py_call(Object, Method, Result),
     with_py(Result, py_to_str(Result, String)).
@@ -457,6 +515,16 @@ text_chars(Value, Chars) :-
     !,
     atom_chars(Value, Chars).
 text_chars(Chars, Chars).
+
+buttons_json(Buttons, Json) :-
+    button_values(Buttons, Values),
+    phrase(json:json_chars(list(Values)), Json).
+
+button_values([], []).
+button_values([Button | Rest], [string(Chars) | Values]) :-
+    atom(Button),
+    atom_chars(Button, Chars),
+    button_values(Rest, Values).
 
 json_field(Key, pairs(Pairs), Value) :-
     atom_chars(Key, KeyChars),

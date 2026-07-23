@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+from math import ceil
 
 import gymnasium as gym
 import numpy as np
@@ -41,6 +42,22 @@ class _FakeEnv(gym.Env):
         self.state["sprites"]["player"]["x"] += int(action)
         frame = np.full(self.observation_space.shape, 20 + int(action), dtype=np.uint8)
         return frame, float(action), False, False, {"state": deepcopy(self.state)}
+
+    def press_buttons(self, buttons, duration_ms):
+        frames = max(1, ceil(int(duration_ms) * 60 / 1000))
+        self.state["meta"]["frame"] += frames
+        self.state["sprites"]["player"]["x"] += len(buttons)
+        frame = np.full(self.observation_space.shape, 40 + len(buttons), dtype=np.uint8)
+        return frame, 0.0, False, False, {
+            "state": deepcopy(self.state),
+            "events": {
+                "action": None,
+                "buttons": sorted(buttons),
+                "duration_ms": int(duration_ms),
+                "frames": frames,
+                "manual_control": True,
+            },
+        }
 
 
 def test_bridge_lifecycle_json_state_actions_and_png(tmp_path):
@@ -96,6 +113,25 @@ def test_bridge_history_invalid_action_and_session_isolation():
     finally:
         first.close()
         second.close()
+
+
+def test_bridge_timed_button_control_records_a_successor_and_combination():
+    bridge = ZeldaLogicInterface({"history_limit": 3}, env=_FakeEnv())
+    try:
+        reset = json.loads(bridge.reset_json())
+        controlled = json.loads(bridge.press_buttons_json('["up","a"]', 100))
+
+        assert controlled["situation"] != reset["situation"]
+        assert controlled["reward"] == 0.0
+        assert json.loads(bridge.state_json())["meta"]["frame"] == 6
+        assert json.loads(bridge.state_json())["sprites"]["player"]["x"] == 2
+
+        with pytest.raises(ValueError, match="UP and DOWN"):
+            bridge.press_buttons_json('["up","down"]', 50)
+        with pytest.raises(ValueError, match="between 1 and 10000"):
+            bridge.press_buttons_json('["up"]', 0)
+    finally:
+        bridge.close()
 
 
 def test_bridge_configuration_and_native_dependency_manifest(tmp_path):

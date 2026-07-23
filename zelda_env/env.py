@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import ceil
 from pathlib import Path
 from typing import Callable, Any
 
@@ -10,7 +11,14 @@ try:
 except ImportError:  # pragma: no cover - exercised only in dependency-light installs
     gym = None
 
-from zelda_env.actions import DEFAULT_ACTIONS, ActionSpec, buttons_for_action, define_action_space
+from zelda_env.actions import (
+    DEFAULT_ACTIONS,
+    ActionSpec,
+    ButtonSet,
+    buttons_for_action,
+    define_action_space,
+    normalize_buttons,
+)
 from zelda_env.backends.pyboy_backend import PyBoyBackend
 from zelda_env.games.ladx.state_extractor import LadxStateExtractor
 from zelda_env.games.ladx.symbols import default_ladx_symbol_table
@@ -111,6 +119,48 @@ class ZeldaEnv(gym.Env if gym is not None else object):
         truncated = self.max_episode_steps is not None and self.elapsed_steps >= self.max_episode_steps
         self._previous_info = info
         return observation, float(reward), bool(terminated), bool(truncated), info
+
+    def press_buttons(
+        self,
+        buttons: ButtonSet | set[str] | tuple[str, ...] | list[str],
+        duration_ms: int,
+    ):
+        """Apply simultaneous buttons for wall-clock-style milliseconds.
+
+        PyBoy advances emulated frames rather than sleeping. Durations therefore
+        round up to the nearest 60 Hz frame and always release every button.
+        This manual-control transition intentionally has no discrete action or
+        reward term, but produces ordinary state/termination metadata.
+        """
+
+        held = normalize_buttons(buttons)
+        duration = int(duration_ms)
+        if duration <= 0 or duration > 10_000:
+            raise ValueError("duration_ms must be between 1 and 10000")
+        frames = max(1, ceil(duration * self.metadata["render_fps"] / 1000))
+        self.elapsed_steps += 1
+        self.backend.press(held)
+        try:
+            self.backend.advance(frames)
+        finally:
+            self.backend.release_all()
+        observation = self.backend.screen_rgb()
+        info = self._info(action=None, reward_terms={})
+        info["events"].update(
+            {
+                "buttons": sorted(held),
+                "duration_ms": duration,
+                "frames": frames,
+                "manual_control": True,
+            }
+        )
+        terminated = _is_dead(info)
+        truncated = (
+            self.max_episode_steps is not None
+            and self.elapsed_steps >= self.max_episode_steps
+        )
+        self._previous_info = info
+        return observation, 0.0, bool(terminated), bool(truncated), info
 
     def render(self):
         return self.backend.screen_rgb()

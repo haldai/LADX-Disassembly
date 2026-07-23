@@ -3,12 +3,26 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import combinations, product
+from typing import Iterable
 
 
 VALID_BUTTONS = frozenset({"UP", "DOWN", "LEFT", "RIGHT", "A", "B", "START", "SELECT"})
+ACTION_BUTTONS = ("A", "B", "START", "SELECT")
 
 
 ButtonSet = frozenset[str]
+_DIRECTION_CHOICES = (
+    frozenset(),
+    frozenset({"UP"}),
+    frozenset({"DOWN"}),
+    frozenset({"LEFT"}),
+    frozenset({"RIGHT"}),
+    frozenset({"UP", "LEFT"}),
+    frozenset({"UP", "RIGHT"}),
+    frozenset({"DOWN", "LEFT"}),
+    frozenset({"DOWN", "RIGHT"}),
+)
 
 
 @dataclass(frozen=True)
@@ -48,6 +62,53 @@ def buttons_for_action(action: int, actions: tuple[ActionSpec, ...] = DEFAULT_AC
     return actions[action].buttons
 
 
+def normalize_buttons(buttons: Iterable[str]) -> ButtonSet:
+    """Normalize and validate one simultaneous controller-button set.
+
+    This is shared by discrete action tables and manual control sequences, so
+    both surfaces reject unknown buttons and opposing directions consistently.
+    """
+
+    if isinstance(buttons, (str, bytes)):
+        raise TypeError("buttons must be an iterable of button names, not one string")
+    normalized = frozenset(str(button).upper() for button in buttons)
+    unknown = normalized - VALID_BUTTONS
+    if unknown:
+        raise ValueError(f"unknown buttons: {sorted(unknown)}")
+    if {"UP", "DOWN"} <= normalized:
+        raise ValueError("cannot press UP and DOWN together")
+    if {"LEFT", "RIGHT"} <= normalized:
+        raise ValueError("cannot press LEFT and RIGHT together")
+    return normalized
+
+
+def combination_action_table(
+    buttons: Iterable[str] = ("A", "B"),
+) -> tuple[ActionSpec, ...]:
+    """Return every valid direction plus subset-of-buttons discrete action.
+
+    The default table intentionally remains compact and checkpoint-stable.
+    Experiments that need diagonals or simultaneous A/B inputs can opt into
+    this generated table when creating :class:`ZeldaEnv`.
+    """
+
+    requested = normalize_buttons(buttons)
+    directions = requested - frozenset(ACTION_BUTTONS)
+    if directions:
+        raise ValueError(
+            "combination action modifiers cannot contain directions: "
+            f"{sorted(directions)}"
+        )
+    modifiers = tuple(button for button in ACTION_BUTTONS if button in requested)
+    result: list[ActionSpec] = []
+    for direction, count in product(_DIRECTION_CHOICES, range(len(modifiers) + 1)):
+        for held in combinations(modifiers, count):
+            pressed = normalize_buttons(direction | frozenset(held))
+            name = "NOOP" if not pressed else "_".join(sorted(pressed))
+            result.append(ActionSpec(name, pressed))
+    return tuple(result)
+
+
 def define_action_space(actions: tuple[ActionSpec, ...] = DEFAULT_ACTIONS):
     """Validate a logical action table and return its Gymnasium space.
 
@@ -66,11 +127,8 @@ def define_action_space(actions: tuple[ActionSpec, ...] = DEFAULT_ACTIONS):
     if len(names) != len(set(names)):
         raise ValueError("Action names must be unique")
     for action in actions:
-        unknown = action.buttons - VALID_BUTTONS
-        if unknown:
-            raise ValueError(f"Action {action.name!r} has unknown buttons: {sorted(unknown)}")
-        if {"UP", "DOWN"} <= action.buttons:
-            raise ValueError(f"Action {action.name!r} presses UP and DOWN together")
-        if {"LEFT", "RIGHT"} <= action.buttons:
-            raise ValueError(f"Action {action.name!r} presses LEFT and RIGHT together")
+        try:
+            normalize_buttons(action.buttons)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid buttons for action {action.name!r}: {exc}") from exc
     return spaces.Discrete(len(actions))

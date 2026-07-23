@@ -344,6 +344,7 @@ already parsed by Scryer:
 | --- | --- |
 | `reset_json(seed=-1)` | Reset and compact successor metadata. |
 | `step_json(action)` | One action and compact successor metadata. |
+| `press_buttons_json(buttons_json, duration_ms)` | Timed simultaneous buttons and compact successor metadata. |
 | `state_json(situation="")` | Complete canonical schema tree. |
 | `interpretation_json(situation="")` | Domain, atoms, provenance, counts. |
 | `schema_value_json(path, situation="")` | Direct generic path result. |
@@ -372,6 +373,7 @@ The runtime API is:
 | `zelda_open(+ConfigJson, -Session)` | Construct one independent environment. |
 | `zelda_reset(+Session, +Seed, -Situation)` | Reset and import its structure. |
 | `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | Step exactly once and import the successor. |
+| `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | Press a validated simultaneous key set for 1–10,000 ms and import the successor. |
 | `zelda_state(+Session, +Situation, -JsonTerm)` | Full canonical schema as Scryer JSON terms. |
 | `zelda_state_json(+Session, +Situation, -Chars)` | Same state as raw JSON characters. |
 | `zelda_ground(+Session, +Situation)` | Import a retained Python interpretation. |
@@ -410,9 +412,20 @@ Example:
 ?- zelda_step(S, 1, T1, Reward, Terminated, Truncated),
    player_position(T1, link, X, Y, Z).
 
+?- zelda_press_buttons(S, [up, a], 100, T2, Reward, Terminated, Truncated),
+   player_position(T2, link, X, Y, Z).
+
 ?- zelda_close(S), zelda_handle_count(Count).
 Count = 0.
 ```
+
+Timed controls are serialized at the same safe emulator boundary as discrete
+steps. Button atoms are case-insensitive; unknown buttons and opposing
+directions fail before PyBoy advances. Durations are converted to the smallest
+covering number of emulated 60 Hz frames, so the command does not sleep in
+wall-clock time. Every button is released at a `finally` boundary, and each
+successful command creates and publishes one immutable `manual_control`
+successor.
 
 Supervised example:
 
@@ -487,6 +500,8 @@ At the prompt:
 entrypoint:
 
 ```bash
+export VIRTUAL_ENV="$PWD/.venv"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
 export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
 export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 scryer-prolog examples/neurosymbolic_manual_test.pl
@@ -498,6 +513,18 @@ Start with:
 ?- manual_help.
 ?- manual_start(Session, Situation).
 ```
+
+The manual example registers that session as the active interactive target.
+The exact prompt forms below remain available until `manual_close/1`:
+
+```prolog
+?- press_button([up], 50).
+?- press_button([up, a], 100).
+?- manual_press_button(Session, [left, b], 75, NextSituation).
+```
+
+The first two forms intentionally omit the session and successor variables for
+fast human control. The third exposes both for subsequent logical queries.
 
 `manual_start/2` boots the compiled ROM, validates all canonical schema roots,
 generic and curated state access, raw entity tables, finite domain/atom
@@ -571,10 +598,18 @@ scryer-prolog tests/prolog/test_zelda_language.pl
 SCRYNEURO_HOME="$PWD/.vendor/scryneuro" \
 LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib" \
 scryer-prolog tests/prolog/test_zelda_runtime.pl
+VIRTUAL_ENV="$PWD/.venv" \
+PATH="$PWD/.venv/bin:$PATH" \
+SCRYNEURO_HOME="$PWD/.vendor/scryneuro" \
+LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib" \
+scryer-prolog \
+  examples/neurosymbolic_manual_test.pl \
+  tests/prolog/test_manual_prompt_controls.pl
 .venv/bin/python -m neurosymbolic.bootstrap --skip-checkout --skip-build
 ```
 
 The tests cover all 54 saved states, raw-table availability, canonical versus
 alias paths, finite grounding, unknown values, invalid actions, bounded
 history, repeated sessions, PNG output, real-ROM reset/step, viewer isolation,
-failed-open cleanup, retained predecessor facts, and zero-handle closure.
+failed-open cleanup, retained predecessor facts, timed single/multi-button
+prompt control, frame-counter wraparound, and zero-handle closure.

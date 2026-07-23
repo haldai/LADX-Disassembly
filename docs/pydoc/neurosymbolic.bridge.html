@@ -146,6 +146,12 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
 
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
 
+<dl><dt><a name="ZeldaLogicInterface-press_buttons_json"><strong>press_buttons_json</strong></a>(self, buttons_json: str, duration_ms: int) -&gt; str</dt><dd><span class="code">Run&nbsp;one&nbsp;validated&nbsp;timed&nbsp;multi-button&nbsp;control&nbsp;sequence.<br>
+&nbsp;<br>
+This&nbsp;is&nbsp;deliberately&nbsp;separate&nbsp;from&nbsp;``step_json``:&nbsp;learned&nbsp;policies<br>
+retain&nbsp;their&nbsp;stable&nbsp;discrete&nbsp;action&nbsp;table&nbsp;while&nbsp;an&nbsp;interactive&nbsp;Prolog<br>
+session&nbsp;can&nbsp;issue&nbsp;combinations&nbsp;such&nbsp;as&nbsp;``["UP",&nbsp;"A"]``.</span></dd></dl>
+
 <dl><dt><a name="ZeldaLogicInterface-reset_json"><strong>reset_json</strong></a>(self, seed: int = -1) -&gt; str</dt><dd><span class="code">Reset&nbsp;the&nbsp;emulator&nbsp;and&nbsp;return&nbsp;compact&nbsp;situation&nbsp;metadata&nbsp;as&nbsp;JSON.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt><dd><span class="code">Save&nbsp;the&nbsp;latest&nbsp;native&nbsp;RGB&nbsp;observation&nbsp;as&nbsp;a&nbsp;PNG.</span></dd></dl>

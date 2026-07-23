@@ -46,6 +46,7 @@ The&nbsp;package&nbsp;deliberately&nbsp;separates&nbsp;three&nbsp;concerns:<br>
 </dt><dt class="heading-text"><a href="neurosymbolic.grounding.html#GroundedInterpretation">neurosymbolic.grounding.GroundedInterpretation</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.grounding.html#SchemaV3Grounder">neurosymbolic.grounding.SchemaV3Grounder</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#AtomicJsonMailbox">neurosymbolic.messaging.AtomicJsonMailbox</a>
+</dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControlSequence">neurosymbolic.messaging.ControlSequence</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControllerChannel">neurosymbolic.messaging.ControllerChannel</a>
 </dt></dl>
 </dd>
@@ -82,6 +83,40 @@ One&nbsp;role's&nbsp;acknowledged&nbsp;endpoint&nbsp;in&nbsp;a&nbsp;bidirectiona
 <dl><dt><a name="AtomicJsonMailbox-send_json"><strong>send_json</strong></a>(self, kind: str, payload_json: str = '{}', correlation_id: str = '') -&gt; str</dt><dd><span class="code">Atomically&nbsp;enqueue&nbsp;one&nbsp;envelope&nbsp;and&nbsp;return&nbsp;it&nbsp;as&nbsp;compact&nbsp;JSON.</span></dd></dl>
 
 <dl><dt><a name="AtomicJsonMailbox-wait_json"><strong>wait_json</strong></a>(self, timeout_ms: int = 250, limit: int = 32, poll_ms: int = 20) -&gt; str</dt><dd><span class="code">Wait&nbsp;bounded&nbsp;time&nbsp;for&nbsp;messages,&nbsp;then&nbsp;return&nbsp;a&nbsp;claimed&nbsp;JSON&nbsp;list.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ControlSequence">class <strong>ControlSequence</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ControlSequence">ControlSequence</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;buttons:&nbsp;ButtonSet&nbsp;|&nbsp;set[str]&nbsp;|&nbsp;tuple[str,&nbsp;...]&nbsp;|&nbsp;list[str],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;duration_ms:&nbsp;int<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Validated&nbsp;JSON-safe&nbsp;simultaneous-button&nbsp;command&nbsp;for&nbsp;a&nbsp;live&nbsp;session.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ControlSequence-__init__"><strong>__init__</strong></a>(
+    self,
+    buttons: ButtonSet | set[str] | tuple[str, ...] | list[str],
+    duration_ms: int
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ControlSequence-payload"><strong>payload</strong></a>(self) -&gt; dict[str, Any]</dt></dl>
+
+<hr>
+Class methods defined here:<br>
+<dl><dt><a name="ControlSequence-from_json"><strong>from_json</strong></a>(buttons_json: str, duration_ms: int) -&gt; 'ControlSequence'</dt></dl>
 
 <hr>
 Data descriptors defined here:<br>
@@ -340,6 +375,8 @@ Args:<br>
 
 <dl><dt><a name="NeuroSymbolicEnvWrapper-interpretation"><strong>interpretation</strong></a>(self, situation: str | None = None) -&gt; GroundedInterpretation</dt><dd><span class="code">Return&nbsp;a&nbsp;retained&nbsp;interpretation,&nbsp;defaulting&nbsp;to&nbsp;the&nbsp;latest.</span></dd></dl>
 
+<dl><dt><a name="NeuroSymbolicEnvWrapper-record_control"><strong>record_control</strong></a>(self, observation: Any, info: dict[str, Any]) -&gt; dict[str, Any]</dt><dd><span class="code">Record&nbsp;a&nbsp;manual&nbsp;backend&nbsp;transition&nbsp;as&nbsp;an&nbsp;immutable&nbsp;situation.</span></dd></dl>
+
 <dl><dt><a name="NeuroSymbolicEnvWrapper-reset"><strong>reset</strong></a>(self, **kwargs)</dt><dd><span class="code">Uses&nbsp;the&nbsp;:meth:`reset`&nbsp;of&nbsp;the&nbsp;:attr:`env`&nbsp;that&nbsp;can&nbsp;be&nbsp;overwritten&nbsp;to&nbsp;change&nbsp;the&nbsp;returned&nbsp;data.</span></dd></dl>
 
 <dl><dt><a name="NeuroSymbolicEnvWrapper-retained_situations"><strong>retained_situations</strong></a>(self) -&gt; tuple[str, ...]</dt></dl>
@@ -460,7 +497,7 @@ classes&nbsp;in&nbsp;the&nbsp;first&nbsp;place&nbsp;with&nbsp;`class&nbsp;Foo[T]
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#SchemaV3Grounder">SchemaV3Grounder</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;*,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'UP',&nbsp;'A'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'DOWN',&nbsp;'A'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'LEFT',&nbsp;'A'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'A'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'B',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'B',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'B',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'B',&nbsp;'RIGHT'}))),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'UP',&nbsp;'A'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'DOWN',&nbsp;'A'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'LEFT',&nbsp;'A'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'A'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'UP',&nbsp;'B'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'B',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'LEFT',&nbsp;'B'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'B',&nbsp;'RIGHT'}))),<br>
 &nbsp;&nbsp;&nbsp;&nbsp;include_raw:&nbsp;bool&nbsp;=&nbsp;True<br>
 )&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
@@ -470,7 +507,7 @@ Construct&nbsp;deterministic&nbsp;finite&nbsp;domains&nbsp;and&nbsp;atoms&nbsp;f
 <dl><dt><a name="SchemaV3Grounder-__init__"><strong>__init__</strong></a>(
     self,
     *,
-    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'UP', 'A'})), ActionSpec(name='DOWN_A', buttons=frozenset({'DOWN', 'A'})), ActionSpec(name='LEFT_A', buttons=frozenset({'LEFT', 'A'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'RIGHT', 'A'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'}))),
+    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'UP', 'A'})), ActionSpec(name='DOWN_A', buttons=frozenset({'DOWN', 'A'})), ActionSpec(name='LEFT_A', buttons=frozenset({'LEFT', 'A'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'RIGHT', 'A'})), ActionSpec(name='UP_B', buttons=frozenset({'UP', 'B'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'LEFT', 'B'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'}))),
     include_raw: bool = True
 ) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
@@ -596,6 +633,12 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
 
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
 
+<dl><dt><a name="ZeldaLogicInterface-press_buttons_json"><strong>press_buttons_json</strong></a>(self, buttons_json: str, duration_ms: int) -&gt; str</dt><dd><span class="code">Run&nbsp;one&nbsp;validated&nbsp;timed&nbsp;multi-button&nbsp;control&nbsp;sequence.<br>
+&nbsp;<br>
+This&nbsp;is&nbsp;deliberately&nbsp;separate&nbsp;from&nbsp;``step_json``:&nbsp;learned&nbsp;policies<br>
+retain&nbsp;their&nbsp;stable&nbsp;discrete&nbsp;action&nbsp;table&nbsp;while&nbsp;an&nbsp;interactive&nbsp;Prolog<br>
+session&nbsp;can&nbsp;issue&nbsp;combinations&nbsp;such&nbsp;as&nbsp;``["UP",&nbsp;"A"]``.</span></dd></dl>
+
 <dl><dt><a name="ZeldaLogicInterface-reset_json"><strong>reset_json</strong></a>(self, seed: int = -1) -&gt; str</dt><dd><span class="code">Reset&nbsp;the&nbsp;emulator&nbsp;and&nbsp;return&nbsp;compact&nbsp;situation&nbsp;metadata&nbsp;as&nbsp;JSON.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt><dd><span class="code">Save&nbsp;the&nbsp;latest&nbsp;native&nbsp;RGB&nbsp;observation&nbsp;as&nbsp;a&nbsp;PNG.</span></dd></dl>
@@ -624,5 +667,5 @@ Data descriptors defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
 
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><strong>__all__</strong> = ['DomainTerm', 'GroundAtom', 'GroundedInterpretation', 'AtomicJsonMailbox', 'ControllerChannel', 'NeuroSymbolicEnvWrapper', 'SchemaV3Grounder', 'ZeldaBridgeConfig', 'ZeldaLogicInterface']</td></tr></table>
+<td class="singlecolumn"><strong>__all__</strong> = ['DomainTerm', 'GroundAtom', 'GroundedInterpretation', 'AtomicJsonMailbox', 'ControlSequence', 'ControllerChannel', 'NeuroSymbolicEnvWrapper', 'SchemaV3Grounder', 'ZeldaBridgeConfig', 'ZeldaLogicInterface']</td></tr></table>
 </body></html>

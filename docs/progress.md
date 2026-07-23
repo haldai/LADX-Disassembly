@@ -511,3 +511,46 @@ permissions, runtime, plugin, or device discovery is incorrect.
 - Completed bounded real-ROM DreamerV3 ROCm runs. The policy-enabled `size1m`
   one-step gate initialized the real model on `rocm:0`, saved the standard
   8.5 MB agent checkpoint, and exited without leaving a launcher process.
+
+## 2026-07-23 — Interactive Prolog timed multi-button control
+
+- Added validated `ControlSequence` values to the messaging layer. Controls
+  normalize case, accept simultaneous Game Boy buttons, reject unknown and
+  opposing directions, and bound durations to 1–10,000 milliseconds.
+- Added `ZeldaEnv.press_buttons`, which converts milliseconds to the smallest
+  covering number of emulated 60 Hz frames, holds the entire combination,
+  releases all buttons at a `finally` boundary, and emits explicit manual
+  control metadata without pretending the input was a learned discrete action.
+- Added `ZeldaLogicInterface.press_buttons_json` and wrapper support so every
+  successful control produces a normal immutable schema-v3 situation and can
+  be published to the asynchronous supervisor as a `manual_control`
+  transition.
+- Added `zelda_press_buttons/7` to the Scryer runtime and prompt-friendly
+  `press_button/2` to the manual example. The literal commands
+  `press_button([up], 50)` and `press_button([up, a], 100)` target the active
+  manual session; `manual_press_button/4` retains explicit session/successor
+  bindings.
+- Added an opt-in deterministic `combination_action_table`. Its default A/B
+  profile crosses all nine valid neutral/cardinal/diagonal direction states
+  with every A/B subset for 36 discrete actions, while preserving the existing
+  default and task action indices for checkpoint compatibility.
+- Fixed the manual diagnostic's frame-advance assertion after the real 100 ms
+  test wrapped the game frame counter from 255 to 5. Validity now depends on a
+  changed frame and distinct immutable situation rather than monotonic counter
+  order.
+- Fixed the documented ScryNeuro launch environment to expose the project
+  virtualenv through both `VIRTUAL_ENV` and `PATH`.
+
+Validation passed:
+
+- all 115 Python tests on the CPU test backend;
+- all 54 preserved save-state schema and grounding checks;
+- the pure Zelda language and supervisor meta-interpreter Prolog tests;
+- the real-ROM Prolog lifecycle test, including timed `UP+A`, opposing-input
+  rejection without situation mutation, viewer/supervisor cleanup, and zero
+  ScryNeuro handles;
+- the automated manual prompt driver with 50 ms `UP`, 100 ms `UP+A`, and
+  75 ms `LEFT+B`, producing three grounded successors across frame-counter
+  wraparound and leaving no orphan process; and
+- regenerated 43 pydoc pages, narrative HTML, and the searchable unencrypted
+  15-page PDF, plus `git diff --check`.

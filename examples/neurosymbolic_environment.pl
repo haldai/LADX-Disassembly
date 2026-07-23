@@ -6,6 +6,8 @@
 Start from the repository root:
 
 ```
+VIRTUAL_ENV="$PWD/.venv" \
+PATH="$PWD/.venv/bin:$PATH" \
 SCRYNEURO_HOME=.vendor/scryneuro \
 LD_LIBRARY_PATH=.vendor/scryneuro:/usr/lib \
 scryer-prolog examples/neurosymbolic_environment.pl
@@ -39,6 +41,32 @@ demo_step(Session, Action, Situation) :-
     format(
         "Situation=~w Position=(~w,~w,~w) Reward=~w Done=(~w,~w)~n",
         [Situation, X, Y, Z, Reward, Terminated, Truncated]
+    ).
+
+demo_press_buttons(Session, Buttons, DurationMs, Situation) :-
+    zelda_press_buttons(
+        Session,
+        Buttons,
+        DurationMs,
+        Situation,
+        Reward,
+        Terminated,
+        Truncated
+    ),
+    player_position(Situation, link, X, Y, Z),
+    format(
+        "Buttons=~q Duration=~wms Situation=~w Position=(~w,~w,~w) Reward=~w Done=(~w,~w)~n",
+        [
+            Buttons,
+            DurationMs,
+            Situation,
+            X,
+            Y,
+            Z,
+            Reward,
+            Terminated,
+            Truncated
+        ]
     ).
 
 demo_supervised(Session, Situation) :-

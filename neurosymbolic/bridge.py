@@ -17,6 +17,7 @@ from neurosymbolic.grounding import (
     canonical_schema_state,
     lookup_schema_value,
 )
+from neurosymbolic.messaging import ControlSequence
 from neurosymbolic.viewer import ViewerProcess, write_png_atomic
 from neurosymbolic.wrapper import NeuroSymbolicEnvWrapper
 from zelda_env.env import ZeldaEnv
@@ -135,6 +136,35 @@ class ZeldaLogicInterface:
         return self._record_json(
             observation,
             info,
+            reward=float(reward),
+            terminated=bool(terminated),
+            truncated=bool(truncated),
+        )
+
+    def press_buttons_json(self, buttons_json: str, duration_ms: int) -> str:
+        """Run one validated timed multi-button control sequence.
+
+        This is deliberately separate from ``step_json``: learned policies
+        retain their stable discrete action table while an interactive Prolog
+        session can issue combinations such as ``["UP", "A"]``.
+        """
+
+        self._ensure_open()
+        control = ControlSequence.from_json(buttons_json, duration_ms)
+        base_env = self.env.unwrapped
+        press_buttons = getattr(base_env, "press_buttons", None)
+        if not callable(press_buttons):
+            raise RuntimeError(
+                "The wrapped environment does not support manual button control"
+            )
+        observation, reward, terminated, truncated, info = press_buttons(
+            control.buttons,
+            control.duration_ms,
+        )
+        attached = self.env.record_control(observation, info)
+        return self._record_json(
+            observation,
+            attached,
             reward=float(reward),
             terminated=bool(terminated),
             truncated=bool(truncated),

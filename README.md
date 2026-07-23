@@ -87,6 +87,8 @@ checkout against that same environment:
 Start an interactive Prolog-controlled environment with:
 
 ```bash
+export VIRTUAL_ENV="$PWD/.venv"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
 export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
 export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 scryer-prolog examples/neurosymbolic_environment.pl
@@ -109,6 +111,16 @@ For a verbose manual end-to-end diagnostic, load
 `manual_run/2`. It checks the real ROM, schema extraction, semantic/raw facts,
 image output, emulator stepping, a live two-Scryer message round-trip,
 proof-triggered policy switching, and zero-handle cleanup.
+After `manual_start/2`, the active prompt can control PyBoy directly:
+
+```prolog
+?- press_button([up], 50).
+?- press_button([up, a], 100).
+```
+
+Each command validates the simultaneous key set, advances the corresponding
+60 Hz emulator frames, releases all keys, and imports a new immutable
+situation. The Prolog prompt remains available between commands.
 
 See [docs/training.md](docs/training.md) for transparent observation, action,
 reward, training, evaluation, and visualization contracts. Schema paths are in

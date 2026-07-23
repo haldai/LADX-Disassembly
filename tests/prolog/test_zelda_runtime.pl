@@ -78,6 +78,40 @@ check_session(Session) :-
     must(player_health(First, link, Current, Maximum), old_situation_retained),
     must(player_health(Second, link, _, _), successor_situation),
     must(
+        zelda_press_buttons(
+            Session,
+            [up, a],
+            100,
+            Third,
+            0.0,
+            false,
+            false
+        ),
+        timed_combination
+    ),
+    must(Second \= Third, timed_combination_successor),
+    must(player_health(Third, link, _, _), timed_combination_grounded),
+    must(
+        catch(
+            (
+                zelda_press_buttons(
+                    Session,
+                    [up, down],
+                    50,
+                    _,
+                    _,
+                    _,
+                    _
+                ),
+                fail
+            ),
+            _,
+            true
+        ),
+        opposing_directions_rejected
+    ),
+    must(zelda_current_situation(Session, Third), rejected_control_is_atomic),
+    must(
         zelda_attach_supervisor(
             Session,
             'runtime-prolog-smoke',

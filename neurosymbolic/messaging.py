@@ -22,6 +22,8 @@ import time
 from typing import Any
 import uuid
 
+from zelda_env.actions import ButtonSet, normalize_buttons
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RUNTIME_ROOT = PROJECT_ROOT / ".runtime" / "neurosymbolic"
@@ -29,6 +31,35 @@ SUPERVISOR_SCRIPT = PROJECT_ROOT / "neurosymbolic" / "prolog" / "zelda_superviso
 PROTOCOL = "zelda.logic.control.v1"
 ROLES = frozenset({"controller", "supervisor"})
 _SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
+MAX_CONTROL_DURATION_MS = 10_000
+
+
+class ControlSequence:
+    """Validated JSON-safe simultaneous-button command for a live session."""
+
+    def __init__(
+        self,
+        buttons: ButtonSet | set[str] | tuple[str, ...] | list[str],
+        duration_ms: int,
+    ) -> None:
+        self.buttons = normalize_buttons(buttons)
+        self.duration_ms = int(duration_ms)
+        if not 0 < self.duration_ms <= MAX_CONTROL_DURATION_MS:
+            raise ValueError(
+                f"duration_ms must be between 1 and {MAX_CONTROL_DURATION_MS}"
+            )
+
+    @classmethod
+    def from_json(cls, buttons_json: str, duration_ms: int) -> "ControlSequence":
+        buttons = json.loads(buttons_json)
+        if not isinstance(buttons, list) or not all(
+            isinstance(button, str) for button in buttons
+        ):
+            raise ValueError("buttons JSON must be an array of button-name strings")
+        return cls(buttons, duration_ms)
+
+    def payload(self) -> dict[str, Any]:
+        return {"buttons": sorted(self.buttons), "duration_ms": self.duration_ms}
 
 
 class AtomicJsonMailbox:

@@ -99,7 +99,7 @@ finally:
 | `neurosymbolic.grounding` | Finite typed schema-v3 domains, ground atoms, truth status, and provenance. |
 | `neurosymbolic.wrapper` | Immutable situation history added to Gymnasium `info` without changing the RL contract. |
 | `neurosymbolic.bridge` | ScryNeuro-facing environment, state, action, image, and viewer lifecycle. |
-| `neurosymbolic.messaging` | Atomic acknowledged two-process Prolog mailbox and supervisor launcher. |
+| `neurosymbolic.messaging` | Atomic acknowledged two-process Prolog mailbox, supervisor launcher, and validated control sequences. |
 | `neurosymbolic.bootstrap` | Pinned ScryNeuro build and existing-virtualenv compatibility probe. |
 | `neurosymbolic.viewer` | Process-isolated nonblocking desktop frame viewer. |
 | `training.dreamerv3_tail_cave_r2` | Embodied adapter, bootstrap, prefill, launcher, evaluation, and viewer. |
@@ -143,6 +143,7 @@ from neurosymbolic import ZeldaLogicInterface
 bridge = ZeldaLogicInterface({"state_path": "save_states/azle.gbc.state"})
 try:
     reset = bridge.reset_json(seed=0)
+    controlled = bridge.press_buttons_json('["UP","A"]', 100)
     state = bridge.state_json()
     interpretation = bridge.interpretation_json()
     health = bridge.schema_value_json("sprites.player.health.current")
@@ -168,6 +169,13 @@ The independent supervisor meta-interprets qualitative changes and sends
 correlated intervention proofs. The controller deduplicates message IDs,
 rejects requests for stale situations, and changes its symbolic active policy
 only when `zelda_policy_boundary/3` is explicitly called.
+
+`ControlSequence` is the shared validated message value for prompt-to-PyBoy
+input. It accepts a simultaneous button list and a duration from 1 through
+10,000 ms, normalizes button case, rejects unknown/opposing inputs, and emits a
+JSON-safe payload. `ZeldaLogicInterface.press_buttons_json(...)` consumes the
+same value, advances emulated 60 Hz frames, releases all buttons, and records
+the successor without changing the learned discrete-action contract.
 
 The supervisor's constrained event language covers feature equality/change,
 increase/decrease, transition to zero, threshold crossings, conjunction,
@@ -210,6 +218,20 @@ Validates that an action table is non-empty, has unique names, and contains only
 Returns the button set for an integer index. Invalid indices raise `IndexError`; non-integer-like inputs fail during conversion at the caller boundary.
 
 The general `DEFAULT_ACTIONS` table contains single buttons and direction-plus-action combinations. `TAIL_CAVE_ROOM2_ACTIONS` is a smaller task-specific ten-action table focused on movement and shield pushes.
+
+## `normalize_buttons(buttons)`
+
+Normalizes case and returns a `frozenset`. Unknown Game Boy buttons and
+opposing vertical or horizontal directions fail before emulator execution.
+
+## `combination_action_table(buttons=("A", "B"))`
+
+Builds an opt-in, deterministic discrete table containing all nine valid
+direction states (neutral, four cardinals, and four diagonals) crossed with
+every subset of the requested non-direction buttons. The default A/B profile
+therefore has 36 actions, including simultaneous inputs such as
+`UP+LEFT+A+B`. Existing default and task-specific tables are unchanged so
+their action indices and checkpoints remain compatible.
 
 # Emulator contract: `zelda_env.backends`
 

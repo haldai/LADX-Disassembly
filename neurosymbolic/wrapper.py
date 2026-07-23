@@ -52,6 +52,11 @@ class NeuroSymbolicEnvWrapper(gym.Wrapper):
             self._attach(observation, info),
         )
 
+    def record_control(self, observation: Any, info: dict[str, Any]) -> dict[str, Any]:
+        """Record a manual backend transition as an immutable situation."""
+
+        return self._attach(observation, info)
+
     def interpretation(self, situation: str | None = None) -> GroundedInterpretation:
         """Return a retained interpretation, defaulting to the latest."""
 

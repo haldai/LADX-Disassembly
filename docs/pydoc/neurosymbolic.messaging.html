@@ -43,6 +43,7 @@ interventions&nbsp;idempotent.</span></p>
 </dt><dd>
 <dl>
 <dt class="heading-text"><a href="neurosymbolic.messaging.html#AtomicJsonMailbox">AtomicJsonMailbox</a>
+</dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControlSequence">ControlSequence</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControllerChannel">ControllerChannel</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#SupervisorEndpoint">SupervisorEndpoint</a>
 </dt></dl>
@@ -74,6 +75,40 @@ One&nbsp;role's&nbsp;acknowledged&nbsp;endpoint&nbsp;in&nbsp;a&nbsp;bidirectiona
 <dl><dt><a name="AtomicJsonMailbox-send_json"><strong>send_json</strong></a>(self, kind: str, payload_json: str = '{}', correlation_id: str = '') -&gt; str</dt><dd><span class="code">Atomically&nbsp;enqueue&nbsp;one&nbsp;envelope&nbsp;and&nbsp;return&nbsp;it&nbsp;as&nbsp;compact&nbsp;JSON.</span></dd></dl>
 
 <dl><dt><a name="AtomicJsonMailbox-wait_json"><strong>wait_json</strong></a>(self, timeout_ms: int = 250, limit: int = 32, poll_ms: int = 20) -&gt; str</dt><dd><span class="code">Wait&nbsp;bounded&nbsp;time&nbsp;for&nbsp;messages,&nbsp;then&nbsp;return&nbsp;a&nbsp;claimed&nbsp;JSON&nbsp;list.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ControlSequence">class <strong>ControlSequence</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ControlSequence">ControlSequence</a>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;buttons:&nbsp;ButtonSet&nbsp;|&nbsp;set[str]&nbsp;|&nbsp;tuple[str,&nbsp;...]&nbsp;|&nbsp;list[str],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;duration_ms:&nbsp;int<br>
+)&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Validated&nbsp;JSON-safe&nbsp;simultaneous-button&nbsp;command&nbsp;for&nbsp;a&nbsp;live&nbsp;session.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ControlSequence-__init__"><strong>__init__</strong></a>(
+    self,
+    buttons: ButtonSet | set[str] | tuple[str, ...] | list[str],
+    duration_ms: int
+) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="ControlSequence-payload"><strong>payload</strong></a>(self) -&gt; dict[str, Any]</dt></dl>
+
+<hr>
+Class methods defined here:<br>
+<dl><dt><a name="ControlSequence-from_json"><strong>from_json</strong></a>(buttons_json: str, duration_ms: int) -&gt; 'ControlSequence'</dt></dl>
 
 <hr>
 Data descriptors defined here:<br>
@@ -159,7 +194,9 @@ Data descriptors defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
 
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><strong>DEFAULT_RUNTIME_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.runtime/neurosymbolic')<br>
+<td class="singlecolumn"><strong>ButtonSet</strong> = frozenset[str]<br>
+<strong>DEFAULT_RUNTIME_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.runtime/neurosymbolic')<br>
+<strong>MAX_CONTROL_DURATION_MS</strong> = 10000<br>
 <strong>PROJECT_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')<br>
 <strong>PROTOCOL</strong> = 'zelda.logic.control.v1'<br>
 <strong>ROLES</strong> = frozenset({'controller', 'supervisor'})<br>

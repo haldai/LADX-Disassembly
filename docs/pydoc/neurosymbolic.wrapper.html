@@ -73,6 +73,8 @@ Args:<br>
 
 <dl><dt><a name="NeuroSymbolicEnvWrapper-interpretation"><strong>interpretation</strong></a>(self, situation: str | None = None) -&gt; GroundedInterpretation</dt><dd><span class="code">Return&nbsp;a&nbsp;retained&nbsp;interpretation,&nbsp;defaulting&nbsp;to&nbsp;the&nbsp;latest.</span></dd></dl>
 
+<dl><dt><a name="NeuroSymbolicEnvWrapper-record_control"><strong>record_control</strong></a>(self, observation: Any, info: dict[str, Any]) -&gt; dict[str, Any]</dt><dd><span class="code">Record&nbsp;a&nbsp;manual&nbsp;backend&nbsp;transition&nbsp;as&nbsp;an&nbsp;immutable&nbsp;situation.</span></dd></dl>
+
 <dl><dt><a name="NeuroSymbolicEnvWrapper-reset"><strong>reset</strong></a>(self, **kwargs)</dt><dd><span class="code">Uses&nbsp;the&nbsp;:meth:`reset`&nbsp;of&nbsp;the&nbsp;:attr:`env`&nbsp;that&nbsp;can&nbsp;be&nbsp;overwritten&nbsp;to&nbsp;change&nbsp;the&nbsp;returned&nbsp;data.</span></dd></dl>
 
 <dl><dt><a name="NeuroSymbolicEnvWrapper-retained_situations"><strong>retained_situations</strong></a>(self) -&gt; tuple[str, ...]</dt></dl>

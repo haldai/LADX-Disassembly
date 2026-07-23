@@ -5,7 +5,12 @@ import time
 
 import pytest
 
-from neurosymbolic.messaging import AtomicJsonMailbox, ControllerChannel, PROTOCOL
+from neurosymbolic.messaging import (
+    AtomicJsonMailbox,
+    ControlSequence,
+    ControllerChannel,
+    PROTOCOL,
+)
 
 
 def test_atomic_bidirectional_mailbox_order_ack_and_correlation(tmp_path):
@@ -66,6 +71,20 @@ def test_release_redelivers_and_invalid_names_are_rejected(tmp_path):
         controller.send_json("bad/kind", "{}")
     with pytest.raises(ValueError, match="receipt"):
         supervisor.ack_json('["../escape.json"]')
+
+
+def test_control_sequence_validates_timed_simultaneous_buttons():
+    control = ControlSequence.from_json('["up","A"]', 100)
+
+    assert control.buttons == frozenset({"UP", "A"})
+    assert control.payload() == {"buttons": ["A", "UP"], "duration_ms": 100}
+
+    with pytest.raises(ValueError, match="button-name strings"):
+        ControlSequence.from_json('["up",7]', 50)
+    with pytest.raises(ValueError, match="UP and DOWN"):
+        ControlSequence(["up", "down"], 50)
+    with pytest.raises(ValueError, match="between 1 and 10000"):
+        ControlSequence(["up"], 0)
 
 
 def test_independent_scryer_supervisor_proves_and_sends_policy_intervention(tmp_path):

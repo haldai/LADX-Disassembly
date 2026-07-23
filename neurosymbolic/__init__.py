@@ -15,7 +15,11 @@ from neurosymbolic.grounding import (
     GroundedInterpretation,
     SchemaV3Grounder,
 )
-from neurosymbolic.messaging import AtomicJsonMailbox, ControllerChannel
+from neurosymbolic.messaging import (
+    AtomicJsonMailbox,
+    ControlSequence,
+    ControllerChannel,
+)
 from neurosymbolic.wrapper import NeuroSymbolicEnvWrapper
 
 __all__ = [
@@ -23,6 +27,7 @@ __all__ = [
     "GroundAtom",
     "GroundedInterpretation",
     "AtomicJsonMailbox",
+    "ControlSequence",
     "ControllerChannel",
     "NeuroSymbolicEnvWrapper",
     "SchemaV3Grounder",

@@ -7,6 +7,7 @@
   <meta name="author" content="Zelda RL Project" />
   <title>Zelda RL and Neuro-Symbolic Python API Reference</title>
   <style>
+
 html {
 color: #1a1a1a;
 background-color: #fdfdfd;
@@ -108,8 +109,8 @@ background-color: transparent;
 overflow: visible;
 }
 hr {
-background-color: #1a1a1a;
 border: none;
+border-top: 1px solid #1a1a1a;
 height: 1px;
 margin: 1em 0;
 }
@@ -257,6 +258,10 @@ lifecycle</a></li>
 <code>define_action_space(actions)</code></a></li>
 <li><a href="#buttons_for_actionaction-actions" id="toc-buttons_for_actionaction-actions"><span class="toc-section-number">6.3</span>
 <code>buttons_for_action(action, actions)</code></a></li>
+<li><a href="#normalize_buttonsbuttons" id="toc-normalize_buttonsbuttons"><span class="toc-section-number">6.4</span>
+<code>normalize_buttons(buttons)</code></a></li>
+<li><a href="#combination_action_tablebuttonsa-b" id="toc-combination_action_tablebuttonsa-b"><span class="toc-section-number">6.5</span>
+<code>combination_action_table(buttons=(&quot;A&quot;, &quot;B&quot;))</code></a></li>
 </ul></li>
 <li><a href="#emulator-contract-zelda_env.backends" id="toc-emulator-contract-zelda_env.backends"><span class="toc-section-number">7</span> Emulator contract:
 <code>zelda_env.backends</code></a>
@@ -526,8 +531,8 @@ lifecycle.</td>
 </tr>
 <tr>
 <td><code>neurosymbolic.messaging</code></td>
-<td>Atomic acknowledged two-process Prolog mailbox and supervisor
-launcher.</td>
+<td>Atomic acknowledged two-process Prolog mailbox, supervisor launcher,
+and validated control sequences.</td>
 </tr>
 <tr>
 <td><code>neurosymbolic.bootstrap</code></td>
@@ -585,12 +590,13 @@ ScryNeuro:</p>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>bridge <span class="op">=</span> ZeldaLogicInterface({<span class="st">&quot;state_path&quot;</span>: <span class="st">&quot;save_states/azle.gbc.state&quot;</span>})</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    reset <span class="op">=</span> bridge.reset_json(seed<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    state <span class="op">=</span> bridge.state_json()</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    interpretation <span class="op">=</span> bridge.interpretation_json()</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    health <span class="op">=</span> bridge.schema_value_json(<span class="st">&quot;sprites.player.health.current&quot;</span>)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    viewer <span class="op">=</span> bridge.show_frame_json()</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">finally</span>:</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    bridge.close()</span></code></pre></div>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    controlled <span class="op">=</span> bridge.press_buttons_json(<span class="st">&#39;[&quot;UP&quot;,&quot;A&quot;]&#39;</span>, <span class="dv">100</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    state <span class="op">=</span> bridge.state_json()</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    interpretation <span class="op">=</span> bridge.interpretation_json()</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    health <span class="op">=</span> bridge.schema_value_json(<span class="st">&quot;sprites.player.health.current&quot;</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    viewer <span class="op">=</span> bridge.show_frame_json()</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="cf">finally</span>:</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    bridge.close()</span></code></pre></div>
 <p><code>ZeldaBridgeConfig</code> accepts ROM, symbol, saved-state,
 seed, frame-skip, time-limit, history-limit, and raw-data fields.
 Unknown keys fail immediately. The full interpretation and state
@@ -609,6 +615,14 @@ meta-interprets qualitative changes and sends correlated intervention
 proofs. The controller deduplicates message IDs, rejects requests for
 stale situations, and changes its symbolic active policy only when
 <code>zelda_policy_boundary/3</code> is explicitly called.</p>
+<p><code>ControlSequence</code> is the shared validated message value
+for prompt-to-PyBoy input. It accepts a simultaneous button list and a
+duration from 1 through 10,000 ms, normalizes button case, rejects
+unknown/opposing inputs, and emits a JSON-safe payload.
+<code>ZeldaLogicInterface.press_buttons_json(...)</code> consumes the
+same value, advances emulated 60 Hz frames, releases all buttons, and
+records the successor without changing the learned discrete-action
+contract.</p>
 <p>The supervisor’s constrained event language covers feature
 equality/change, increase/decrease, transition to zero, threshold
 crossings, conjunction, disjunction, and explicit negation-as-no-proof.
@@ -657,6 +671,20 @@ at the caller boundary.</p>
 buttons and direction-plus-action combinations.
 <code>TAIL_CAVE_ROOM2_ACTIONS</code> is a smaller task-specific
 ten-action table focused on movement and shield pushes.</p>
+<h2 data-number="6.4" id="normalize_buttonsbuttons"><span class="header-section-number">6.4</span>
+<code>normalize_buttons(buttons)</code></h2>
+<p>Normalizes case and returns a <code>frozenset</code>. Unknown Game
+Boy buttons and opposing vertical or horizontal directions fail before
+emulator execution.</p>
+<h2 data-number="6.5" id="combination_action_tablebuttonsa-b"><span class="header-section-number">6.5</span>
+<code>combination_action_table(buttons=(&quot;A&quot;, &quot;B&quot;))</code></h2>
+<p>Builds an opt-in, deterministic discrete table containing all nine
+valid direction states (neutral, four cardinals, and four diagonals)
+crossed with every subset of the requested non-direction buttons. The
+default A/B profile therefore has 36 actions, including simultaneous
+inputs such as <code>UP+LEFT+A+B</code>. Existing default and
+task-specific tables are unchanged so their action indices and
+checkpoints remain compatible.</p>
 <h1 data-number="7" id="emulator-contract-zelda_env.backends"><span class="header-section-number">7</span> Emulator contract:
 <code>zelda_env.backends</code></h1>
 <h2 data-number="7.1" id="emulatorbackend"><span class="header-section-number">7.1</span>

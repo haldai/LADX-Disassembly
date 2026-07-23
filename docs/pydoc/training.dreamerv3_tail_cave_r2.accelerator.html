@@ -106,7 +106,12 @@ Data and other attributes defined here:<br>
 
 <tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><dl><dt><a name="-add_accelerator_arguments"><strong>add_accelerator_arguments</strong></a>(parser: argparse.ArgumentParser) -&gt; None</dt><dd><span class="code">Add&nbsp;the&nbsp;shared&nbsp;accelerator&nbsp;and&nbsp;device-selection&nbsp;CLI&nbsp;arguments.</span></dd></dl>
- <dl><dt><a name="-classify_accelerator"><strong>classify_accelerator</strong></a>(default_backend: str, platforms: Sequence[str]) -&gt; str</dt><dd><span class="code">Map&nbsp;JAX&nbsp;backend/device&nbsp;platform&nbsp;names&nbsp;to&nbsp;the&nbsp;public&nbsp;accelerator&nbsp;names.</span></dd></dl>
+ <dl><dt><a name="-classify_accelerator"><strong>classify_accelerator</strong></a>(
+    default_backend: str,
+    platforms: Sequence[str],
+    *,
+    device_identities: Sequence[str] = ()
+) -&gt; str</dt><dd><span class="code">Map&nbsp;JAX&nbsp;backend/device&nbsp;platform&nbsp;names&nbsp;to&nbsp;the&nbsp;public&nbsp;accelerator&nbsp;names.</span></dd></dl>
  <dl><dt><a name="-configure_accelerator"><strong>configure_accelerator</strong></a>(
     requested: str,
     device_selector: str,
