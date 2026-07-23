@@ -13,6 +13,7 @@ from neurosymbolic.bootstrap import load_manifest, runtime_environment
 from neurosymbolic.bridge import ZeldaBridgeConfig, ZeldaLogicInterface
 from zelda_env.actions import DEFAULT_ACTIONS
 from zelda_env.schema import empty_ladx_state
+from zelda_env.tasks import TAIL_CAVE_ROOM2_ACTIONS
 
 
 class _FakeEnv(gym.Env):
@@ -58,6 +59,34 @@ class _FakeEnv(gym.Env):
                 "manual_control": True,
             },
         }
+
+
+class _FakePolicy:
+    actions = TAIL_CAVE_ROOM2_ACTIONS
+
+    def __init__(self, config) -> None:
+        self.config = json.loads(config)
+        self.reset_count = 0
+        self.closed = False
+
+    def reset(self) -> None:
+        self.reset_count += 1
+
+    def decide(self, pixels, info, **transition):
+        del pixels, info, transition
+        from training.dreamerv3_tail_cave_r2.policy import PolicyDecision
+
+        return PolicyDecision(index=6, action=self.actions[6])
+
+    def status(self):
+        return {
+            "loaded": True,
+            "run_dir": self.config["run_dir"],
+            "action_count": len(self.actions),
+        }
+
+    def close(self) -> None:
+        self.closed = True
 
 
 def test_bridge_lifecycle_json_state_actions_and_png(tmp_path):
@@ -132,6 +161,45 @@ def test_bridge_timed_button_control_records_a_successor_and_combination():
             bridge.press_buttons_json('["up"]', 0)
     finally:
         bridge.close()
+
+
+def test_bridge_loaded_policy_uses_logical_action_mapping_and_resets_carry():
+    policies = []
+
+    def make_policy(config):
+        policy = _FakePolicy(config)
+        policies.append(policy)
+        return policy
+
+    bridge = ZeldaLogicInterface(
+        {"history_limit": 3},
+        env=_FakeEnv(),
+        policy_factory=make_policy,
+    )
+    try:
+        assert json.loads(bridge.policy_status_json()) == {"loaded": False}
+        status = json.loads(
+            bridge.load_policy_json('{"run_dir":"/tmp/example-run"}')
+        )
+        assert status["action_count"] == 10
+        assert policies[0].reset_count == 0
+
+        bridge.reset_json()
+        assert policies[0].reset_count == 1
+        stepped = json.loads(bridge.policy_step_json())
+
+        assert stepped["policy_action"] == 6
+        assert stepped["policy_action_name"] == "UP_B"
+        assert stepped["policy_buttons"] == ["B", "UP"]
+        assert stepped["environment_action"] == 13
+        assert stepped["reward"] == 13.0
+        assert json.loads(bridge.state_json())["sprites"]["player"]["x"] == 13
+
+        bridge.press_buttons_json('["left","b"]', 50)
+        assert policies[0].reset_count == 2
+    finally:
+        bridge.close()
+    assert policies[0].closed
 
 
 def test_bridge_configuration_and_native_dependency_manifest(tmp_path):

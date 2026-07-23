@@ -91,6 +91,7 @@ class ZeldaLogicInterface:
         config: str | Mapping[str, Any] | None = None,
         *,
         env: gym.Env | None = None,
+        policy_factory=None,
     ) -> None:
         self.config = ZeldaBridgeConfig.from_value(config)
         if self.config.frame_skip <= 0:
@@ -118,6 +119,13 @@ class ZeldaLogicInterface:
         self._states: dict[str, dict[str, Any]] = {}
         self._latest_frame: np.ndarray | None = None
         self._viewer: ViewerProcess | None = None
+        self._policy_factory = policy_factory
+        self._policy = None
+        self._policy_action_map: tuple[int, ...] = ()
+        self._latest_info: Mapping[str, Any] | None = None
+        self._latest_reward = 0.0
+        self._latest_terminated = False
+        self._latest_truncated = False
         self._closed = False
 
     def reset_json(self, seed: int = -1) -> str:
@@ -126,19 +134,93 @@ class ZeldaLogicInterface:
         self._ensure_open()
         chosen_seed = self.config.seed if int(seed) < 0 else int(seed)
         observation, info = self.env.reset(seed=chosen_seed)
-        return self._record_json(observation, info, reward=0.0, terminated=False, truncated=False)
+        if self._policy is not None:
+            self._policy.reset()
+        return self._record_json(
+            observation,
+            info,
+            reward=0.0,
+            terminated=False,
+            truncated=False,
+        )
 
     def step_json(self, action: int) -> str:
         """Execute exactly one environment action and return successor metadata."""
 
         self._ensure_open()
         observation, reward, terminated, truncated, info = self.env.step(int(action))
+        if self._policy is not None:
+            self._policy.reset()
         return self._record_json(
             observation,
             info,
             reward=float(reward),
             terminated=bool(terminated),
             truncated=bool(truncated),
+        )
+
+    def load_policy_json(self, policy_config_json: str) -> str:
+        """Load Dreamer weights for single-step control of this live session."""
+
+        self._ensure_open()
+        if self._policy_factory is None:
+            from training.dreamerv3_tail_cave_r2.policy import DreamerPolicyRuntime
+
+            factory = DreamerPolicyRuntime.from_value
+        else:
+            factory = self._policy_factory
+        policy = factory(policy_config_json)
+        action_map = self._map_policy_actions(policy.actions)
+        previous = self._policy
+        self._policy = policy
+        self._policy_action_map = action_map
+        if self._latest_frame is not None:
+            self._policy.reset()
+        if previous is not None:
+            previous.close()
+        return _json(policy.status())
+
+    def policy_status_json(self) -> str:
+        """Return checkpoint status without importing Dreamer when unloaded."""
+
+        self._ensure_open()
+        if self._policy is None:
+            return _json({"loaded": False})
+        return _json(self._policy.status())
+
+    def policy_step_json(self) -> str:
+        """Select and apply exactly one action from the loaded Dreamer policy."""
+
+        self._ensure_open()
+        if self._policy is None:
+            raise RuntimeError("No RL policy is loaded")
+        if self._latest_frame is None or self._latest_info is None:
+            raise RuntimeError("Reset the environment before requesting a policy step")
+        if self._latest_terminated or self._latest_truncated:
+            raise RuntimeError("Reset the environment after an episode ends")
+        decision = self._policy.decide(
+            self._latest_frame,
+            self._latest_info,
+            reward=self._latest_reward,
+            terminated=self._latest_terminated,
+            truncated=self._latest_truncated,
+        )
+        environment_action = self._policy_action_map[decision.index]
+        observation, reward, terminated, truncated, info = self.env.step(
+            environment_action
+        )
+        return self._record_json(
+            observation,
+            info,
+            reward=float(reward),
+            terminated=bool(terminated),
+            truncated=bool(truncated),
+            extra={
+                "policy_action": decision.index,
+                "policy_action_name": decision.action.name,
+                "policy_buttons": sorted(decision.action.buttons),
+                "environment_action": environment_action,
+            },
         )
 
     def press_buttons_json(self, buttons_json: str, duration_ms: int) -> str:
@@ -161,6 +243,8 @@ class ZeldaLogicInterface:
             control.buttons,
             control.duration_ms,
         )
+        if self._policy is not None:
+            self._policy.reset()
         attached = self.env.record_control(observation, info)
         return self._record_json(
             observation,
@@ -260,6 +344,9 @@ class ZeldaLogicInterface:
         if self._viewer is not None:
             self._viewer.close()
             self._viewer = None
+        if self._policy is not None:
+            self._policy.close()
+            self._policy = None
         self.env.close()
         self._closed = True
         return True
@@ -272,6 +359,7 @@ class ZeldaLogicInterface:
         reward: float,
         terminated: bool,
         truncated: bool,
+        extra: Mapping[str, Any] | None = None,
     ) -> str:
         logic = info.get("logic")
         if not isinstance(logic, Mapping):
@@ -289,20 +377,46 @@ class ZeldaLogicInterface:
             if expired not in retained:
                 self._states.pop(expired, None)
         self._latest_frame = np.asarray(observation, dtype=np.uint8).copy()
+        self._latest_info = deepcopy(info)
+        self._latest_reward = reward
+        self._latest_terminated = terminated
+        self._latest_truncated = truncated
         if self._viewer is not None and self._viewer.status()["running"]:
             self._viewer.show(self._latest_frame)
-        return _json(
-            {
-                "situation": situation,
-                "reward": reward,
-                "terminated": terminated,
-                "truncated": truncated,
-                "schema_name": logic["schema_name"],
-                "schema_version": logic["schema_version"],
-                "domain_size": logic["domain_size"],
-                "atom_count": logic["atom_count"],
-                "frame_shape": list(self._latest_frame.shape),
-            }
+        metadata = {
+            "situation": situation,
+            "reward": reward,
+            "terminated": terminated,
+            "truncated": truncated,
+            "schema_name": logic["schema_name"],
+            "schema_version": logic["schema_version"],
+            "domain_size": logic["domain_size"],
+            "atom_count": logic["atom_count"],
+            "frame_shape": list(self._latest_frame.shape),
+        }
+        if extra:
+            metadata.update(extra)
+        return _json(metadata)
+
+    def _map_policy_actions(self, actions) -> tuple[int, ...]:
+        environment_actions = tuple(self.env.unwrapped.actions)
+        by_buttons = {
+            frozenset(action.buttons): index
+            for index, action in enumerate(environment_actions)
+        }
+        missing = [
+            action.name
+            for action in actions
+            if frozenset(action.buttons) not in by_buttons
+        ]
+        if missing:
+            raise ValueError(
+                "Environment action table cannot execute policy actions: "
+                + ", ".join(missing)
+            )
+        return tuple(
+            by_buttons[frozenset(action.buttons)]
+            for action in actions
         )
 
     def _state(self, situation: str | None) -> dict[str, Any]:

@@ -497,7 +497,7 @@ classes&nbsp;in&nbsp;the&nbsp;first&nbsp;place&nbsp;with&nbsp;`class&nbsp;Foo[T]
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#SchemaV3Grounder">SchemaV3Grounder</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;*,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'UP',&nbsp;'A'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'DOWN',&nbsp;'A'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'LEFT',&nbsp;'A'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'A'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'UP',&nbsp;'B'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'B',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'LEFT',&nbsp;'B'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'B',&nbsp;'RIGHT'}))),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'UP',&nbsp;'A'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'DOWN',&nbsp;'A'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'A',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'A'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'B',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'DOWN',&nbsp;'B'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'B',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'B',&nbsp;'RIGHT'}))),<br>
 &nbsp;&nbsp;&nbsp;&nbsp;include_raw:&nbsp;bool&nbsp;=&nbsp;True<br>
 )&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
@@ -507,7 +507,7 @@ Construct&nbsp;deterministic&nbsp;finite&nbsp;domains&nbsp;and&nbsp;atoms&nbsp;f
 <dl><dt><a name="SchemaV3Grounder-__init__"><strong>__init__</strong></a>(
     self,
     *,
-    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'UP', 'A'})), ActionSpec(name='DOWN_A', buttons=frozenset({'DOWN', 'A'})), ActionSpec(name='LEFT_A', buttons=frozenset({'LEFT', 'A'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'RIGHT', 'A'})), ActionSpec(name='UP_B', buttons=frozenset({'UP', 'B'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'LEFT', 'B'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'}))),
+    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'UP', 'A'})), ActionSpec(name='DOWN_A', buttons=frozenset({'DOWN', 'A'})), ActionSpec(name='LEFT_A', buttons=frozenset({'A', 'LEFT'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'RIGHT', 'A'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'DOWN', 'B'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'}))),
     include_raw: bool = True
 ) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
@@ -612,7 +612,8 @@ Data and other attributes defined here:<br>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#ZeldaLogicInterface">ZeldaLogicInterface</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;config:&nbsp;str&nbsp;|&nbsp;Mapping[str,&nbsp;Any]&nbsp;|&nbsp;None&nbsp;=&nbsp;None,<br>
 &nbsp;&nbsp;&nbsp;&nbsp;*,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;env:&nbsp;gym.Env&nbsp;|&nbsp;None&nbsp;=&nbsp;None<br>
+&nbsp;&nbsp;&nbsp;&nbsp;env:&nbsp;gym.Env&nbsp;|&nbsp;None&nbsp;=&nbsp;None,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;policy_factory=None<br>
 )&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
 Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp;Gymnasium&nbsp;environment.<br>&nbsp;</span></td></tr>
@@ -622,7 +623,8 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
     self,
     config: str | Mapping[str, Any] | None = None,
     *,
-    env: gym.Env | None = None
+    env: gym.Env | None = None,
+    policy_factory=None
 ) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-actions_json"><strong>actions_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;stable&nbsp;discrete&nbsp;action&nbsp;table.</span></dd></dl>
@@ -632,6 +634,12 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
 <dl><dt><a name="ZeldaLogicInterface-close_viewer_json"><strong>close_viewer_json</strong></a>(self) -&gt; str</dt></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt><dd><span class="code">Load&nbsp;Dreamer&nbsp;weights&nbsp;for&nbsp;single-step&nbsp;control&nbsp;of&nbsp;this&nbsp;live&nbsp;session.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-policy_status_json"><strong>policy_status_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;checkpoint&nbsp;status&nbsp;without&nbsp;importing&nbsp;Dreamer&nbsp;when&nbsp;unloaded.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-policy_step_json"><strong>policy_step_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Select&nbsp;and&nbsp;apply&nbsp;exactly&nbsp;one&nbsp;action&nbsp;from&nbsp;the&nbsp;loaded&nbsp;Dreamer&nbsp;policy.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-press_buttons_json"><strong>press_buttons_json</strong></a>(self, buttons_json: str, duration_ms: int) -&gt; str</dt><dd><span class="code">Run&nbsp;one&nbsp;validated&nbsp;timed&nbsp;multi-button&nbsp;control&nbsp;sequence.<br>
 &nbsp;<br>

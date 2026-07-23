@@ -554,3 +554,39 @@ Validation passed:
   wraparound and leaving no orphan process; and
 - regenerated 43 pydoc pages, narrative HTML, and the searchable unencrypted
   15-page PDF, plus `git diff --check`.
+
+## 2026-07-23 — Save-state-aware Prolog entrance and Dreamer policy control
+
+- Reworked `examples/neurosymbolic_environment.pl` into a prompt-oriented
+  entrance with `start(StatePath)`, combined `start(StatePath, RunDir)`,
+  `load_policy`, `policy_step`, `press_button`, `reset`, `show`, and `close`.
+  The chosen save state is now an explicit Prolog argument and the viewer
+  remains an independent process.
+- Added a lazy single-session Dreamer checkpoint runtime. It validates the
+  requested CPU/CUDA/ROCm backend, reconstructs the recorded pixel/semantic/
+  hybrid spaces without creating another PyBoy instance, restores the
+  standard checkpoint tree, and maintains recurrent evaluation carry.
+- Added Python and Prolog policy load/status/step boundaries. Checkpoint action
+  indices are mapped by logical button sets into the general environment's
+  action table, preserving the fixed Tail Cave policy meaning for combined
+  actions such as `UP_B`.
+- Verified a real 686,972-parameter `size1m` checkpoint restore and one-step
+  inference on CPU through both the Python bridge and embedded
+  Scryer/ScryNeuro. Both advanced the original live emulator to a distinct
+  grounded situation without launching a second emulator.
+- Repeated the physical ROCm gate on the Radeon 8060S / `gfx1151`: JAX resolved
+  strict `rocm:0`, the compiled matrix/gradient smoke remained finite, and the
+  embedded Prolog checkpoint path restored on GPU, selected `LEFT`, advanced
+  to a distinct grounded situation, and closed with zero ScryNeuro handles.
+
+Validation passed:
+
+- all 118 Python tests and all 54 preserved save-state schema checks;
+- the pure language/supervisor suites, real-ROM Prolog lifecycle, and manual
+  prompt control driver;
+- the literal high-level
+  `start('save_states/azle.gbc.state'), press_button([up], 50), close`
+  sequence, including the requested reset location and zero-handle cleanup;
+- the compiled physical ROCm smoke and real embedded-Prolog policy step; and
+- regenerated 44 pydoc pages, narrative HTML, and the searchable unencrypted
+  15-page PDF, plus `git diff --check`.

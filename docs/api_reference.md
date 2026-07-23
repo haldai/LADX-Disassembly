@@ -144,6 +144,10 @@ bridge = ZeldaLogicInterface({"state_path": "save_states/azle.gbc.state"})
 try:
     reset = bridge.reset_json(seed=0)
     controlled = bridge.press_buttons_json('["UP","A"]', 100)
+    policy = bridge.load_policy_json(
+        '{"run_dir":"runs/my-run","accelerator":"auto"}'
+    )
+    successor = bridge.policy_step_json()
     state = bridge.state_json()
     interpretation = bridge.interpretation_json()
     health = bridge.schema_value_json("sprites.player.health.current")
@@ -157,6 +161,13 @@ time-limit, history-limit, and raw-data fields. Unknown keys fail immediately.
 The full interpretation and state snapshots are bounded by `history_limit`;
 expired identifiers raise `KeyError` rather than aliasing mutable current
 state.
+
+`load_policy_json` lazily restores a Dreamer checkpoint into the bridge
+process. `policy_step_json` encodes the current live frame/state with the
+checkpoint's recorded input mode, advances recurrent policy state, maps the
+Tail Cave action by its logical button set, and steps the existing emulator
+exactly once. `policy_status_json` reports the resolved checkpoint and
+accelerator. Resetting the environment also resets recurrent policy state.
 
 `ViewerProcess` launches `python -m neurosymbolic.viewer` separately and shares
 only an atomically replaced latest-frame PNG. User window closure therefore
@@ -504,6 +515,20 @@ The adapter translates Gymnasium spaces and transitions into Embodied convention
 ## `RandomPrefillAgent`
 
 Wraps a Dreamer agent and replaces its first configured number of actions with reproducible uniform random actions. All state initialization, training, reporting, and save/load calls delegate to the real agent. Prefill changes data collection, not the model implementation.
+
+## `DreamerPolicyConfig` and `DreamerPolicyRuntime`
+
+`DreamerPolicyConfig.from_value(...)` validates the interactive checkpoint
+configuration: `run_dir` is required; `checkpoint`, `accelerator`, `device`,
+`input_mode`, and `dreamer_root` are optional. A relative checkpoint is
+resolved from its run directory.
+
+`DreamerPolicyRuntime` constructs the saved agent against a space-only
+Embodied environment, restores the normal `RandomPrefillAgent` checkpoint
+tree, and retains one recurrent policy carry. `decide(pixels, state_or_info)`
+returns a `PolicyDecision` without owning or stepping an emulator. This lets
+the Prolog bridge apply the decision to the already-open PyBoy session and
+keeps manual and learned controls on one timeline.
 
 ## Bootstrap
 

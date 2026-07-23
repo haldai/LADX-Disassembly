@@ -3,6 +3,11 @@
     zelda_reset/3,
     zelda_step/6,
     zelda_press_buttons/7,
+    zelda_load_policy/3,
+    zelda_load_policy/4,
+    zelda_load_policy_json/3,
+    zelda_policy_status/2,
+    zelda_policy_step/7,
     zelda_state/3,
     zelda_state_json/3,
     zelda_ground/2,
@@ -217,6 +222,82 @@ zelda_press_buttons(
         Situation,
         PreviousSituation,
         manual_control,
+        Interpretation
+    ),
+    !.
+
+%% zelda_load_policy(+Session, +RunDir, -Status)
+%
+% Restore the checkpoint named by RunDir/ckpt/latest using automatic backend
+% selection. The policy controls this session's existing emulator.
+zelda_load_policy(Session, RunDir, Status) :-
+    policy_config_json(RunDir, none, ConfigJson),
+    zelda_load_policy_json(Session, ConfigJson, Status).
+
+%% zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)
+%
+% Restore an explicit checkpoint directory. A relative checkpoint is resolved
+% from RunDir.
+zelda_load_policy(Session, RunDir, Checkpoint, Status) :-
+    policy_config_json(RunDir, Checkpoint, ConfigJson),
+    zelda_load_policy_json(Session, ConfigJson, Status).
+
+%% zelda_load_policy_json(+Session, +ConfigurationJson, -Status)
+%
+% Advanced entrypoint accepting run_dir, checkpoint, accelerator, device,
+% input_mode, and dreamer_root fields.
+zelda_load_policy_json(Session, ConfigurationJson, Status) :-
+    session_object(Session, Object),
+    text_chars(ConfigurationJson, ConfigChars),
+    py_from_str(ConfigChars, ConfigHandle),
+    with_py(ConfigHandle, python_json_call1(
+        Object,
+        "load_policy_json",
+        ConfigHandle,
+        Status
+    )),
+    zelda_set_policy(Session, dreamer),
+    !.
+
+zelda_policy_status(Session, Status) :-
+    session_object(Session, Object),
+    python_json_call0(Object, "policy_status_json", Status),
+    !.
+
+%% zelda_policy_step(+Session, -Situation, -Action, -ActionName, -Reward, -Terminated, -Truncated)
+%
+% Ask the loaded recurrent policy for one action, apply it exactly once, and
+% import the resulting immutable situation.
+zelda_policy_step(
+    Session,
+    Situation,
+    Action,
+    ActionName,
+    Reward,
+    Terminated,
+    Truncated
+) :-
+    session_object(Session, Object),
+    ( zelda_current_situation(Session, PreviousSituation) ->
+        true
+    ; PreviousSituation = none
+    ),
+    python_json_call0(Object, "policy_step_json", Metadata),
+    metadata_situation(Metadata, Situation),
+    json_field(policy_action, Metadata, number(Action)),
+    json_field(policy_action_name, Metadata, string(ActionNameChars)),
+    atom_chars(ActionName, ActionNameChars),
+    json_field(reward, Metadata, number(Reward)),
+    json_field(terminated, Metadata, boolean(Terminated)),
+    json_field(truncated, Metadata, boolean(Truncated)),
+    ground_interpretation(Session, Situation, Interpretation),
+    retractall(zelda_current_situation(Session, _)),
+    assertz(zelda_current_situation(Session, Situation)),
+    publish_situation_safely(
+        Session,
+        Situation,
+        PreviousSituation,
+        policy_step,
         Interpretation
     ),
     !.
@@ -519,6 +600,23 @@ text_chars(Chars, Chars).
 buttons_json(Buttons, Json) :-
     button_values(Buttons, Values),
     phrase(json:json_chars(list(Values)), Json).
+
+policy_config_json(RunDir, Checkpoint, Json) :-
+    text_chars(RunDir, RunDirChars),
+    policy_checkpoint_pair(Checkpoint, CheckpointPairs),
+    append(
+        [string("run_dir")-string(RunDirChars)],
+        CheckpointPairs,
+        Pairs
+    ),
+    phrase(json:json_chars(pairs(Pairs)), Json).
+
+policy_checkpoint_pair(none, []) :-
+    !.
+policy_checkpoint_pair(Checkpoint, [
+    string("checkpoint")-string(CheckpointChars)
+]) :-
+    text_chars(Checkpoint, CheckpointChars).
 
 button_values([], []).
 button_values([Button | Rest], [string(Chars) | Values]) :-

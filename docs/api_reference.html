@@ -347,12 +347,14 @@ API</a>
 <code>ZeldaEmbodiedEnv</code></a></li>
 <li><a href="#randomprefillagent" id="toc-randomprefillagent"><span class="toc-section-number">15.2</span>
 <code>RandomPrefillAgent</code></a></li>
-<li><a href="#bootstrap" id="toc-bootstrap"><span class="toc-section-number">15.3</span> Bootstrap</a></li>
-<li><a href="#accelerator-selection" id="toc-accelerator-selection"><span class="toc-section-number">15.4</span> Accelerator selection</a></li>
-<li><a href="#launcher" id="toc-launcher"><span class="toc-section-number">15.5</span> Launcher</a></li>
-<li><a href="#environment-worker-benchmark" id="toc-environment-worker-benchmark"><span class="toc-section-number">15.6</span> Environment worker
+<li><a href="#dreamerpolicyconfig-and-dreamerpolicyruntime" id="toc-dreamerpolicyconfig-and-dreamerpolicyruntime"><span class="toc-section-number">15.3</span> <code>DreamerPolicyConfig</code>
+and <code>DreamerPolicyRuntime</code></a></li>
+<li><a href="#bootstrap" id="toc-bootstrap"><span class="toc-section-number">15.4</span> Bootstrap</a></li>
+<li><a href="#accelerator-selection" id="toc-accelerator-selection"><span class="toc-section-number">15.5</span> Accelerator selection</a></li>
+<li><a href="#launcher" id="toc-launcher"><span class="toc-section-number">15.6</span> Launcher</a></li>
+<li><a href="#environment-worker-benchmark" id="toc-environment-worker-benchmark"><span class="toc-section-number">15.7</span> Environment worker
 benchmark</a></li>
-<li><a href="#evaluation-and-random-baseline" id="toc-evaluation-and-random-baseline"><span class="toc-section-number">15.7</span> Evaluation and random
+<li><a href="#evaluation-and-random-baseline" id="toc-evaluation-and-random-baseline"><span class="toc-section-number">15.8</span> Evaluation and random
 baseline</a></li>
 </ul></li>
 <li><a href="#checkpoint-visualization-api" id="toc-checkpoint-visualization-api"><span class="toc-section-number">16</span> Checkpoint visualization
@@ -591,17 +593,29 @@ ScryNeuro:</p>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    reset <span class="op">=</span> bridge.reset_json(seed<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    controlled <span class="op">=</span> bridge.press_buttons_json(<span class="st">&#39;[&quot;UP&quot;,&quot;A&quot;]&#39;</span>, <span class="dv">100</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    state <span class="op">=</span> bridge.state_json()</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    interpretation <span class="op">=</span> bridge.interpretation_json()</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    health <span class="op">=</span> bridge.schema_value_json(<span class="st">&quot;sprites.player.health.current&quot;</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    viewer <span class="op">=</span> bridge.show_frame_json()</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="cf">finally</span>:</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    bridge.close()</span></code></pre></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    policy <span class="op">=</span> bridge.load_policy_json(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;{&quot;run_dir&quot;:&quot;runs/my-run&quot;,&quot;accelerator&quot;:&quot;auto&quot;}&#39;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    successor <span class="op">=</span> bridge.policy_step_json()</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    state <span class="op">=</span> bridge.state_json()</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    interpretation <span class="op">=</span> bridge.interpretation_json()</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    health <span class="op">=</span> bridge.schema_value_json(<span class="st">&quot;sprites.player.health.current&quot;</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    viewer <span class="op">=</span> bridge.show_frame_json()</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="cf">finally</span>:</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    bridge.close()</span></code></pre></div>
 <p><code>ZeldaBridgeConfig</code> accepts ROM, symbol, saved-state,
 seed, frame-skip, time-limit, history-limit, and raw-data fields.
 Unknown keys fail immediately. The full interpretation and state
 snapshots are bounded by <code>history_limit</code>; expired identifiers
 raise <code>KeyError</code> rather than aliasing mutable current
+state.</p>
+<p><code>load_policy_json</code> lazily restores a Dreamer checkpoint
+into the bridge process. <code>policy_step_json</code> encodes the
+current live frame/state with the checkpoint’s recorded input mode,
+advances recurrent policy state, maps the Tail Cave action by its
+logical button set, and steps the existing emulator exactly once.
+<code>policy_status_json</code> reports the resolved checkpoint and
+accelerator. Resetting the environment also resets recurrent policy
 state.</p>
 <p><code>ViewerProcess</code> launches
 <code>python -m neurosymbolic.viewer</code> separately and shares only
@@ -1265,7 +1279,23 @@ actions with reproducible uniform random actions. All state
 initialization, training, reporting, and save/load calls delegate to the
 real agent. Prefill changes data collection, not the model
 implementation.</p>
-<h2 data-number="15.3" id="bootstrap"><span class="header-section-number">15.3</span> Bootstrap</h2>
+<h2 data-number="15.3" id="dreamerpolicyconfig-and-dreamerpolicyruntime"><span class="header-section-number">15.3</span>
+<code>DreamerPolicyConfig</code> and
+<code>DreamerPolicyRuntime</code></h2>
+<p><code>DreamerPolicyConfig.from_value(...)</code> validates the
+interactive checkpoint configuration: <code>run_dir</code> is required;
+<code>checkpoint</code>, <code>accelerator</code>, <code>device</code>,
+<code>input_mode</code>, and <code>dreamer_root</code> are optional. A
+relative checkpoint is resolved from its run directory.</p>
+<p><code>DreamerPolicyRuntime</code> constructs the saved agent against
+a space-only Embodied environment, restores the normal
+<code>RandomPrefillAgent</code> checkpoint tree, and retains one
+recurrent policy carry. <code>decide(pixels, state_or_info)</code>
+returns a <code>PolicyDecision</code> without owning or stepping an
+emulator. This lets the Prolog bridge apply the decision to the
+already-open PyBoy session and keeps manual and learned controls on one
+timeline.</p>
+<h2 data-number="15.4" id="bootstrap"><span class="header-section-number">15.4</span> Bootstrap</h2>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.bootstrap <span class="at">--accelerator</span> cuda</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.bootstrap <span class="at">--accelerator</span> rocm</span></code></pre></div>
 <p>Uses the existing <code>.venv</code>, selects the CPU, CUDA, or ROCm
@@ -1276,7 +1306,7 @@ environment. The native-Linux ROCm profile pins ROCm 7.14 userspace and
 <code>gfx1151</code> kernels for the Ryzen AI Max+ 395, followed by JAX
 0.10.0 and AMD’s exact <code>0.10.0+rocm7.14.0</code> plugin/PJRT
 artifacts.</p>
-<h2 data-number="15.4" id="accelerator-selection"><span class="header-section-number">15.4</span> Accelerator selection</h2>
+<h2 data-number="15.5" id="accelerator-selection"><span class="header-section-number">15.5</span> Accelerator selection</h2>
 <p><code>training.dreamerv3_tail_cave_r2.accelerator</code> owns all
 backend configuration before JAX import:</p>
 <ul>
@@ -1300,7 +1330,7 @@ Dreamer:</p>
 <p>The command returns JSON only after device discovery, JIT execution,
 automatic differentiation, host synchronization, and finite-value checks
 pass.</p>
-<h2 data-number="15.5" id="launcher"><span class="header-section-number">15.5</span> Launcher</h2>
+<h2 data-number="15.6" id="launcher"><span class="header-section-number">15.6</span> Launcher</h2>
 <div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.launcher <span class="dt">\</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--accelerator</span> rocm <span class="at">--device</span> 0 <span class="at">--input-mode</span> pixels <span class="at">--model-size</span> size1m <span class="dt">\</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--steps</span> 10000 <span class="at">--seed</span> 0 <span class="at">--env-workers</span> 4</span></code></pre></div>
@@ -1337,7 +1367,7 @@ and visualization do the same, allowing a compatible checkpoint to run
 on another JAX backend. Checkpoints are compatible only when observation
 keys/shapes, action ordering/count, model preset, and network
 configuration match.</p>
-<h2 data-number="15.6" id="environment-worker-benchmark"><span class="header-section-number">15.6</span> Environment worker
+<h2 data-number="15.7" id="environment-worker-benchmark"><span class="header-section-number">15.7</span> Environment worker
 benchmark</h2>
 <div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="dt">\</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-m</span> training.dreamerv3_tail_cave_r2.benchmark_env_workers <span class="dt">\</span></span>
@@ -1351,7 +1381,7 @@ transitions, elapsed time, transitions and emulator frames per second,
 episode ends, successes, start method, and every worker seed. It always
 closes the driver and its worker processes in a <code>finally</code>
 block.</p>
-<h2 data-number="15.7" id="evaluation-and-random-baseline"><span class="header-section-number">15.7</span> Evaluation and random
+<h2 data-number="15.8" id="evaluation-and-random-baseline"><span class="header-section-number">15.8</span> Evaluation and random
 baseline</h2>
 <div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.random_baseline <span class="at">--episodes</span> 100</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> training.dreamerv3_tail_cave_r2.evaluate runs/<span class="op">&lt;</span>run<span class="op">&gt;</span> --episodes 100</span></code></pre></div>

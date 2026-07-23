@@ -125,7 +125,8 @@ Data and other attributes defined here:<br>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#ZeldaLogicInterface">ZeldaLogicInterface</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;config:&nbsp;str&nbsp;|&nbsp;Mapping[str,&nbsp;Any]&nbsp;|&nbsp;None&nbsp;=&nbsp;None,<br>
 &nbsp;&nbsp;&nbsp;&nbsp;*,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;env:&nbsp;gym.Env&nbsp;|&nbsp;None&nbsp;=&nbsp;None<br>
+&nbsp;&nbsp;&nbsp;&nbsp;env:&nbsp;gym.Env&nbsp;|&nbsp;None&nbsp;=&nbsp;None,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;policy_factory=None<br>
 )&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
 Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp;Gymnasium&nbsp;environment.<br>&nbsp;</span></td></tr>
@@ -135,7 +136,8 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
     self,
     config: str | Mapping[str, Any] | None = None,
     *,
-    env: gym.Env | None = None
+    env: gym.Env | None = None,
+    policy_factory=None
 ) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-actions_json"><strong>actions_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;stable&nbsp;discrete&nbsp;action&nbsp;table.</span></dd></dl>
@@ -145,6 +147,12 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
 <dl><dt><a name="ZeldaLogicInterface-close_viewer_json"><strong>close_viewer_json</strong></a>(self) -&gt; str</dt></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt><dd><span class="code">Load&nbsp;Dreamer&nbsp;weights&nbsp;for&nbsp;single-step&nbsp;control&nbsp;of&nbsp;this&nbsp;live&nbsp;session.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-policy_status_json"><strong>policy_status_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;checkpoint&nbsp;status&nbsp;without&nbsp;importing&nbsp;Dreamer&nbsp;when&nbsp;unloaded.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-policy_step_json"><strong>policy_step_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Select&nbsp;and&nbsp;apply&nbsp;exactly&nbsp;one&nbsp;action&nbsp;from&nbsp;the&nbsp;loaded&nbsp;Dreamer&nbsp;policy.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-press_buttons_json"><strong>press_buttons_json</strong></a>(self, buttons_json: str, duration_ms: int) -&gt; str</dt><dd><span class="code">Run&nbsp;one&nbsp;validated&nbsp;timed&nbsp;multi-button&nbsp;control&nbsp;sequence.<br>
 &nbsp;<br>

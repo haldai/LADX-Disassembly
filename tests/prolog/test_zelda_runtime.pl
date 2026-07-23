@@ -28,6 +28,9 @@ run :-
 
 check_session(Session) :-
     must(zelda_reset(Session, 0, First), reset),
+    must(zelda_policy_status(Session, pairs([
+        string("loaded")-boolean(false)
+    ])), unloaded_policy_status),
     must(zelda_set_policy(Session, kill_enemies), set_policy),
     intervention_message(First, Intervention),
     must(

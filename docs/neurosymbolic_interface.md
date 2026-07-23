@@ -345,6 +345,9 @@ already parsed by Scryer:
 | `reset_json(seed=-1)` | Reset and compact successor metadata. |
 | `step_json(action)` | One action and compact successor metadata. |
 | `press_buttons_json(buttons_json, duration_ms)` | Timed simultaneous buttons and compact successor metadata. |
+| `load_policy_json(config_json)` | Restore a Dreamer run/checkpoint for this live session. |
+| `policy_status_json()` | Loaded checkpoint, input mode, action count, and accelerator. |
+| `policy_step_json()` | Select, translate, and apply one recurrent policy action. |
 | `state_json(situation="")` | Complete canonical schema tree. |
 | `interpretation_json(situation="")` | Domain, atoms, provenance, counts. |
 | `schema_value_json(path, situation="")` | Direct generic path result. |
@@ -374,6 +377,11 @@ The runtime API is:
 | `zelda_reset(+Session, +Seed, -Situation)` | Reset and import its structure. |
 | `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | Step exactly once and import the successor. |
 | `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | Press a validated simultaneous key set for 1–10,000 ms and import the successor. |
+| `zelda_load_policy(+Session, +RunDir, -Status)` | Load the checkpoint named by `ckpt/latest`. |
+| `zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)` | Load an explicit checkpoint directory. |
+| `zelda_load_policy_json(+Session, +ConfigJson, -Status)` | Advanced loader with accelerator/device/input-mode fields. |
+| `zelda_policy_status(+Session, -Status)` | Inspect the loaded RL policy. |
+| `zelda_policy_step(+Session, -Situation, -Action, -ActionName, -Reward, -Terminated, -Truncated)` | Apply one checkpoint-selected action and import the successor. |
 | `zelda_state(+Session, +Situation, -JsonTerm)` | Full canonical schema as Scryer JSON terms. |
 | `zelda_state_json(+Session, +Situation, -Chars)` | Same state as raw JSON characters. |
 | `zelda_ground(+Session, +Situation)` | Import a retained Python interpretation. |
@@ -414,6 +422,9 @@ Example:
 
 ?- zelda_press_buttons(S, [up, a], 100, T2, Reward, Terminated, Truncated),
    player_position(T2, link, X, Y, Z).
+
+?- zelda_load_policy(S, 'runs/my-run', Policy),
+   zelda_policy_step(S, T3, Action, ActionName, Reward, Terminated, Truncated).
 
 ?- zelda_close(S), zelda_handle_count(Count).
 Count = 0.
@@ -484,15 +495,34 @@ export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_L
 scryer-prolog examples/neurosymbolic_environment.pl
 ```
 
-At the prompt:
+At the prompt, pass the saved state directly to the environment entrance:
 
 ```prolog
-?- demo(Session, Situation).
+?- start('save_states/azle.gbc.state').
+?- press_button([up, a], 100).
+?- current_situation(Situation).
 ?- inventory_item(Situation, link, Slot, Item, ItemId).
-?- raw_entity_value(Situation, Table, EntitySlot, Value).
-?- demo_step(Session, 1, NextSituation).
-?- demo_close(Session).
+?- load_policy('runs/my-run').
+?- policy_step.
+?- reset.
+?- close.
 ```
+
+`start(StatePath, RunDir)` combines environment and policy startup. Relative
+state paths are resolved from the repository root. The policy loader reads the
+run's `config.yaml`, `run_metadata.json`, and `ckpt/latest`, validates the JAX
+backend, and restores the same wrapper checkpoint format used by evaluation.
+An explicit checkpoint is available as `load_policy(RunDir, Checkpoint)`.
+
+Dreamer inference uses the checkpoint's pixel, semantic, or hybrid encoder on
+the current session snapshot. Its fixed Tail Cave action index is translated
+by logical button set into the general environment action table, so indices
+such as `UP_B` cannot silently become another input. The loader creates no
+second PyBoy process. Arbitrary compatible save states are accepted, although
+a task-specific checkpoint is only expected to behave well on states covered
+by its training distribution. A manual button sequence or direct discrete
+step resets recurrent policy carry before the next policy decision, preventing
+the model from retaining an action history that no longer matches the session.
 
 ### Manual end-to-end diagnostic
 

@@ -94,17 +94,22 @@ export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_L
 scryer-prolog examples/neurosymbolic_environment.pl
 ```
 
-Then run `demo(Session, Situation).` The image viewer is a separate process;
-closing its window leaves the Prolog shell, emulator session, and imported
-situation facts alive.
+Then start the environment with a saved-state argument. The image viewer is a
+separate process; closing its window leaves the Prolog shell, emulator session,
+and imported situation facts alive:
 
-For asynchronous high-level supervision, run
-`demo_supervised(Session, Situation).` This starts a second Scryer process.
-The controller publishes compact immutable situations; the supervisor proves
-qualitative changes and can request a policy switch. Call
-`demo_policy_boundary(Session, Policy).` at a safe high-level decision
-boundary to apply pending interventions. Primitive emulator actions are never
-interrupted halfway through.
+```prolog
+?- start('save_states/azle.gbc.state').
+?- press_button([up, a], 100).
+?- load_policy('runs/<run>').
+?- policy_step.
+?- reset.
+?- close.
+```
+
+Use `start(StatePath, RunDir).` to restore the state and latest Dreamer
+checkpoint together. Checkpoint inference runs against the same live PyBoy
+session; no second emulator is created.
 
 For a verbose manual end-to-end diagnostic, load
 `examples/neurosymbolic_manual_test.pl` instead and call `manual_help/0` or
