@@ -590,3 +590,136 @@ Validation passed:
 - the compiled physical ROCm smoke and real embedded-Prolog policy step; and
 - regenerated 44 pydoc pages, narrative HTML, and the searchable unencrypted
   15-page PDF, plus `git diff --check`.
+
+## 2026-07-23 — Reversible neuro-symbolic shell activation
+
+- Added `scripts/activate_neurosymbolic.sh` as a source-only Bash/Zsh entrypoint
+  that locates the repository independently of the current directory,
+  activates `.venv`, and configures the pinned ScryNeuro checkout and native
+  library lookup path.
+- Wrapped the venv's original `deactivate` function and preserved whether
+  `SCRYNEURO_HOME` and `LD_LIBRARY_PATH` were previously unset, empty, or
+  non-empty. Deactivation restores those states exactly, removes all private
+  wrapper variables, and leaves the venv's normal PATH/prompt cleanup intact.
+- Refused accidental subprocess execution and nesting inside a different
+  active virtualenv, preventing a partially applied environment.
+
+Validation passed in both Bash and Zsh for previously unset, empty, and
+non-empty native variables; all eight activation-specific tests and all 126
+Python tests pass. A real-ROM Scryer/ScryNeuro lifecycle launched through the
+new script from `/tmp`, then `deactivate` restored sentinel native paths exactly
+and removed the virtualenv. Regenerated 44 pydoc pages and the narrative
+HTML/PDF documentation.
+
+- Fixed interactive Zsh path discovery after reproducing a configured `chpwd`
+  hook that printed during the helper's internal directory change and polluted
+  its command-substitution result. Path resolution now uses an explicit builtin
+  `cd` with output suppressed plus physical `pwd`, and the regression test
+  installs a noisy hook deliberately.
+- Diagnosed an apparent repeated `press_button/2` hang from the reported
+  `error('$interrupt_thrown', repl/0)`: the interrupt occurred in Scryer's
+  enhanced line editor before query dispatch, not in PyBoy or ScryNeuro.
+  Repeated the exact `UP` 1000 ms, viewer-close, `UP+A` 100 ms sequence under
+  `TERM=dumb`; both controls returned `true`, produced grounded successors,
+  and immediately displayed the next prompt. Interactive documentation now
+  scopes plain terminal mode and disabled history to the Scryer command only.
+
+## 2026-07-23 — Detached Prolog environment worker and low-latency control
+
+- Replaced the embedded `ZeldaLogicInterface` session object with a small
+  `EnvironmentProcess` transport client. Each Prolog environment now launches
+  a detached `python -m neurosymbolic.environment_worker` process in its own OS
+  session; that worker exclusively owns PyBoy, retained grounding snapshots,
+  viewer state, and optional Dreamer/JAX policy state.
+- Added serialized newline-delimited JSON request/reply messaging for every
+  environment lifecycle, timed-button, policy, state, grounding, image, and
+  cleanup operation. A dedicated inherited pipe pair isolates protocol traffic
+  from third-party stdout; worker stdout/stderr goes to ignored runtime
+  storage. Status exposes PID/session/log information, normal close reaps the
+  process, and pipe EOF closes worker-owned resources after an unexpected
+  controller exit.
+- Removed eager conversion of the 4,762-atom complete interpretation from the
+  per-control hot path. Reset, discrete actions, simultaneous timed controls,
+  and policy actions now import a 39-atom live location/player/sprite
+  projection; `zelda_ground/2` and prompt `ground/0` retain explicit access to
+  the complete domain, generic schema, room grid, progress, action, and raw
+  facts. Direct schema/state RPC remains available without a full import.
+- Added prompt `worker_status/0`, detached-worker lifecycle tests, compact
+  projection tests, and documentation of the process and grounding boundary.
+
+Validation on the real ROM reduced
+`time(press_button([left,b],1000))` from 15.488 CPU seconds and 416,178,380
+Scryer inferences to 0.187 CPU seconds and 3,918,727 inferences. The direct
+worker path opened in 0.519 seconds, reset in 0.033 seconds, and completed a
+combined 100 ms control in 0.012 seconds. The worker PID equalled its new
+session ID, differed from the controller PID, and was reaped on close.
+
+The physical ROCm checkpoint gate also passed after the process split. The
+worker restored the 686,972-parameter policy on `rocm:0`, selected `LEFT`,
+imported its successor in 0.158 Prolog CPU seconds, and closed with zero live
+ScryNeuro handles or orphan worker/viewer processes. JAX model diagnostics were
+captured in the worker log without entering the reply channel.
+
+Validation passed all 127 Python tests, the pure language and supervisor
+Prolog suites, the real-ROM runtime lifecycle, and the automated three-control
+manual prompt driver. Regenerated 45 pydoc module pages plus narrative
+Markdown, HTML, and PDF documentation.
+
+## 2026-07-23 — Headless prompt startup and controller-exit cleanup
+
+- Removed the automatic `zelda_show_image/2` call from prompt `start/1`.
+  PyBoy already uses its null window backend; fresh high-level sessions are now
+  fully headless, while explicit `show/0` preserves the isolated viewer.
+- Added an abrupt-client-exit regression that starts a detached environment
+  worker and exits without calling `close()`. Request-pipe EOF reached the
+  worker cleanup boundary and the orphan check confirmed that the counterpart
+  was gone within the bounded wait.
+- Repeated the stronger host test with Scryer, a detached PyBoy worker, and an
+  explicitly opened viewer. `halt.` was issued without `close.`; controller,
+  worker, and viewer PIDs all disappeared immediately.
+
+Five-second host sampling measured 0.00% current CPU for idle Scryer and 0.00%
+for the idle PyBoy worker; the optional viewer averaged 0.40%. The reported
+99.7% CPU consumer was an unrelated Emacs async-compilation test process. After
+it was closed, CPU temperature measured 38.8°C and AMD GPU edge temperature
+37.0°C. Sequential validation passed all 128 Python tests, the language and
+supervisor Prolog suites, the real-ROM lifecycle, headless prompt startup, and
+the final worker/viewer orphan check.
+
+## 2026-07-23 — Prolog Zelda environment user manual
+
+- Added `docs/prolog_zelda_environment.md` as the task-oriented manual for the
+  high-level Scryer entrance. It covers setup, activation, headless startup,
+  save-state selection, simultaneous timed buttons, explicit viewer use, live
+  versus full grounding, Dreamer/ROCm policy loading, normal and abrupt
+  shutdown, worker logs, CPU diagnosis, and common failure modes.
+- Linked the manual from the README, the formal interface guide, and the
+  prompt entrypoint documentation so users do not need to reconstruct the
+  normal workflow from the low-level API reference.
+- Added prompt-level explicit accelerator selection with
+  `load_policy(RunDir, Accelerator, Device)` and combined
+  `start(StatePath, RunDir, Accelerator, Device)`. CPU, CUDA, and ROCm can now
+  be selected without constructing low-level policy JSON; the short forms
+  continue to use automatic selection.
+- Retained the original `start/1`, automatic `start/2`, and automatic
+  `load_policy/1` entry points. Added `button/1`, `buttons/0`, and `buttons/1`
+  so the eight canonical Game Boy controls and opposing-direction restriction
+  are discoverable from the prompt.
+- Added `help/0` and `help/1` plus PlDoc-style source comments, a SWI-style
+  `docs/prolog_predicate_reference.md` catalogue, and generated HTML editions
+  of both the task manual and predicate reference.
+- Added a copyable neuro-symbolic predicate template in Python and Prolog. The
+  example converts a validated learned probability into explicit
+  `true`/`false`/`unknown` evidence, preserves confidence, source path, and
+  model revision, keys results by immutable situation, and separates the full
+  epistemic predicate from a caller-thresholded convenience rule. Added a
+  development walkthrough plus pure Python and Scryer tests.
+
+Validated the prompt serializer by round-tripping
+`('runs/test', rocm, 0)` through Scryer's JSON grammar as
+`run_dir`, `accelerator`, and string device selector fields; documentation and
+source changes pass `git diff --check`. All 134 Python tests pass with the
+backend-neutral unit-test setting, as do the Zelda language and supervisor
+Prolog suites, prompt reference test, and neuro-symbolic predicate template
+test. Regenerated 46 pydoc pages and the three linked Prolog/template HTML
+manuals; the build used its `md2html` fallback because Pandoc was unavailable.

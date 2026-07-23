@@ -17,24 +17,22 @@ situation and provenance contracts described here.
 ```text
 Object-level Scryer Prolog
   |
-  | lifecycle calls (impure, deterministic)
+  | lifecycle calls through ScryNeuro (impure, deterministic)
   v
-ScryNeuro FFI ---- embedded project .venv Python
-  |                         |
-  |                         v
-  |               ZeldaLogicInterface
-  |                         |
-  |                         v
-  |               NeuroSymbolicEnvWrapper
-  |                    /             \
-  |                   v               v
-  |            ZeldaEnv/PyBoy    SchemaV3Grounder
-  |                   |               |
-  |                   v               v
-  |             RGB frame       finite M_s = <D_s, I_s>
-  |                   |
-  |                   v
-  +------------ isolated Tk viewer process
+ScryNeuro FFI ---- embedded EnvironmentProcess client
+                              |
+                              | newline-delimited JSON request/reply
+                              v
+                 detached Python worker (new OS session)
+                    |          |                 |
+                    v          v                 v
+              ZeldaEnv/PyBoy  SchemaV3Grounder  Dreamer/JAX policy
+                    |          |
+                    v          v
+                RGB frame  finite M_s = <D_s, I_s>
+                    |
+                    v
+              isolated Tk viewer process
 
 Independent supervisory Scryer Prolog
   ^                              |
@@ -47,18 +45,28 @@ They have cuts and execute at most once per successful call. Backtracking only
 searches facts already imported for an immutable situation; it never rewinds
 PyBoy or repeats an action.
 
+Scryer embeds only the serialized transport client. The worker owns
+`ZeldaLogicInterface`, PyBoy, the grounder, viewer lifecycle, and optional JAX
+policy state. It is launched with a new operating-system session and reports
+its PID/session ID through `zelda_worker_status/2`. Requests are serialized by
+the client; one response completes each deterministic Prolog side effect.
+Normal closure asks the worker to close and then waits and reaps it. An
+unexpected controller exit closes the pipe, causing the worker to close its
+owned runtime.
+
 The viewer is another operating-system process. Closing its window destroys
-only that process. Scryer, embedded Python, PyBoy, imported facts, and the
+only that process. Scryer, the environment worker, imported facts, and the
 interactive shell remain alive. A bounded latest-frame PNG is the only viewer
 payload, so an unattended GUI cannot accumulate frames.
 
-## Two-process Prolog control plane
+## Multi-process Prolog control plane
 
-The first Scryer process is the object-level controller. It owns PyBoy, the
-current policy symbol, all full schema/raw facts, and eventual neuro-policy
-calls. The second Scryer process is an asynchronous supervisory meta-agent. It
-owns qualitative feature definitions, event formulae, transition rules, and
-proof traces. The supervisor cannot step or close the emulator.
+The first Scryer process is the object-level controller. It owns the current
+policy symbol and imported Prolog facts. Its detached Python worker owns PyBoy,
+retained schema snapshots, and neuro-policy calls. The second Scryer process is
+an asynchronous supervisory meta-agent. It owns qualitative feature
+definitions, event formulae, transition rules, and proof traces. The supervisor
+cannot step or close the emulator.
 
 ```text
 controller process                         supervisor process
@@ -120,17 +128,21 @@ controller watches the child process; the supervisor watches its controller
 PID. Normal closure sends `shutdown`, waits, then escalates only the child
 process if necessary.
 
-### Compact asynchronous projection
+### Compact live and asynchronous projections
 
-Copying every generic and raw atom on every emulator step would overwhelm
-asynchronous reasoning. The controller therefore sends a curated projection:
-location, player, inventory, all 239 runtime room objects, sprites, progress,
-effects, flags, and primitive actions. Generic `schema_value` and
-`raw_entity_value` facts remain in the object-level process.
+Copying every generic and raw atom through ScryNeuro on every emulator step
+would make logical conversion much slower than PyBoy. Reset, discrete step,
+timed-button, and policy-step calls therefore import only live location,
+player, sprite, and sprite-category facts automatically. Full schema trees and
+retained interpretations remain in the detached worker. Use
+`zelda_state/3`, `zelda_schema_json_value/4`, or explicit
+`zelda_ground/2` when a rule needs more than that low-latency projection.
 
 `supervisor_projection_predicate/1` is an exported dynamic declaration in
-`zelda_runtime.pl`; advanced users may add predicates required by a learned
-qualitative feature. The supervisor retains at most 32 imported situations.
+`zelda_runtime.pl`; it filters the live facts sent to the asynchronous
+supervisor. The supervisor retains at most 32 imported situations. Rules that
+need the larger retained interpretation should query it explicitly at a
+deliberate policy boundary instead of restoring eager per-action imports.
 
 ### Qualitative meta-interpreter
 
@@ -350,6 +362,7 @@ already parsed by Scryer:
 | `policy_step_json()` | Select, translate, and apply one recurrent policy action. |
 | `state_json(situation="")` | Complete canonical schema tree. |
 | `interpretation_json(situation="")` | Domain, atoms, provenance, counts. |
+| `control_interpretation_json(situation="")` | Low-latency live location/player/sprite projection. |
 | `schema_value_json(path, situation="")` | Direct generic path result. |
 | `actions_json()` | Ordered discrete action table and buttons. |
 | `save_frame(path)` | Atomic native-resolution PNG export. |
@@ -357,6 +370,13 @@ already parsed by Scryer:
 | `viewer_status_json()` | Nonblocking viewer process status. |
 | `close_viewer_json()` | Stop only the viewer. |
 | `close()` | Idempotently close viewer and emulator. |
+
+`neurosymbolic.messaging.EnvironmentProcess` mirrors these JSON methods over a
+dedicated serialized request/reply pipe pair. It launches
+`python -m neurosymbolic.environment_worker` in a new OS session, redirects
+worker stdout and stderr to ignored
+`.runtime/neurosymbolic/environment-workers/`, and owns deterministic shutdown
+and reaping.
 
 ## Prolog APIs
 
@@ -373,23 +393,24 @@ The runtime API is:
 
 | Predicate | Contract |
 | --- | --- |
-| `zelda_open(+ConfigJson, -Session)` | Construct one independent environment. |
-| `zelda_reset(+Session, +Seed, -Situation)` | Reset and import its structure. |
-| `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | Step exactly once and import the successor. |
-| `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | Press a validated simultaneous key set for 1–10,000 ms and import the successor. |
+| `zelda_open(+ConfigJson, -Session)` | Launch one detached Python-owned environment. |
+| `zelda_reset(+Session, +Seed, -Situation)` | Reset and import its live projection. |
+| `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | Step exactly once and import the live successor projection. |
+| `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | Press a validated simultaneous key set for 1–10,000 ms and import the live successor projection. |
 | `zelda_load_policy(+Session, +RunDir, -Status)` | Load the checkpoint named by `ckpt/latest`. |
 | `zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)` | Load an explicit checkpoint directory. |
 | `zelda_load_policy_json(+Session, +ConfigJson, -Status)` | Advanced loader with accelerator/device/input-mode fields. |
 | `zelda_policy_status(+Session, -Status)` | Inspect the loaded RL policy. |
-| `zelda_policy_step(+Session, -Situation, -Action, -ActionName, -Reward, -Terminated, -Truncated)` | Apply one checkpoint-selected action and import the successor. |
+| `zelda_policy_step(+Session, -Situation, -Action, -ActionName, -Reward, -Terminated, -Truncated)` | Apply one checkpoint-selected action and import the live successor projection. |
 | `zelda_state(+Session, +Situation, -JsonTerm)` | Full canonical schema as Scryer JSON terms. |
 | `zelda_state_json(+Session, +Situation, -Chars)` | Same state as raw JSON characters. |
-| `zelda_ground(+Session, +Situation)` | Import a retained Python interpretation. |
+| `zelda_ground(+Session, +Situation)` | Explicitly import a retained complete interpretation. |
 | `zelda_schema_json_value(+Session, +Situation, +Path, -JsonTerm)` | Direct generic Python lookup. |
 | `zelda_actions(+Session, -JsonTerm)` | Stable action table. |
 | `zelda_save_image(+Session, +Path, -SavedPath)` | Save the latest RGB image. |
 | `zelda_show_image(+Session, -Status)` | Start/update the desktop viewer. |
 | `zelda_viewer_status(+Session, -Status)` | Inspect viewer without blocking. |
+| `zelda_worker_status(+Session, -Status)` | Inspect the detached environment PID/session/log. |
 | `zelda_close_image(+Session, -Status)` | Close only the viewer. |
 | `zelda_close(+Session)` | Close one session and release its facts/handle. |
 | `zelda_handle_count(-Count)` | Diagnose live ScryNeuro handles. |
@@ -438,6 +459,12 @@ wall-clock time. Every button is released at a `finally` boundary, and each
 successful command creates and publishes one immutable `manual_control`
 successor.
 
+The automatic successor projection is intentionally small. Predicates for
+room grids, inventory, progress, effects, flags, action catalogues, generic
+schema paths, raw tables, and the typed domain become available after
+`zelda_ground(Session, Situation)`. Direct `zelda_state/3` and
+`zelda_schema_json_value/4` calls query the worker without importing thousands
+of facts.
 Supervised example:
 
 ```prolog
@@ -452,7 +479,8 @@ Supervised example:
 
 ### Generic and curated state predicates
 
-Use generic lookup for immediate access to new schema fields:
+After explicit `zelda_ground(Session, T)`, use generic lookup for immediate
+access to new schema fields:
 
 ```prolog
 schema_value(T, 'progress.currency.rupees', Rupees).
@@ -478,6 +506,11 @@ Use curated predicates in repeatedly executed rules:
 | Raw debugging | `raw_entity_value/4` |
 | Actions | `primitive_action/4`, `action_button/3` |
 
+Location, player, sprite, and sprite-category predicates are present in every
+automatic live projection. The other rows require explicit full grounding for
+that situation, or a direct state/schema RPC when importing facts is
+unnecessary.
+
 Health units are intentionally not normalized: current player health is in
 eighth-heart units, while maximum health is in full hearts, exactly as defined
 by schema v3. A future derived predicate may compare
@@ -489,20 +522,44 @@ fields, not portable cross-game rules.
 
 ## Interactive example
 
+For a task-oriented walkthrough and troubleshooting guide, see the dedicated
+[Prolog Zelda Environment Manual](prolog_zelda_environment.md). This section
+summarizes how that entrance maps onto the lower-level runtime. The
+[Prolog Zelda Predicate Reference](prolog_predicate_reference.md) provides the
+mode-and-determinism catalogue for the prompt, runtime, and logical state
+predicates.
+
 ```bash
-export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
-export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-scryer-prolog examples/neurosymbolic_environment.pl
+source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_environment.pl
 ```
+
+This script must be sourced, not executed. It locates the repository from its
+own path, activates `.venv`, and configures the native ScryNeuro paths. Calling
+`deactivate` runs the venv's original cleanup and then restores the exact prior
+`SCRYNEURO_HOME` and `LD_LIBRARY_PATH` state, distinguishing unset, empty, and
+non-empty values. It refuses to nest inside a different active virtualenv.
+
+Keep `TERM=dumb` scoped to the `scryer-prolog` command as shown. Scryer's
+enhanced line editor sends terminal cursor-position queries; some interactive
+Zsh/terminal combinations stop dispatching the next query while waiting for
+that response. In that failure mode Ctrl-C reports
+`error('$interrupt_thrown', repl/0)`, proving the Zelda predicate was not
+running. Plain terminal mode removes that handshake while leaving the detached
+Tk image viewer unchanged.
 
 At the prompt, pass the saved state directly to the environment entrance:
 
 ```prolog
 ?- start('save_states/azle.gbc.state').
+?- worker_status.
 ?- press_button([up, a], 100).
+?- show.
 ?- current_situation(Situation).
+?- ground.
 ?- inventory_item(Situation, link, Slot, Item, ItemId).
-?- load_policy('runs/my-run').
+?- load_policy('runs/my-run', rocm, 0).
 ?- policy_step.
 ?- reset.
 ?- close.
@@ -513,6 +570,20 @@ state paths are resolved from the repository root. The policy loader reads the
 run's `config.yaml`, `run_metadata.json`, and `ckpt/latest`, validates the JAX
 backend, and restores the same wrapper checkpoint format used by evaluation.
 An explicit checkpoint is available as `load_policy(RunDir, Checkpoint)`.
+Use `load_policy(RunDir, Accelerator, Device)` or
+`start(StatePath, RunDir, Accelerator, Device)` to select `cpu`, `cuda`, or
+`rocm` directly from the prompt; the shorter forms retain `auto` selection.
+
+`worker_status/0` shows that the environment PID is distinct and that its OS
+session ID equals its PID. `ground/0` fully imports the current retained
+situation; ordinary prompt controls avoid that expensive conversion.
+`start/1` and `start/2` are headless and never open a window. Call `show/0`
+only when a desktop viewer is wanted.
+
+Normal `close/0` performs a request/reply shutdown and reaps the worker.
+Controller termination via `halt/0`, terminal EOF, or process exit closes the
+inherited request pipe; the worker handles EOF in its cleanup boundary, closes
+PyBoy and any viewer, and exits.
 
 Dreamer inference uses the checkpoint's pixel, semantic, or hybrid encoder on
 the current session snapshot. Its fixed Tail Cave action index is translated
@@ -530,11 +601,9 @@ the model from retaining an action history that no longer matches the session.
 entrypoint:
 
 ```bash
-export VIRTUAL_ENV="$PWD/.venv"
-export PATH="$VIRTUAL_ENV/bin:$PATH"
-export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
-export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-scryer-prolog examples/neurosymbolic_manual_test.pl
+source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_manual_test.pl
 ```
 
 Start with:
@@ -604,6 +673,11 @@ validated.
 
 ### Add a learned neuro-predicate
 
+A complete copyable Python/Prolog example is provided in the
+[Neuro-Symbolic Predicate Development Template](neurosymbolic_predicate_template.md).
+It includes score validation, explicit `unknown`, confidence and model
+provenance, immutable-situation keys, a thresholded rule, cleanup, and tests.
+
 A future ScryNeuro-backed predicate should preserve this record shape:
 
 ```text
@@ -622,20 +696,20 @@ models supply interpretations of the chosen symbols.
 ## Validation commands
 
 ```bash
-.venv/bin/python -m pytest -q
-.venv/bin/python -m zelda_env.validate_states
+source scripts/activate_neurosymbolic.sh
+python -m pytest -q
+python -m zelda_env.validate_states
 scryer-prolog tests/prolog/test_zelda_language.pl
-SCRYNEURO_HOME="$PWD/.vendor/scryneuro" \
-LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib" \
 scryer-prolog tests/prolog/test_zelda_runtime.pl
-VIRTUAL_ENV="$PWD/.venv" \
-PATH="$PWD/.venv/bin:$PATH" \
-SCRYNEURO_HOME="$PWD/.vendor/scryneuro" \
-LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib" \
 scryer-prolog \
   examples/neurosymbolic_manual_test.pl \
   tests/prolog/test_manual_prompt_controls.pl
-.venv/bin/python -m neurosymbolic.bootstrap --skip-checkout --skip-build
+scryer-prolog \
+  examples/neurosymbolic_environment.pl \
+  tests/prolog/test_prolog_environment_reference.pl
+scryer-prolog tests/prolog/test_neurosymbolic_predicate_template.pl
+python -m neurosymbolic.bootstrap --skip-checkout --skip-build
+deactivate
 ```
 
 The tests cover all 54 saved states, raw-table availability, canonical versus

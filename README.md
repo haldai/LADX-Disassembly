@@ -87,22 +87,47 @@ checkout against that same environment:
 Start an interactive Prolog-controlled environment with:
 
 ```bash
-export VIRTUAL_ENV="$PWD/.venv"
-export PATH="$VIRTUAL_ENV/bin:$PATH"
-export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
-export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-scryer-prolog examples/neurosymbolic_environment.pl
+source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_environment.pl
 ```
 
-Then start the environment with a saved-state argument. The image viewer is a
-separate process; closing its window leaves the Prolog shell, emulator session,
-and imported situation facts alive:
+The complete command-by-command guide is
+[Prolog Zelda Environment Manual](docs/prolog_zelda_environment.md). The
+[Prolog Predicate Reference](docs/prolog_predicate_reference.md) provides
+SWI-style modes, determinism, examples, and the complete prompt/runtime
+predicate catalogue. Future learned-predicate work can start from the
+[Neuro-Symbolic Predicate Template](docs/neurosymbolic_predicate_template.md).
+
+The source-only helper activates `.venv` and configures `SCRYNEURO_HOME` and
+`LD_LIBRARY_PATH`. Its wrapped `deactivate` restores the exact previous values,
+including whether either variable was originally unset or empty:
+
+```bash
+deactivate
+```
+
+`TERM=dumb` is intentionally scoped to Scryer. It disables the enhanced REPL's
+terminal cursor-position handshake, which can stall at `repl/0` on some Zsh
+terminal configurations even though the previous Zelda command has already
+returned. It does not affect the optional detached image viewer.
+
+Then start the headless environment with a saved-state argument. Scryer
+contains only a small request/reply client; PyBoy and an optional JAX policy
+live in a detached Python worker. `show.` explicitly launches the further
+isolated image viewer, and closing it leaves the Prolog shell, worker session,
+and imported facts alive:
 
 ```prolog
 ?- start('save_states/azle.gbc.state').
+?- buttons.
+?- help(press_button/2).
+?- worker_status.
 ?- press_button([up, a], 100).
-?- load_policy('runs/<run>').
+?- show.
+?- load_policy('runs/<run>', rocm, 0).
 ?- policy_step.
+?- ground.
 ?- reset.
 ?- close.
 ```
@@ -110,6 +135,15 @@ and imported situation facts alive:
 Use `start(StatePath, RunDir).` to restore the state and latest Dreamer
 checkpoint together. Checkpoint inference runs against the same live PyBoy
 session; no second emulator is created.
+
+Reset and control calls automatically import a small live projection for room,
+player, and sprite supervision. This keeps the prompt responsive. Call
+`ground.` only when the current situation needs the complete domain plus
+schema, room-grid, progress, action, and raw facts.
+
+`halt.` or terminal EOF without a preceding `close.` closes the controller's
+message pipes. The detached worker treats that EOF as shutdown, closes PyBoy
+and any viewer it owns, and exits.
 
 For a verbose manual end-to-end diagnostic, load
 `examples/neurosymbolic_manual_test.pl` instead and call `manual_help/0` or
@@ -124,8 +158,9 @@ After `manual_start/2`, the active prompt can control PyBoy directly:
 ```
 
 Each command validates the simultaneous key set, advances the corresponding
-60 Hz emulator frames, releases all keys, and imports a new immutable
-situation. The Prolog prompt remains available between commands.
+60 Hz emulator frames in the worker, releases all keys, and returns a new
+immutable situation through the message channel. The Prolog prompt remains
+available between commands.
 
 See [docs/training.md](docs/training.md) for transparent observation, action,
 reward, training, evaluation, and visualization contracts. Schema paths are in

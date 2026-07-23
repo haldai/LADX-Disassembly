@@ -4,8 +4,9 @@ The package deliberately separates three concerns:
 
 * :mod:`neurosymbolic.grounding` interprets semantic-state schema v3;
 * :mod:`neurosymbolic.wrapper` records immutable Gymnasium situations; and
-* :mod:`neurosymbolic.bridge` exposes lifecycle and visualization operations to
-  ScryNeuro without changing an agent's observations, actions, or rewards.
+* :mod:`neurosymbolic.bridge` owns environment lifecycle and visualization;
+* :mod:`neurosymbolic.messaging` keeps that runtime outside Scryer behind a
+  detached request/reply worker.
 """
 
 from neurosymbolic.bridge import ZeldaBridgeConfig, ZeldaLogicInterface
@@ -19,6 +20,7 @@ from neurosymbolic.messaging import (
     AtomicJsonMailbox,
     ControlSequence,
     ControllerChannel,
+    EnvironmentProcess,
 )
 from neurosymbolic.wrapper import NeuroSymbolicEnvWrapper
 
@@ -29,6 +31,7 @@ __all__ = [
     "AtomicJsonMailbox",
     "ControlSequence",
     "ControllerChannel",
+    "EnvironmentProcess",
     "NeuroSymbolicEnvWrapper",
     "SchemaV3Grounder",
     "ZeldaBridgeConfig",

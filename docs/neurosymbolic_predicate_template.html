@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Neuro-Symbolic Predicate Development Template</title>
+<meta name="generator" content="md2html">
+<meta charset="UTF-8">
+<link rel="stylesheet" href="reference.css">
+</head>
+<body>
+<h1>Neuro-Symbolic Predicate Development Template</h1>
+<p>This template shows the smallest auditable path from a learned score to a
+Prolog predicate. It is an example for future development, not an active claim
+about Zelda state.</p>
+<p>The two copyable source files are:</p>
+<ul>
+<li><code>examples/neurosymbolic_predicate_template.py</code> — model adapter and JSON
+evidence producer;</li>
+<li><code>examples/neurosymbolic_predicate_template.pl</code> — validation, retained
+evidence, epistemic query, and confidence-gated query.</li>
+</ul>
+<h2>Contract</h2>
+<p>The example proposition is:</p>
+<pre><code class="language-prolog">example_enemy_nearby(
+    Situation,
+    Sprite,
+    Truth,
+    Confidence,
+    Source,
+    Evidence
+).
+</code></pre>
+<p>The Python scorer estimates the probability that one sprite is a nearby enemy.
+The adapter converts that score into an explicit <code>true</code>, <code>false</code>, or <code>unknown</code>
+result. It never labels learned evidence as semantic RAM evidence:</p>
+<pre><code class="language-json">{
+  &quot;situation&quot;: &quot;situation_0001&quot;,
+  &quot;atom&quot;: {
+    &quot;predicate&quot;: &quot;example_enemy_nearby&quot;,
+    &quot;arguments&quot;: [&quot;sprite_03&quot;],
+    &quot;truth&quot;: &quot;true&quot;,
+    &quot;confidence&quot;: 0.91,
+    &quot;source_path&quot;: &quot;model.example_enemy_nearby&quot;,
+    &quot;evidence&quot;: &quot;learned:enemy-nearby-v1&quot;
+  }
+}
+</code></pre>
+<p><code>Situation</code> must be the immutable situation from which the input observation
+and semantic features were taken. Never attach a delayed prediction to the
+worker's newer current situation.</p>
+<h2>Python model adapter</h2>
+<p>Inject a scorer while prototyping:</p>
+<pre><code class="language-python">from examples.neurosymbolic_predicate_template import (
+    EnemyNearbyPredicateTemplate,
+)
+
+predicate = EnemyNearbyPredicateTemplate(
+    scorer=lambda observation, state: 0.91,
+    model_revision=&quot;enemy-nearby-v1&quot;,
+)
+payload = predicate.predict_json(
+    observation,
+    semantic_state,
+    situation=&quot;situation_0001&quot;,
+    sprite=&quot;sprite_03&quot;,
+)
+</code></pre>
+<p>For production, replace the scorer with a class that owns the loaded weights.
+Load weights once per detached worker; do not reload them for every Prolog
+query. The scorer must be side-effect-free with respect to PyBoy and return one
+finite probability in <code>[0, 1]</code>.</p>
+<p>The default thresholds are:</p>
+<ul>
+<li>probability at least <code>0.8</code>: <code>true</code>;</li>
+<li>probability at most <code>0.2</code>: <code>false</code>;</li>
+<li>otherwise: <code>unknown</code>.</li>
+</ul>
+<p>For an abstained result, confidence is the normalized distance from the <code>0.5</code>
+decision boundary, so a score of exactly <code>0.5</code> produces <code>unknown</code> with zero
+confidence.</p>
+<p>Keep abstention. Collapsing uncertain outputs to <code>false</code> makes negation unsafe
+and loses information required for later rule or policy decisions.</p>
+<h2>Prolog import and query</h2>
+<p>Load the template:</p>
+<pre><code class="language-prolog">?- use_module('examples/neurosymbolic_predicate_template.pl').
+</code></pre>
+<p>After the worker returns the prediction JSON:</p>
+<pre><code class="language-prolog">?- import_example_enemy_nearby_json(Json).
+?- example_enemy_nearby(
+     Situation,
+     Sprite,
+     Truth,
+     Confidence,
+     Source,
+     Evidence
+   ).
+</code></pre>
+<p>Rules that explicitly accept a threshold can use:</p>
+<pre><code class="language-prolog">attack_candidate(Situation, Sprite) :-
+    trusted_enemy_nearby(Situation, Sprite, 0.85).
+</code></pre>
+<p>Failure of <code>trusted_enemy_nearby/3</code> means only that no sufficiently confident
+true result is available. It does not prove <code>false</code>.</p>
+<p>Predictions are keyed by immutable situation and sprite. Reimporting the same
+key replaces its old result. Release retained evidence when the situation is
+no longer needed:</p>
+<pre><code class="language-prolog">?- forget_example_predictions(Situation).
+</code></pre>
+<h2>Connecting it to the detached worker</h2>
+<p>For a real predicate:</p>
+<ol>
+<li>Rename the example predicate and define its argument sorts and meaning.</li>
+<li>Add a long-lived model adapter to <code>neurosymbolic/environment_worker.py</code>.</li>
+<li>Add one read-only inference request to its dispatch table and to
+<code>neurosymbolic/messaging.py</code>.</li>
+<li>Return the standard JSON envelope with situation, truth, confidence,
+source, and a versioned <code>learned:</code> evidence tag.</li>
+<li>Add a low-level deterministic Prolog RPC wrapper in
+<code>neurosymbolic/prolog/zelda_runtime.pl</code>.</li>
+<li>Import the result into a dedicated evidence table or the formal
+<code>ground_atom/7</code> store only after adding its predicate signature.</li>
+<li>Keep the epistemic predicate public; make any Boolean convenience rule
+state its confidence threshold.</li>
+<li>Test stale-situation rejection, thresholds, invalid/NaN scores, model
+revision provenance, replacement, forgetting, worker shutdown, and no
+emulator mutation.</li>
+</ol>
+<p>If the predicate becomes part of the stable Zelda language, add its signature
+to <code>zelda_language.pl</code>, its curated accessor to a separate learned-predicate
+module, and its mode/determinism entry to
+<a href="prolog_predicate_reference.html">the Prolog predicate reference</a>.</p>
+</body>
+</html>

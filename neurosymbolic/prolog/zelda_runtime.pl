@@ -16,6 +16,7 @@
     zelda_save_image/3,
     zelda_show_image/2,
     zelda_viewer_status/2,
+    zelda_worker_status/2,
     zelda_close_image/2,
     zelda_current_situation/2,
     zelda_attach_supervisor/3,
@@ -60,9 +61,9 @@ immutable facts imported by `zelda_language`.
 
 session_counter(0).
 
-% Compact general-purpose projection for asynchronous qualitative reasoning.
-% Generic schema paths and raw tables remain available in the controller but
-% are not copied every emulator step unless the user extends this declaration.
+% Compact live projection for asynchronous qualitative reasoning. Complete
+% retained interpretations remain in the detached environment worker and are
+% imported only by zelda_ground/2.
 supervisor_projection_predicate(current_room).
 supervisor_projection_predicate(current_location).
 supervisor_projection_predicate(location_identity).
@@ -70,19 +71,8 @@ supervisor_projection_predicate(player).
 supervisor_projection_predicate(player_position).
 supervisor_projection_predicate(player_health).
 supervisor_projection_predicate(player_direction).
-supervisor_projection_predicate(inventory_slot).
-supervisor_projection_predicate(inventory_item).
-supervisor_projection_predicate(equipped_item).
-supervisor_projection_predicate(room_object).
 supervisor_projection_predicate(sprite).
 supervisor_projection_predicate(sprite_category).
-supervisor_projection_predicate(sprite_position).
-supervisor_projection_predicate(sprite_status).
-supervisor_projection_predicate(progress_value).
-supervisor_projection_predicate(effect_value).
-supervisor_projection_predicate(flag_value).
-supervisor_projection_predicate(primitive_action).
-supervisor_projection_predicate(action_button).
 
 %% zelda_open(+ConfigurationJson, -Session)
 %
@@ -110,9 +100,9 @@ zelda_open(ConfigurationJson, Session) :-
     !.
 
 create_interface(ConfigChars, Object) :-
-    py_import("neurosymbolic.bridge", Module),
+    py_import("neurosymbolic.messaging", Module),
     with_py(Module, (
-        py_getattr(Module, "ZeldaLogicInterface", Class),
+        py_getattr(Module, "EnvironmentProcess", Class),
         with_py(Class, (
             py_from_str(ConfigChars, Config),
             with_py(Config, py_invoke(Class, Config, Object))
@@ -121,7 +111,8 @@ create_interface(ConfigChars, Object) :-
 
 %% zelda_reset(+Session, +Seed, -Situation)
 %
-% Reset, snapshot, ground, and select a new immutable situation.
+% Reset, snapshot, import the live projection, and select a new immutable
+% situation. Use zelda_ground/2 for the complete retained interpretation.
 zelda_reset(Session, Seed, Situation) :-
     session_object(Session, Object),
     py_from_int(Seed, SeedHandle),
@@ -132,7 +123,7 @@ zelda_reset(Session, Seed, Situation) :-
         Metadata
     )),
     metadata_situation(Metadata, Situation),
-    ground_interpretation(Session, Situation, Interpretation),
+    ground_control_interpretation(Session, Situation, Interpretation),
     retractall(zelda_current_situation(Session, _)),
     assertz(zelda_current_situation(Session, Situation)),
     publish_situation_safely(
@@ -146,7 +137,8 @@ zelda_reset(Session, Seed, Situation) :-
 
 %% zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)
 %
-% Apply one discrete action exactly once and import its successor structure.
+% Apply one discrete action exactly once and import its live successor
+% projection.
 zelda_step(Session, Action, Situation, Reward, Terminated, Truncated) :-
     session_object(Session, Object),
     ( zelda_current_situation(Session, PreviousSituation) ->
@@ -164,7 +156,7 @@ zelda_step(Session, Action, Situation, Reward, Terminated, Truncated) :-
     json_field(reward, Metadata, number(Reward)),
     json_field(terminated, Metadata, boolean(Terminated)),
     json_field(truncated, Metadata, boolean(Truncated)),
-    ground_interpretation(Session, Situation, Interpretation),
+    ground_control_interpretation(Session, Situation, Interpretation),
     retractall(zelda_current_situation(Session, _)),
     assertz(zelda_current_situation(Session, Situation)),
     publish_situation_safely(
@@ -180,7 +172,8 @@ zelda_step(Session, Action, Situation, Reward, Terminated, Truncated) :-
 %
 % Press one simultaneous set of lower- or upper-case Game Boy button atoms
 % for 1..10000 milliseconds. The Python bridge advances the corresponding
-% emulated 60 Hz frame count, releases every button, and imports a successor.
+% emulated 60 Hz frame count, releases every button, and imports the live
+% successor projection.
 % Unlike zelda_step/6, this is an interactive control sequence rather than a
 % learned discrete-policy action.
 zelda_press_buttons(
@@ -214,7 +207,7 @@ zelda_press_buttons(
     json_field(reward, Metadata, number(Reward)),
     json_field(terminated, Metadata, boolean(Terminated)),
     json_field(truncated, Metadata, boolean(Truncated)),
-    ground_interpretation(Session, Situation, Interpretation),
+    ground_control_interpretation(Session, Situation, Interpretation),
     retractall(zelda_current_situation(Session, _)),
     assertz(zelda_current_situation(Session, Situation)),
     publish_situation_safely(
@@ -267,7 +260,7 @@ zelda_policy_status(Session, Status) :-
 %% zelda_policy_step(+Session, -Situation, -Action, -ActionName, -Reward, -Terminated, -Truncated)
 %
 % Ask the loaded recurrent policy for one action, apply it exactly once, and
-% import the resulting immutable situation.
+% import the resulting immutable situation's live projection.
 zelda_policy_step(
     Session,
     Situation,
@@ -290,7 +283,7 @@ zelda_policy_step(
     json_field(reward, Metadata, number(Reward)),
     json_field(terminated, Metadata, boolean(Terminated)),
     json_field(truncated, Metadata, boolean(Truncated)),
-    ground_interpretation(Session, Situation, Interpretation),
+    ground_control_interpretation(Session, Situation, Interpretation),
     retractall(zelda_current_situation(Session, _)),
     assertz(zelda_current_situation(Session, Situation)),
     publish_situation_safely(
@@ -316,6 +309,22 @@ ground_interpretation(Session, Situation, Interpretation) :-
     with_py(SituationHandle, python_json_call1(
         Object,
         "interpretation_json",
+        SituationHandle,
+        Interpretation
+    )),
+    import_interpretation(Interpretation, Situation),
+    ( zelda_session_situation(Session, Situation) ->
+        true
+    ; assertz(zelda_session_situation(Session, Situation))
+    ).
+
+ground_control_interpretation(Session, Situation, Interpretation) :-
+    session_object(Session, Object),
+    atom_chars(Situation, SituationChars),
+    py_from_str(SituationChars, SituationHandle),
+    with_py(SituationHandle, python_json_call1(
+        Object,
+        "control_interpretation_json",
         SituationHandle,
         Interpretation
     )),
@@ -400,6 +409,11 @@ zelda_show_image(Session, Status) :-
 zelda_viewer_status(Session, Status) :-
     session_object(Session, Object),
     python_json_call0(Object, "viewer_status_json", Status),
+    !.
+
+zelda_worker_status(Session, Status) :-
+    session_object(Session, Object),
+    python_json_call0(Object, "worker_status_json", Status),
     !.
 
 zelda_close_image(Session, Status) :-

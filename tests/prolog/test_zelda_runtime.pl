@@ -28,6 +28,15 @@ run :-
 
 check_session(Session) :-
     must(zelda_reset(Session, 0, First), reset),
+    must(
+        zelda_worker_status(Session, pairs([
+            string("log_path")-string(_),
+            string("pid")-number(WorkerPid),
+            string("running")-boolean(true),
+            string("session_id")-number(WorkerPid)
+        ])),
+        detached_worker
+    ),
     must(zelda_policy_status(Session, pairs([
         string("loaded")-boolean(false)
     ])), unloaded_policy_status),
@@ -53,13 +62,7 @@ check_session(Session) :-
     must(player_health(First, link, Current, Maximum), player_health),
     must(Current >= 0, current_health_nonnegative),
     must(Maximum >= 0, maximum_hearts_nonnegative),
-    must(
-        schema_value(First, 'sprites.player.health.current', Current),
-        generic_schema
-    ),
-    must(current_room(First, Room), current_room),
-    must(room_cell(First, Room, _, 0, 0, _), room_cell),
-    must(raw_entity_value(First, _, _, _), raw_entity_value),
+    must(current_room(First, _), current_room),
     must(zelda_state(Session, First, pairs(_)), full_state),
     must(zelda_schema_json_value(
         Session,

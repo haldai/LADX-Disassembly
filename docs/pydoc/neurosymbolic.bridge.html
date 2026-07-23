@@ -146,6 +146,14 @@ Boot,&nbsp;inspect,&nbsp;visualize,&nbsp;and&nbsp;control&nbsp;a&nbsp;Zelda&nbsp
 
 <dl><dt><a name="ZeldaLogicInterface-close_viewer_json"><strong>close_viewer_json</strong></a>(self) -&gt; str</dt></dl>
 
+<dl><dt><a name="ZeldaLogicInterface-control_interpretation_json"><strong>control_interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;small&nbsp;live-state&nbsp;projection&nbsp;used&nbsp;after&nbsp;control&nbsp;calls.<br>
+&nbsp;<br>
+The&nbsp;complete&nbsp;domain,&nbsp;room&nbsp;grids,&nbsp;progress&nbsp;table,&nbsp;action&nbsp;catalogue,<br>
+generic&nbsp;schema&nbsp;values,&nbsp;and&nbsp;raw&nbsp;tables&nbsp;remain&nbsp;available&nbsp;through<br>
+``interpretation_json``.&nbsp;&nbsp;They&nbsp;are&nbsp;deliberately&nbsp;excluded&nbsp;here&nbsp;because<br>
+converting&nbsp;thousands&nbsp;of&nbsp;JSON&nbsp;character&nbsp;lists&nbsp;into&nbsp;Scryer&nbsp;atoms&nbsp;on<br>
+every&nbsp;emulator&nbsp;frame&nbsp;is&nbsp;substantially&nbsp;more&nbsp;expensive&nbsp;than&nbsp;emulation.</span></dd></dl>
+
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt><dd><span class="code">Load&nbsp;Dreamer&nbsp;weights&nbsp;for&nbsp;single-step&nbsp;control&nbsp;of&nbsp;this&nbsp;live&nbsp;session.</span></dd></dl>
@@ -188,7 +196,8 @@ Data descriptors defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
 
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><strong>DEFAULT_ROM_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/rom/ladx.gbc')<br>
+<td class="singlecolumn"><strong>CONTROL_PREDICATES</strong> = frozenset({'current_location', 'current_room', 'location_identity', 'player', 'player_direction', 'player_health', ...})<br>
+<strong>DEFAULT_ROM_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/rom/ladx.gbc')<br>
 <strong>DEFAULT_SYMBOL_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/symbols/ladx.sym')<br>
 <strong>DEFAULT_TAIL_CAVE_ROOM2_STATE_PATH</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/game/states/tail_cave_room2.state')<br>
 <strong>PROJECT_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')</td></tr></table>

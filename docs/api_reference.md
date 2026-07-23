@@ -99,7 +99,7 @@ finally:
 | `neurosymbolic.grounding` | Finite typed schema-v3 domains, ground atoms, truth status, and provenance. |
 | `neurosymbolic.wrapper` | Immutable situation history added to Gymnasium `info` without changing the RL contract. |
 | `neurosymbolic.bridge` | ScryNeuro-facing environment, state, action, image, and viewer lifecycle. |
-| `neurosymbolic.messaging` | Atomic acknowledged two-process Prolog mailbox, supervisor launcher, and validated control sequences. |
+| `neurosymbolic.messaging` | Detached environment request/reply client, atomic supervisor mailbox, launcher, and validated control sequences. |
 | `neurosymbolic.bootstrap` | Pinned ScryNeuro build and existing-virtualenv compatibility probe. |
 | `neurosymbolic.viewer` | Process-isolated nonblocking desktop frame viewer. |
 | `training.dreamerv3_tail_cave_r2` | Embodied adapter, bootstrap, prefill, launcher, evaluation, and viewer. |
@@ -135,7 +135,8 @@ location, room objects and cells, inventory, sprites, progress, flags, raw
 entity tables, and actions. JSON null is represented as explicit `unknown`,
 not silently equated with logical falsity.
 
-`ZeldaLogicInterface` is the stable JSON boundary used by ScryNeuro:
+`ZeldaLogicInterface` is the stable JSON boundary hosted by the detached
+environment worker:
 
 ```python
 from neurosymbolic import ZeldaLogicInterface
@@ -168,6 +169,26 @@ checkpoint's recorded input mode, advances recurrent policy state, maps the
 Tail Cave action by its logical button set, and steps the existing emulator
 exactly once. `policy_status_json` reports the resolved checkpoint and
 accelerator. Resetting the environment also resets recurrent policy state.
+
+ScryNeuro embeds `EnvironmentProcess`, not `ZeldaLogicInterface`. This small
+client launches `python -m neurosymbolic.environment_worker` in a new OS
+session and exchanges serialized newline-delimited JSON over a dedicated
+request/reply pipe pair. Worker stdout and stderr go to its ignored diagnostic
+log, so JAX and checkpoint output cannot corrupt protocol replies. The worker
+exclusively owns PyBoy, grounding snapshots, viewer state, and the optional JAX
+policy. Its status reports the child PID, matching session ID, running state,
+and log path; `close()` shuts down and reaps the worker.
+
+The prompt-oriented Prolog entrance starts headless. A desktop window appears
+only after explicit `show/0`. If Scryer exits without calling `close/0`, closing
+the inherited request pipe delivers EOF to the worker, whose cleanup boundary
+closes PyBoy and any viewer before exiting.
+
+Automatic reset and control calls return a low-latency projection containing
+live location, player, sprite, and sprite-category facts. Full finite domains,
+room grids, inventory, progress, effects, flags, actions, generic schema atoms,
+and raw atoms stay in the worker until Prolog explicitly requests full
+grounding. Direct state and schema-path lookup do not require full import.
 
 `ViewerProcess` launches `python -m neurosymbolic.viewer` separately and shares
 only an atomically replaced latest-frame PNG. User window closure therefore
@@ -204,7 +225,10 @@ the file for its interactive command list.
 ScryNeuro source and the tested Scryer/Python contract are tracked in
 `neurosymbolic/dependencies.toml`. `python -m neurosymbolic.bootstrap` builds
 against the existing `.venv/bin/python`; it does not create a second
-environment. See [the neuro-symbolic interface guide](neurosymbolic_interface.md)
+environment. Source `scripts/activate_neurosymbolic.sh` to activate that venv
+and its native library paths together; the wrapped `deactivate` restores the
+previous `SCRYNEURO_HOME` and `LD_LIBRARY_PATH` values exactly. See
+[the neuro-symbolic interface guide](neurosymbolic_interface.md)
 for every Prolog predicate, the formal signature, truth semantics, raw-table
 policy, example shell, and learned neuro-predicate extension contract.
 

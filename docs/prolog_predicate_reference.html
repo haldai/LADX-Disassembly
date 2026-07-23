@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Prolog Zelda Predicate Reference</title>
+<meta name="generator" content="md2html">
+<meta charset="UTF-8">
+<link rel="stylesheet" href="reference.css">
+</head>
+<body>
+<h1>Prolog Zelda Predicate Reference</h1>
+<p>This is the predicate-oriented companion to the
+<a href="prolog_zelda_environment.html">Prolog Zelda Environment Manual</a>. It follows the
+mode-and-determinism style used by Prolog library references.</p>
+<p>The prompt predicates are defined by
+<code>examples/neurosymbolic_environment.pl</code>. Lower-level lifecycle predicates live
+in <code>neurosymbolic/prolog/zelda_runtime.pl</code>; state predicates live in
+<code>neurosymbolic/prolog/zelda_schema_primitives.pl</code>.</p>
+<h2>Notation</h2>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+Arg</code></td>
+<td>Argument must be instantiated.</td>
+</tr>
+<tr>
+<td><code>-Arg</code></td>
+<td>Argument is produced by the predicate.</td>
+</tr>
+<tr>
+<td><code>?Arg</code></td>
+<td>Argument may be bound or unbound.</td>
+</tr>
+<tr>
+<td><code>det</code></td>
+<td>Succeeds exactly once or throws.</td>
+</tr>
+<tr>
+<td><code>semidet</code></td>
+<td>Succeeds at most once.</td>
+</tr>
+<tr>
+<td><code>nondet</code></td>
+<td>May produce multiple answers on backtracking.</td>
+</tr>
+</tbody>
+</table>
+<h2>Buttons</h2>
+<h3><code>button(?Button)</code> is nondet</h3>
+<p>Enumerates every button accepted by <code>press_button/2</code>:</p>
+<pre><code class="language-prolog">?- button(Button).
+   Button = up
+;  Button = down
+;  Button = left
+;  Button = right
+;  Button = a
+;  Button = b
+;  Button = start
+;  Button = select.
+</code></pre>
+<p>Button atoms are case-insensitive when passed to the Python control boundary,
+but the enumerator deliberately returns the canonical lower-case spelling.</p>
+<h3><code>buttons</code> is det</h3>
+<p>Prints the complete button list and simultaneous-direction restriction:</p>
+<pre><code class="language-prolog">?- buttons.
+Buttons=[up,down,left,right,a,b,start,select]
+Any subset may be simultaneous except [up,down] and [left,right].
+</code></pre>
+<h3><code>buttons(-Buttons)</code> is det</h3>
+<p>Returns the complete ordered list:</p>
+<pre><code class="language-prolog">?- buttons(Buttons).
+   Buttons = [up,down,left,right,a,b,start,select].
+</code></pre>
+<p>Any subset may be held simultaneously except a set containing both <code>up</code> and
+<code>down</code>, or both <code>left</code> and <code>right</code>.</p>
+<h2>Prompt help</h2>
+<h3><code>help</code> is det</h3>
+<p>Lists every high-level predicate documented by <code>help/1</code>.</p>
+<h3><code>help(+PredicateIndicator)</code> is det</h3>
+<p>Prints the mode, determinism, description, and examples for one predicate:</p>
+<pre><code class="language-prolog">?- help(press_button/2).
+</code></pre>
+<p>Throws <code>existence_error(predicate_manual, PredicateIndicator)</code> when the
+indicator is not part of the prompt interface.</p>
+<h2>Session lifecycle</h2>
+<h3><code>start(+StatePath)</code> is det</h3>
+<p>Starts a headless environment at <code>StatePath</code>.</p>
+<pre><code class="language-prolog">?- start('save_states/azle.gbc.state').
+</code></pre>
+<p>This original one-argument form is retained. It does not load a policy. A later
+<code>load_policy/1</code> uses automatic accelerator selection.</p>
+<p>Throws if another high-level session is already active or the environment
+cannot be constructed. Partial startup is cleaned up before the error is
+re-thrown.</p>
+<h3><code>start(+StatePath, +RunDir)</code> is det</h3>
+<p>Starts a headless environment and restores <code>RunDir/ckpt/latest</code> with
+<code>accelerator=auto</code>.</p>
+<pre><code class="language-prolog">?- start(
+     'game/states/tail_cave_room2.state',
+     'runs/my-run'
+   ).
+</code></pre>
+<p>The original automatic form is retained. If policy restoration fails, the
+newly created environment is closed.</p>
+<h3><code>start(+StatePath, +RunDir, +Accelerator, +Device)</code> is det</h3>
+<p>Starts an environment and restores a policy on an explicit backend.</p>
+<pre><code class="language-prolog">?- start(
+     'game/states/tail_cave_room2.state',
+     'runs/my-run',
+     rocm,
+     0
+   ).
+</code></pre>
+<p><code>Accelerator</code> is one of <code>auto</code>, <code>cpu</code>, <code>cuda</code>, or <code>rocm</code>. <code>Device</code> is an
+integer or text selector. The corresponding runtime profile must already be
+installed.</p>
+<h3><code>reset</code> is det</h3>
+<p>Reloads the saved state originally passed to <code>start/1</code>, resets recurrent policy
+carry, creates a new immutable situation, and imports its live projection.</p>
+<h3><code>close</code> is det</h3>
+<p>Closes the viewer, loaded policy, PyBoy, detached worker, and ScryNeuro handle.
+It removes the active high-level session and prints the remaining handle count.</p>
+<p>Use this for normal shutdown:</p>
+<pre><code class="language-prolog">?- close.
+Closed. Live ScryNeuro handles: 0
+</code></pre>
+<p>Controller exit by <code>halt.</code>, terminal EOF, or process termination is also safe:
+request-pipe EOF closes the worker counterpart.</p>
+<h2>Manual control</h2>
+<h3><code>press_button(+Buttons, +DurationMs)</code> is det</h3>
+<p>Holds one simultaneous button set for emulated time and imports exactly one
+live successor projection.</p>
+<pre><code class="language-prolog">?- press_button([up], 50).
+?- press_button([up, a], 100).
+?- press_button([left, b], 1000).
+</code></pre>
+<p><code>DurationMs</code> must be from 1 through 10,000. The worker converts it to the
+smallest covering number of 60 Hz frames and advances those frames without a
+wall-clock sleep.</p>
+<p>The call rejects:</p>
+<ul>
+<li>an unknown button;</li>
+<li><code>up</code> together with <code>down</code>;</li>
+<li><code>left</code> together with <code>right</code>;</li>
+<li>a duration outside the accepted range.</li>
+</ul>
+<p>Validation happens before PyBoy advances. Buttons are released in a cleanup
+boundary even if frame advancement fails.</p>
+<h2>Policy control</h2>
+<h3><code>load_policy(+RunDir)</code> is det</h3>
+<p>Restores <code>RunDir/ckpt/latest</code> using automatic accelerator selection:</p>
+<pre><code class="language-prolog">?- load_policy('runs/my-run').
+</code></pre>
+<h3><code>load_policy(+RunDir, +Checkpoint)</code> is det</h3>
+<p>Restores an explicit checkpoint with automatic accelerator selection:</p>
+<pre><code class="language-prolog">?- load_policy(
+     'runs/my-run',
+     'ckpt/20260723T190152F038009'
+   ).
+</code></pre>
+<p>A relative checkpoint is resolved from <code>RunDir</code>.</p>
+<h3><code>load_policy(+RunDir, +Accelerator, +Device)</code> is det</h3>
+<p>Restores the latest checkpoint on an explicit backend:</p>
+<pre><code class="language-prolog">?- load_policy('runs/my-run', cpu, 0).
+?- load_policy('runs/my-run', cuda, 0).
+?- load_policy('runs/my-run', rocm, 0).
+</code></pre>
+<p>JAX backend initialization is process-global. Close and start a new session
+before changing vendor backends.</p>
+<h3><code>policy_step</code> is det</h3>
+<p>Asks the loaded recurrent policy for one decision, maps its stable logical
+button set to the current environment action table, applies it exactly once,
+and imports the live successor projection.</p>
+<p>Throws when no policy is loaded or the checkpoint/runtime contract is invalid.</p>
+<h2>Inspection and visualization</h2>
+<h3><code>current_situation(-Situation)</code> is semidet</h3>
+<p>Returns the latest immutable situation identifier for the active session.</p>
+<h3><code>ground</code> is det</h3>
+<p>Imports the complete retained interpretation for the current situation.
+Automatic controls import only location, player, sprite, and sprite-category
+facts; use <code>ground/0</code> before querying the other schema predicates.</p>
+<h3><code>worker_status</code> is det</h3>
+<p>Prints the detached worker's:</p>
+<ul>
+<li><code>pid</code>;</li>
+<li><code>session_id</code>;</li>
+<li><code>running</code> state;</li>
+<li>ignored diagnostic <code>log_path</code>.</li>
+</ul>
+<p>For a healthy detached worker, <code>pid</code> and <code>session_id</code> are equal.</p>
+<h3><code>show</code> is det</h3>
+<p>Starts or refreshes the optional process-isolated viewer. <code>start/*</code> is
+headless, so this is the only high-level predicate that opens a window.</p>
+<p>Closing the viewer window does not close Scryer or PyBoy.</p>
+<h2>Low-level environment runtime</h2>
+<p>Import:</p>
+<pre><code class="language-prolog">:- use_module('neurosymbolic/prolog/zelda_runtime.pl').
+</code></pre>
+<p>All emulator side effects are deterministic and cut after one successful
+execution. Backtracking never repeats an action.</p>
+<table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Determinism</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zelda_open(+ConfigJson, -Session)</code></td>
+<td><code>det</code></td>
+<td>Launch a detached Python-owned environment.</td>
+</tr>
+<tr>
+<td><code>zelda_reset(+Session, +Seed, -Situation)</code></td>
+<td><code>det</code></td>
+<td>Reset and import the live projection.</td>
+</tr>
+<tr>
+<td><code>zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)</code></td>
+<td><code>det</code></td>
+<td>Apply one discrete action.</td>
+</tr>
+<tr>
+<td><code>zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)</code></td>
+<td><code>det</code></td>
+<td>Apply one timed simultaneous set.</td>
+</tr>
+<tr>
+<td><code>zelda_load_policy(+Session, +RunDir, -Status)</code></td>
+<td><code>det</code></td>
+<td>Load latest policy with <code>auto</code>.</td>
+</tr>
+<tr>
+<td><code>zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)</code></td>
+<td><code>det</code></td>
+<td>Load an explicit checkpoint with <code>auto</code>.</td>
+</tr>
+<tr>
+<td><code>zelda_load_policy_json(+Session, +ConfigJson, -Status)</code></td>
+<td><code>det</code></td>
+<td>Advanced policy configuration.</td>
+</tr>
+<tr>
+<td><code>zelda_policy_status(+Session, -Status)</code></td>
+<td><code>det</code></td>
+<td>Inspect the loaded policy.</td>
+</tr>
+<tr>
+<td><code>zelda_policy_step(+Session, -Situation, -Action, -Name, -Reward, -Terminated, -Truncated)</code></td>
+<td><code>det</code></td>
+<td>Apply one policy decision.</td>
+</tr>
+<tr>
+<td><code>zelda_state(+Session, +Situation, -JsonTerm)</code></td>
+<td><code>det</code></td>
+<td>Return the complete schema as parsed JSON.</td>
+</tr>
+<tr>
+<td><code>zelda_state_json(+Session, +Situation, -Chars)</code></td>
+<td><code>det</code></td>
+<td>Return the complete schema as JSON characters.</td>
+</tr>
+<tr>
+<td><code>zelda_ground(+Session, +Situation)</code></td>
+<td><code>det</code></td>
+<td>Import one complete retained interpretation.</td>
+</tr>
+<tr>
+<td><code>zelda_schema_json_value(+Session, +Situation, +Path, -JsonTerm)</code></td>
+<td><code>det</code></td>
+<td>Query one schema path without full import.</td>
+</tr>
+<tr>
+<td><code>zelda_actions(+Session, -JsonTerm)</code></td>
+<td><code>det</code></td>
+<td>Return the discrete action table.</td>
+</tr>
+<tr>
+<td><code>zelda_save_image(+Session, +Path, -SavedPath)</code></td>
+<td><code>det</code></td>
+<td>Save the latest RGB frame.</td>
+</tr>
+<tr>
+<td><code>zelda_show_image(+Session, -Status)</code></td>
+<td><code>det</code></td>
+<td>Start or update the viewer.</td>
+</tr>
+<tr>
+<td><code>zelda_viewer_status(+Session, -Status)</code></td>
+<td><code>det</code></td>
+<td>Inspect viewer state.</td>
+</tr>
+<tr>
+<td><code>zelda_worker_status(+Session, -Status)</code></td>
+<td><code>det</code></td>
+<td>Inspect worker PID/session/log.</td>
+</tr>
+<tr>
+<td><code>zelda_close_image(+Session, -Status)</code></td>
+<td><code>det</code></td>
+<td>Close only the viewer.</td>
+</tr>
+<tr>
+<td><code>zelda_current_situation(+Session, -Situation)</code></td>
+<td><code>semidet</code></td>
+<td>Return the latest situation.</td>
+</tr>
+<tr>
+<td><code>zelda_close(+Session)</code></td>
+<td><code>det</code></td>
+<td>Close and reap one session.</td>
+</tr>
+<tr>
+<td><code>zelda_handle_count(-Count)</code></td>
+<td><code>det</code></td>
+<td>Count live ScryNeuro handles.</td>
+</tr>
+</tbody>
+</table>
+<p>Advanced asynchronous supervisor predicates are documented in
+<a href="neurosymbolic_interface.md#prolog-apis">neurosymbolic_interface.md</a>.</p>
+<h2>Logical schema predicates</h2>
+<p>Import:</p>
+<pre><code class="language-prolog">:- use_module(
+     'neurosymbolic/prolog/zelda_schema_primitives.pl'
+   ).
+</code></pre>
+<p>The live projection provides location/player and sprite/category predicates.
+The predicates marked <strong>full</strong> require <code>ground/0</code> or <code>zelda_ground/2</code> for that
+situation.</p>
+<table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Availability</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>current_room(+Situation, -Room)</code></td>
+<td>live</td>
+<td>Current room term.</td>
+</tr>
+<tr>
+<td><code>current_location(+Situation, -Location)</code></td>
+<td>live</td>
+<td>Current location term.</td>
+</tr>
+<tr>
+<td><code>location_identity(+Situation, +Location, -Indoor, -MapId, -RoomId)</code></td>
+<td>live</td>
+<td>Stable location identity.</td>
+</tr>
+<tr>
+<td><code>player(+Situation, -Link)</code></td>
+<td>live</td>
+<td>Player agent.</td>
+</tr>
+<tr>
+<td><code>player_position(+Situation, +Link, -X, -Y, -Z)</code></td>
+<td>live</td>
+<td>Player coordinates.</td>
+</tr>
+<tr>
+<td><code>player_health(+Situation, +Link, -Current, -Maximum)</code></td>
+<td>live</td>
+<td>Eighth-heart current health and full-heart maximum.</td>
+</tr>
+<tr>
+<td><code>player_direction(+Situation, +Link, -Direction)</code></td>
+<td>live</td>
+<td>Direction code.</td>
+</tr>
+<tr>
+<td><code>sprite(+Situation, -Sprite, -Slot, -TypeId, -Enabled)</code></td>
+<td>live</td>
+<td>Sprite slot and enabled state.</td>
+</tr>
+<tr>
+<td><code>sprite_category(+Situation, +Sprite, -Category)</code></td>
+<td>live</td>
+<td>Semantic sprite category.</td>
+</tr>
+<tr>
+<td><code>schema_value(+Situation, +Path, -Value)</code></td>
+<td><strong>full</strong></td>
+<td>Generic canonical scalar lookup.</td>
+</tr>
+<tr>
+<td><code>schema_value(+Situation, +Path, -Value, -Truth, -Confidence, -Evidence)</code></td>
+<td><strong>full</strong></td>
+<td>Generic lookup with grounding metadata.</td>
+</tr>
+<tr>
+<td><code>inventory_slot(+Situation, +Link, -Slot, -Index, -ItemId)</code></td>
+<td><strong>full</strong></td>
+<td>Inventory slot record.</td>
+</tr>
+<tr>
+<td><code>inventory_item(+Situation, +Link, -Slot, -Item, -ItemId)</code></td>
+<td><strong>full</strong></td>
+<td>Non-empty inventory item.</td>
+</tr>
+<tr>
+<td><code>equipped_item(+Situation, +Link, -Button, -ItemId)</code></td>
+<td><strong>full</strong></td>
+<td>Equipped A/B item.</td>
+</tr>
+<tr>
+<td><code>room_object(+Situation, +Room, -Index, -ObjectId)</code></td>
+<td><strong>full</strong></td>
+<td>Runtime room object.</td>
+</tr>
+<tr>
+<td><code>room_cell(+Situation, +Room, -Cell, -Row, -Column, -TileId)</code></td>
+<td><strong>full</strong></td>
+<td>Policy-grid cell.</td>
+</tr>
+<tr>
+<td><code>sprite_position(+Situation, +Sprite, -X, -Y, -Z)</code></td>
+<td><strong>full</strong></td>
+<td>Sprite coordinates.</td>
+</tr>
+<tr>
+<td><code>sprite_status(+Situation, +Sprite, -StatusId, -StatusName)</code></td>
+<td><strong>full</strong></td>
+<td>Sprite status.</td>
+</tr>
+<tr>
+<td><code>progress_value(+Situation, -Path, -Value)</code></td>
+<td><strong>full</strong></td>
+<td>Persistent progress value.</td>
+</tr>
+<tr>
+<td><code>effect_value(+Situation, -Path, -Value)</code></td>
+<td><strong>full</strong></td>
+<td>Transient effect value.</td>
+</tr>
+<tr>
+<td><code>flag_value(+Situation, -Path, -Value)</code></td>
+<td><strong>full</strong></td>
+<td>Gameplay flag.</td>
+</tr>
+<tr>
+<td><code>raw_entity_value(+Situation, -Table, -Slot, -Value)</code></td>
+<td><strong>full</strong></td>
+<td>Raw entity-table value.</td>
+</tr>
+<tr>
+<td><code>primitive_action(+Situation, -Action, -Index, -Name)</code></td>
+<td><strong>full</strong></td>
+<td>Discrete action definition.</td>
+</tr>
+<tr>
+<td><code>action_button(+Situation, +Action, -Button)</code></td>
+<td><strong>full</strong></td>
+<td>Button belonging to an action.</td>
+</tr>
+</tbody>
+</table>
+<p>Failure of a logical predicate means the fact is absent from the imported
+interpretation; it does not establish classical negation.</p>
+<h2>Neuro-symbolic predicate template</h2>
+<p>The project includes a copyable learned predicate example:</p>
+<ul>
+<li>Python evidence producer:
+<code>examples/neurosymbolic_predicate_template.py</code>;</li>
+<li>Prolog evidence consumer:
+<code>examples/neurosymbolic_predicate_template.pl</code>;</li>
+<li>development walkthrough:
+<a href="neurosymbolic_predicate_template.html">Neuro-Symbolic Predicate Development Template</a>.</li>
+</ul>
+<p>It demonstrates explicit <code>true</code>/<code>false</code>/<code>unknown</code> results, confidence,
+model-revision provenance, immutable-situation keys, replacement and cleanup,
+and a confidence-gated rule without presenting uncertain failure as negation.</p>
+<p>Import:</p>
+<pre><code class="language-prolog">:- use_module('examples/neurosymbolic_predicate_template.pl').
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Determinism</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import_example_enemy_nearby_json(+JsonChars)</code></td>
+<td><code>det</code></td>
+<td>Parse, validate, and retain one prediction envelope.</td>
+</tr>
+<tr>
+<td><code>import_example_enemy_nearby(+JsonTerm)</code></td>
+<td><code>det</code></td>
+<td>Import the equivalent parsed Scryer JSON term.</td>
+</tr>
+<tr>
+<td><code>example_enemy_nearby(+Situation, ?Sprite, -Truth, -Confidence, -Source, -Evidence)</code></td>
+<td><code>nondet</code></td>
+<td>Query the complete learned result and provenance.</td>
+</tr>
+<tr>
+<td><code>trusted_enemy_nearby(+Situation, ?Sprite, +MinimumConfidence)</code></td>
+<td><code>nondet</code></td>
+<td>Query only explicitly true results meeting a caller-selected threshold.</td>
+</tr>
+<tr>
+<td><code>forget_example_predictions(+Situation)</code></td>
+<td><code>det</code></td>
+<td>Remove retained example predictions for one situation.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

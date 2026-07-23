@@ -111,6 +111,22 @@ def test_bridge_lifecycle_json_state_actions_and_png(tmp_path):
     assert len(json.loads(bridge.actions_json())) == len(DEFAULT_ACTIONS)
     interpretation = json.loads(bridge.interpretation_json())
     assert interpretation["situation"] == stepped["situation"]
+    control = json.loads(bridge.control_interpretation_json())
+    assert control["domain"] == []
+    assert {
+        atom["predicate"]
+        for atom in control["atoms"]
+    } <= {
+        "current_room",
+        "current_location",
+        "location_identity",
+        "player",
+        "player_position",
+        "player_health",
+        "player_direction",
+        "sprite",
+        "sprite_category",
+    }
     assert "raw" in json.loads(bridge.state_json())
 
     image_path = tmp_path / "latest.png"

@@ -12,11 +12,9 @@
 Run from the repository root:
 
 ```
-export VIRTUAL_ENV="$PWD/.venv"
-export PATH="$VIRTUAL_ENV/bin:$PATH"
-export SCRYNEURO_HOME="$PWD/.vendor/scryneuro"
-export LD_LIBRARY_PATH="$PWD/.vendor/scryneuro:/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-scryer-prolog examples/neurosymbolic_manual_test.pl
+source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_manual_test.pl
 ```
 
 At the prompt, start with:
@@ -115,6 +113,7 @@ manual_run(Session, FinalSituation) :-
 manual_check_state(Session, Situation) :-
     must(zelda_state(Session, Situation, State), full_schema_json),
     must(canonical_roots_present(State), canonical_schema_roots),
+    must(zelda_ground(Session, Situation), full_logical_grounding),
     must(
         schema_value(Situation, 'meta.schema_version', 3),
         schema_version
@@ -207,7 +206,12 @@ manual_check_state(Session, Situation) :-
 
 manual_step(Session, Action, NextSituation) :-
     zelda_current_situation(Session, PreviousSituation),
-    schema_value(PreviousSituation, 'meta.frame', PreviousFrame),
+    direct_schema_number(
+        Session,
+        PreviousSituation,
+        'meta.frame',
+        PreviousFrame
+    ),
     zelda_step(
         Session,
         Action,
@@ -216,7 +220,7 @@ manual_step(Session, Action, NextSituation) :-
         Terminated,
         Truncated
     ),
-    schema_value(NextSituation, 'meta.frame', NextFrame),
+    direct_schema_number(Session, NextSituation, 'meta.frame', NextFrame),
     must(PreviousSituation \= NextSituation, immutable_successor),
     must(PreviousFrame \= NextFrame, rom_frame_advanced),
     must(
@@ -249,7 +253,12 @@ press_button(Buttons, DurationMs) :-
 
 manual_press_button(Session, Buttons, DurationMs, NextSituation) :-
     zelda_current_situation(Session, PreviousSituation),
-    schema_value(PreviousSituation, 'meta.frame', PreviousFrame),
+    direct_schema_number(
+        Session,
+        PreviousSituation,
+        'meta.frame',
+        PreviousFrame
+    ),
     zelda_press_buttons(
         Session,
         Buttons,
@@ -259,7 +268,7 @@ manual_press_button(Session, Buttons, DurationMs, NextSituation) :-
         Terminated,
         Truncated
     ),
-    schema_value(NextSituation, 'meta.frame', NextFrame),
+    direct_schema_number(Session, NextSituation, 'meta.frame', NextFrame),
     must(PreviousSituation \= NextSituation, manual_control_successor),
     must(NextFrame \= PreviousFrame, manual_control_advanced_rom),
     must(
@@ -311,7 +320,12 @@ manual_check_messaging(Session, NextSituation) :-
     ),
     zelda_set_policy(Session, manual_probe),
     zelda_current_situation(Session, PreviousSituation),
-    schema_value(PreviousSituation, 'meta.frame', PreviousFrame),
+    direct_schema_number(
+        Session,
+        PreviousSituation,
+        'meta.frame',
+        PreviousFrame
+    ),
     zelda_step(
         Session,
         0,
@@ -320,7 +334,7 @@ manual_check_messaging(Session, NextSituation) :-
         _,
         _
     ),
-    schema_value(NextSituation, 'meta.frame', NextFrame),
+    direct_schema_number(Session, NextSituation, 'meta.frame', NextFrame),
     must(PreviousSituation \= NextSituation, messaging_step_successor),
     must(PreviousFrame \= NextFrame, messaging_step_advanced_rom),
     wait_for_manual_intervention(
@@ -338,6 +352,15 @@ manual_check_messaging(Session, NextSituation) :-
         "[PASS] Second Scryer process delivered and applied policy ~w.~n",
         [ActivePolicy]
     ).
+
+direct_schema_number(Session, Situation, Path, Value) :-
+    zelda_schema_json_value(
+        Session,
+        Situation,
+        Path,
+        pairs(Pairs)
+    ),
+    member(string("value")-number(Value), Pairs).
 
 wait_for_manual_intervention(
     Session,

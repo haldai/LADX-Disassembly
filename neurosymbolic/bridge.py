@@ -28,6 +28,18 @@ from zelda_env.paths import (
     PROJECT_ROOT,
 )
 
+CONTROL_PREDICATES = frozenset({
+    "current_room",
+    "current_location",
+    "location_identity",
+    "player",
+    "player_position",
+    "player_health",
+    "player_direction",
+    "sprite",
+    "sprite_category",
+})
+
 
 @dataclass(frozen=True)
 class ZeldaBridgeConfig:
@@ -265,6 +277,25 @@ class ZeldaLogicInterface:
 
         interpretation = self.env.interpretation(situation or None)
         return _json(interpretation.to_dict())
+
+    def control_interpretation_json(self, situation: str = "") -> str:
+        """Return the small live-state projection used after control calls.
+
+        The complete domain, room grids, progress table, action catalogue,
+        generic schema values, and raw tables remain available through
+        ``interpretation_json``.  They are deliberately excluded here because
+        converting thousands of JSON character lists into Scryer atoms on
+        every emulator frame is substantially more expensive than emulation.
+        """
+
+        interpretation = self.env.interpretation(situation or None).to_dict()
+        interpretation["domain"] = []
+        interpretation["atoms"] = [
+            atom
+            for atom in interpretation["atoms"]
+            if atom["predicate"] in CONTROL_PREDICATES
+        ]
+        return _json(interpretation)
 
     def schema_value_json(self, path: str, situation: str = "") -> str:
         """Resolve one generic schema path without requiring a curated predicate."""

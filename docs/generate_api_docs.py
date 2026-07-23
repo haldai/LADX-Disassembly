@@ -29,8 +29,26 @@ PYDOC_DIR = DOCS_DIR / "pydoc"
 SOURCE = DOCS_DIR / "api_reference.md"
 HTML_OUTPUT = DOCS_DIR / "api_reference.html"
 PDF_OUTPUT = DOCS_DIR / "api_reference.pdf"
+PROLOG_MANUAL_SOURCE = DOCS_DIR / "prolog_zelda_environment.md"
+PROLOG_MANUAL_HTML_OUTPUT = DOCS_DIR / "prolog_zelda_environment.html"
+PROLOG_REFERENCE_SOURCE = DOCS_DIR / "prolog_predicate_reference.md"
+PROLOG_REFERENCE_HTML_OUTPUT = DOCS_DIR / "prolog_predicate_reference.html"
+NEURO_PREDICATE_TEMPLATE_SOURCE = DOCS_DIR / "neurosymbolic_predicate_template.md"
+NEURO_PREDICATE_TEMPLATE_HTML_OUTPUT = (
+    DOCS_DIR / "neurosymbolic_predicate_template.html"
+)
 PACKAGE_ROOTS = ("neurosymbolic", "zelda_env", "training.dreamerv3_tail_cave_r2")
-EXTRA_MODULES = ("examples.manual_debug_viewer", "examples.random_agent")
+EXTRA_MODULES = (
+    "examples.manual_debug_viewer",
+    "examples.neurosymbolic_predicate_template",
+    "examples.random_agent",
+)
+HTML_REFERENCE_LINKS = {
+    "api_reference.md": "api_reference.html",
+    "neurosymbolic_predicate_template.md": "neurosymbolic_predicate_template.html",
+    "prolog_predicate_reference.md": "prolog_predicate_reference.html",
+    "prolog_zelda_environment.md": "prolog_zelda_environment.html",
+}
 
 
 def discover_modules() -> list[str]:
@@ -102,7 +120,7 @@ code {{ color: #754500; }}
 <body>
 <h1>Zelda RL generated pydoc</h1>
 <p>Standard-library pydoc pages generated from the checked-out Python modules.</p>
-<p class="links"><a href="../api_reference.html">Narrative API reference</a><a href="../api_reference.pdf">PDF reference</a><a href="../../README.md">Project README</a></p>
+<p class="links"><a href="../api_reference.html">Python API reference</a><a href="../api_reference.pdf">PDF reference</a><a href="../prolog_zelda_environment.html">Prolog user manual</a><a href="../prolog_predicate_reference.html">Prolog predicate reference</a><a href="../neurosymbolic_predicate_template.html">Neuro-predicate template</a><a href="../../README.md">Project README</a></p>
 <table><thead><tr><th>Module</th><th>Purpose</th><th>Source</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
 </body></html>
@@ -110,8 +128,13 @@ code {{ color: #754500; }}
     (PYDOC_DIR / "index.html").write_text(index, encoding="utf-8")
 
 
-def run_pandoc(output: Path, *extra_args: str) -> None:
-    """Convert the narrative Markdown reference with the system Pandoc."""
+def run_pandoc(
+    source: Path,
+    output: Path,
+    title: str,
+    *extra_args: str,
+) -> None:
+    """Convert one checked-in Markdown reference with the system Pandoc."""
 
     pandoc = shutil.which("pandoc")
     if pandoc is None:
@@ -119,13 +142,13 @@ def run_pandoc(output: Path, *extra_args: str) -> None:
     subprocess.run(
         [
             pandoc,
-            SOURCE.name,
+            source.name,
             "--standalone",
             "--toc",
             "--number-sections",
             "--highlight-style=tango",
             "--metadata",
-        "title=Zelda RL and Neuro-Symbolic Python API Reference",
+            f"title={title}",
             "--output",
             output.name,
             *extra_args,
@@ -133,6 +156,41 @@ def run_pandoc(output: Path, *extra_args: str) -> None:
         cwd=DOCS_DIR,
         check=True,
     )
+    if output.suffix == ".html":
+        rewrite_html_reference_links(output)
+
+
+def rewrite_html_reference_links(output: Path) -> None:
+    """Point generated-site links at generated HTML companion pages."""
+
+    source = output.read_text(encoding="utf-8")
+    for markdown_name, html_name in HTML_REFERENCE_LINKS.items():
+        source = source.replace(f'href="{markdown_name}"', f'href="{html_name}"')
+    output.write_text(source, encoding="utf-8")
+
+
+def run_md2html(source: Path, output: Path, title: str) -> None:
+    """Build a styled HTML manual when Pandoc is unavailable."""
+
+    md2html = shutil.which("md2html")
+    if md2html is None:
+        raise RuntimeError(
+            "pandoc or md2html is required to generate HTML documentation"
+        )
+    subprocess.run(
+        [
+            md2html,
+            "--github",
+            "--full-html",
+            f"--html-title={title}",
+            "--html-css=reference.css",
+            f"--output={output.name}",
+            source.name,
+        ],
+        cwd=DOCS_DIR,
+        check=True,
+    )
+    rewrite_html_reference_links(output)
 
 
 def main() -> int:
@@ -141,22 +199,72 @@ def main() -> int:
     sys.path.insert(0, str(PROJECT_ROOT))
     module_names = discover_modules()
     build_pydoc_pages(module_names)
-    run_pandoc(HTML_OUTPUT, "--embed-resources")
-    run_pandoc(
-        PDF_OUTPUT,
-        "--pdf-engine=xelatex",
-        "--variable=geometry:margin=18mm",
-        "--variable=fontsize:10pt",
-        "--variable=mainfont:Liberation Serif",
-        "--variable=sansfont:Adwaita Sans",
-        "--variable=monofont:Adwaita Mono",
-        "--variable=colorlinks:true",
-        "--variable=linkcolor:blue",
-        "--variable=urlcolor:blue",
-    )
+    if shutil.which("pandoc") is not None:
+        run_pandoc(
+            SOURCE,
+            HTML_OUTPUT,
+            "Zelda RL and Neuro-Symbolic Python API Reference",
+            "--embed-resources",
+        )
+        run_pandoc(
+            SOURCE,
+            PDF_OUTPUT,
+            "Zelda RL and Neuro-Symbolic Python API Reference",
+            "--pdf-engine=xelatex",
+            "--variable=geometry:margin=18mm",
+            "--variable=fontsize:10pt",
+            "--variable=mainfont:Liberation Serif",
+            "--variable=sansfont:Adwaita Sans",
+            "--variable=monofont:Adwaita Mono",
+            "--variable=colorlinks:true",
+            "--variable=linkcolor:blue",
+            "--variable=urlcolor:blue",
+        )
+        run_pandoc(
+            PROLOG_MANUAL_SOURCE,
+            PROLOG_MANUAL_HTML_OUTPUT,
+            "Prolog Zelda Environment Manual",
+            "--embed-resources",
+        )
+        run_pandoc(
+            PROLOG_REFERENCE_SOURCE,
+            PROLOG_REFERENCE_HTML_OUTPUT,
+            "Prolog Zelda Predicate Reference",
+            "--embed-resources",
+        )
+        run_pandoc(
+            NEURO_PREDICATE_TEMPLATE_SOURCE,
+            NEURO_PREDICATE_TEMPLATE_HTML_OUTPUT,
+            "Neuro-Symbolic Predicate Development Template",
+            "--embed-resources",
+        )
+    else:
+        if not HTML_OUTPUT.exists() or not PDF_OUTPUT.exists():
+            raise RuntimeError(
+                "pandoc is required for the narrative Python HTML/PDF reference"
+            )
+        run_md2html(
+            PROLOG_MANUAL_SOURCE,
+            PROLOG_MANUAL_HTML_OUTPUT,
+            "Prolog Zelda Environment Manual",
+        )
+        run_md2html(
+            PROLOG_REFERENCE_SOURCE,
+            PROLOG_REFERENCE_HTML_OUTPUT,
+            "Prolog Zelda Predicate Reference",
+        )
+        run_md2html(
+            NEURO_PREDICATE_TEMPLATE_SOURCE,
+            NEURO_PREDICATE_TEMPLATE_HTML_OUTPUT,
+            "Neuro-Symbolic Predicate Development Template",
+        )
+        print("Pandoc unavailable; preserved existing Python HTML/PDF references")
     print(f"Generated {len(module_names)} module pages in {PYDOC_DIR}")
     print(f"Generated {HTML_OUTPUT}")
     print(f"Generated {PDF_OUTPUT}")
+    print(f"Generated {PROLOG_MANUAL_HTML_OUTPUT}")
+    print(f"Generated {PROLOG_REFERENCE_HTML_OUTPUT}")
+    print(f"Generated {NEURO_PREDICATE_TEMPLATE_HTML_OUTPUT}")
     return 0
 
 

@@ -9,12 +9,13 @@
 <tr class="heading-text decor">
 <td class="title">&nbsp;<br><strong class="title"><a href="neurosymbolic.html" class="white">neurosymbolic</a>.messaging</strong></td>
 <td class="extra"><a href=".">index</a><br><a href="file:/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/messaging.py">/home/daiwz/MyProjects/LADX-Disassembly/neurosymbolic/messaging.py</a></td></tr></table>
-    <p><span class="code">Reliable&nbsp;local&nbsp;messaging&nbsp;for&nbsp;the&nbsp;two-process&nbsp;Prolog&nbsp;control&nbsp;plane.<br>
+    <p><span class="code">Reliable&nbsp;local&nbsp;messaging&nbsp;for&nbsp;the&nbsp;multi-process&nbsp;Prolog&nbsp;control&nbsp;plane.<br>
 &nbsp;<br>
-The&nbsp;transport&nbsp;is&nbsp;intentionally&nbsp;boring:&nbsp;versioned&nbsp;JSON&nbsp;envelopes&nbsp;are&nbsp;written<br>
-to&nbsp;two&nbsp;directional&nbsp;filesystem&nbsp;queues&nbsp;with&nbsp;atomic&nbsp;rename.&nbsp;Receivers&nbsp;claim<br>
-messages&nbsp;into&nbsp;a&nbsp;private&nbsp;processing&nbsp;directory&nbsp;and&nbsp;acknowledge&nbsp;them&nbsp;explicitly.<br>
-Claims&nbsp;left&nbsp;by&nbsp;a&nbsp;crashed&nbsp;endpoint&nbsp;are&nbsp;recovered&nbsp;when&nbsp;that&nbsp;role&nbsp;restarts.<br>
+The&nbsp;environment&nbsp;transport&nbsp;is&nbsp;a&nbsp;serialized&nbsp;request/reply&nbsp;stream&nbsp;to&nbsp;a&nbsp;detached<br>
+Python&nbsp;worker&nbsp;that&nbsp;owns&nbsp;PyBoy&nbsp;and&nbsp;optional&nbsp;JAX&nbsp;state.&nbsp;The&nbsp;supervisor&nbsp;transport<br>
+uses&nbsp;versioned&nbsp;JSON&nbsp;envelopes&nbsp;in&nbsp;two&nbsp;directional&nbsp;filesystem&nbsp;queues&nbsp;with&nbsp;atomic<br>
+rename.&nbsp;Receivers&nbsp;claim&nbsp;messages&nbsp;into&nbsp;a&nbsp;private&nbsp;processing&nbsp;directory&nbsp;and<br>
+acknowledge&nbsp;them&nbsp;explicitly;&nbsp;a&nbsp;restarted&nbsp;role&nbsp;recovers&nbsp;abandoned&nbsp;claims.<br>
 &nbsp;<br>
 Exactly&nbsp;one&nbsp;live&nbsp;consumer&nbsp;is&nbsp;supported&nbsp;for&nbsp;each&nbsp;role&nbsp;in&nbsp;a&nbsp;channel.&nbsp;Delivery&nbsp;is<br>
 at&nbsp;least&nbsp;once,&nbsp;so&nbsp;higher&nbsp;layers&nbsp;deduplicate&nbsp;by&nbsp;``message_id``&nbsp;and&nbsp;make&nbsp;policy<br>
@@ -27,12 +28,14 @@ interventions&nbsp;idempotent.</span></p>
 <tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><table><tr><td class="multicolumn"><a href="json.html">json</a><br>
 <a href="os.html">os</a><br>
-</td><td class="multicolumn"><a href="re.html">re</a><br>
-<a href="shutil.html">shutil</a><br>
-</td><td class="multicolumn"><a href="subprocess.html">subprocess</a><br>
+<a href="re.html">re</a><br>
+</td><td class="multicolumn"><a href="shutil.html">shutil</a><br>
+<a href="subprocess.html">subprocess</a><br>
+<a href="sys.html">sys</a><br>
+</td><td class="multicolumn"><a href="threading.html">threading</a><br>
 <a href="time.html">time</a><br>
-</td><td class="multicolumn"><a href="uuid.html">uuid</a><br>
-</td></tr></table></td></tr></table><p>
+<a href="uuid.html">uuid</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
 <table class="section">
 <tr class="decor index-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
@@ -45,6 +48,7 @@ interventions&nbsp;idempotent.</span></p>
 <dt class="heading-text"><a href="neurosymbolic.messaging.html#AtomicJsonMailbox">AtomicJsonMailbox</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControlSequence">ControlSequence</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#ControllerChannel">ControllerChannel</a>
+</dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#EnvironmentProcess">EnvironmentProcess</a>
 </dt><dt class="heading-text"><a href="neurosymbolic.messaging.html#SupervisorEndpoint">SupervisorEndpoint</a>
 </dt></dl>
 </dd>
@@ -158,6 +162,65 @@ Data descriptors defined here:<br>
 </td></tr></table> <p>
 <table class="section">
 <tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="EnvironmentProcess">class <strong>EnvironmentProcess</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#EnvironmentProcess">EnvironmentProcess</a>(config_json:&nbsp;str&nbsp;=&nbsp;'{}')&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Request/reply&nbsp;client&nbsp;for&nbsp;a&nbsp;detached&nbsp;Python-owned&nbsp;Zelda&nbsp;environment.<br>
+&nbsp;<br>
+ScryNeuro&nbsp;embeds&nbsp;only&nbsp;this&nbsp;small&nbsp;transport&nbsp;<a href="builtins.html#object">object</a>.&nbsp;PyBoy,&nbsp;logical<br>
+grounding,&nbsp;the&nbsp;image&nbsp;viewer&nbsp;manager,&nbsp;and&nbsp;optional&nbsp;Dreamer&nbsp;weights&nbsp;live&nbsp;in<br>
+the&nbsp;child&nbsp;process&nbsp;and&nbsp;communicate&nbsp;over&nbsp;newline-delimited&nbsp;JSON&nbsp;pipes.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="EnvironmentProcess-__init__"><strong>__init__</strong></a>(self, config_json: str = '{}') -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="EnvironmentProcess-actions_json"><strong>actions_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-close"><strong>close</strong></a>(self) -&gt; bool</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-close_viewer_json"><strong>close_viewer_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-control_interpretation_json"><strong>control_interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-policy_status_json"><strong>policy_status_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-policy_step_json"><strong>policy_step_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-press_buttons_json"><strong>press_buttons_json</strong></a>(self, buttons_json: str, duration_ms: int) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-reset_json"><strong>reset_json</strong></a>(self, seed: int = -1) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-schema_value_json"><strong>schema_value_json</strong></a>(self, path: str, situation: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-show_frame_json"><strong>show_frame_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-state_json"><strong>state_json</strong></a>(self, situation: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-step_json"><strong>step_json</strong></a>(self, action: int) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-viewer_status_json"><strong>viewer_status_json</strong></a>(self) -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-worker_status_json"><strong>worker_status_json</strong></a>(self) -&gt; str</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
 <td class="section-title" colspan=3>&nbsp;<br><a name="SupervisorEndpoint">class <strong>SupervisorEndpoint</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
 
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
@@ -196,6 +259,9 @@ Data descriptors defined here:<br>
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
 <td class="singlecolumn"><strong>ButtonSet</strong> = frozenset[str]<br>
 <strong>DEFAULT_RUNTIME_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly/.runtime/neurosymbolic')<br>
+<strong>ENVIRONMENT_REQUEST_FD</strong> = 'ZELDA_ENVIRONMENT_REQUEST_FD'<br>
+<strong>ENVIRONMENT_RESPONSE_FD</strong> = 'ZELDA_ENVIRONMENT_RESPONSE_FD'<br>
+<strong>ENVIRONMENT_WORKER_MODULE</strong> = 'neurosymbolic.environment_worker'<br>
 <strong>MAX_CONTROL_DURATION_MS</strong> = 10000<br>
 <strong>PROJECT_ROOT</strong> = PosixPath('/home/daiwz/MyProjects/LADX-Disassembly')<br>
 <strong>PROTOCOL</strong> = 'zelda.logic.control.v1'<br>

@@ -533,8 +533,8 @@ lifecycle.</td>
 </tr>
 <tr>
 <td><code>neurosymbolic.messaging</code></td>
-<td>Atomic acknowledged two-process Prolog mailbox, supervisor launcher,
-and validated control sequences.</td>
+<td>Detached environment request/reply client, atomic supervisor
+mailbox, launcher, and validated control sequences.</td>
 </tr>
 <tr>
 <td><code>neurosymbolic.bootstrap</code></td>
@@ -585,8 +585,8 @@ every scalar leaf, while curated atoms provide typed terms for Link,
 location, room objects and cells, inventory, sprites, progress, flags,
 raw entity tables, and actions. JSON null is represented as explicit
 <code>unknown</code>, not silently equated with logical falsity.</p>
-<p><code>ZeldaLogicInterface</code> is the stable JSON boundary used by
-ScryNeuro:</p>
+<p><code>ZeldaLogicInterface</code> is the stable JSON boundary hosted
+by the detached environment worker:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> neurosymbolic <span class="im">import</span> ZeldaLogicInterface</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>bridge <span class="op">=</span> ZeldaLogicInterface({<span class="st">&quot;state_path&quot;</span>: <span class="st">&quot;save_states/azle.gbc.state&quot;</span>})</span>
@@ -617,6 +617,27 @@ logical button set, and steps the existing emulator exactly once.
 <code>policy_status_json</code> reports the resolved checkpoint and
 accelerator. Resetting the environment also resets recurrent policy
 state.</p>
+<p>ScryNeuro embeds <code>EnvironmentProcess</code>, not
+<code>ZeldaLogicInterface</code>. This small client launches
+<code>python -m neurosymbolic.environment_worker</code> in a new OS
+session and exchanges serialized newline-delimited JSON over a dedicated
+request/reply pipe pair. Worker stdout and stderr go to its ignored
+diagnostic log, so JAX and checkpoint output cannot corrupt protocol
+replies. The worker exclusively owns PyBoy, grounding snapshots, viewer
+state, and the optional JAX policy. Its status reports the child PID,
+matching session ID, running state, and log path; <code>close()</code>
+shuts down and reaps the worker.</p>
+<p>The prompt-oriented Prolog entrance starts headless. A desktop window
+appears only after explicit <code>show/0</code>. If Scryer exits without
+calling <code>close/0</code>, closing the inherited request pipe
+delivers EOF to the worker, whose cleanup boundary closes PyBoy and any
+viewer before exiting.</p>
+<p>Automatic reset and control calls return a low-latency projection
+containing live location, player, sprite, and sprite-category facts.
+Full finite domains, room grids, inventory, progress, effects, flags,
+actions, generic schema atoms, and raw atoms stay in the worker until
+Prolog explicitly requests full grounding. Direct state and schema-path
+lookup do not require full import.</p>
 <p><code>ViewerProcess</code> launches
 <code>python -m neurosymbolic.viewer</code> separately and shares only
 an atomically replaced latest-frame PNG. User window closure therefore
@@ -655,7 +676,11 @@ command list.</p>
 <code>neurosymbolic/dependencies.toml</code>.
 <code>python -m neurosymbolic.bootstrap</code> builds against the
 existing <code>.venv/bin/python</code>; it does not create a second
-environment. See <a href="neurosymbolic_interface.md">the neuro-symbolic
+environment. Source <code>scripts/activate_neurosymbolic.sh</code> to
+activate that venv and its native library paths together; the wrapped
+<code>deactivate</code> restores the previous
+<code>SCRYNEURO_HOME</code> and <code>LD_LIBRARY_PATH</code> values
+exactly. See <a href="neurosymbolic_interface.md">the neuro-symbolic
 interface guide</a> for every Prolog predicate, the formal signature,
 truth semantics, raw-table policy, example shell, and learned
 neuro-predicate extension contract.</p>

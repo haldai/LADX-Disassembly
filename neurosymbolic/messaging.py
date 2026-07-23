@@ -1,9 +1,10 @@
-"""Reliable local messaging for the two-process Prolog control plane.
+"""Reliable local messaging for the multi-process Prolog control plane.
 
-The transport is intentionally boring: versioned JSON envelopes are written
-to two directional filesystem queues with atomic rename. Receivers claim
-messages into a private processing directory and acknowledge them explicitly.
-Claims left by a crashed endpoint are recovered when that role restarts.
+The environment transport is a serialized request/reply stream to a detached
+Python worker that owns PyBoy and optional JAX state. The supervisor transport
+uses versioned JSON envelopes in two directional filesystem queues with atomic
+rename. Receivers claim messages into a private processing directory and
+acknowledge them explicitly; a restarted role recovers abandoned claims.
 
 Exactly one live consumer is supported for each role in a channel. Delivery is
 at least once, so higher layers deduplicate by ``message_id`` and make policy
@@ -12,12 +13,15 @@ interventions idempotent.
 
 from __future__ import annotations
 
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
+import threading
 import time
 from typing import Any
 import uuid
@@ -32,6 +36,9 @@ PROTOCOL = "zelda.logic.control.v1"
 ROLES = frozenset({"controller", "supervisor"})
 _SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 MAX_CONTROL_DURATION_MS = 10_000
+ENVIRONMENT_WORKER_MODULE = "neurosymbolic.environment_worker"
+ENVIRONMENT_REQUEST_FD = "ZELDA_ENVIRONMENT_REQUEST_FD"
+ENVIRONMENT_RESPONSE_FD = "ZELDA_ENVIRONMENT_RESPONSE_FD"
 
 
 class ControlSequence:
@@ -60,6 +67,183 @@ class ControlSequence:
 
     def payload(self) -> dict[str, Any]:
         return {"buttons": sorted(self.buttons), "duration_ms": self.duration_ms}
+
+
+class EnvironmentProcess:
+    """Request/reply client for a detached Python-owned Zelda environment.
+
+    ScryNeuro embeds only this small transport object. PyBoy, logical
+    grounding, the image viewer manager, and optional Dreamer weights live in
+    the child process and communicate over newline-delimited JSON pipes.
+    """
+
+    def __init__(self, config_json: str = "{}") -> None:
+        runtime_dir = DEFAULT_RUNTIME_ROOT / "environment-workers"
+        runtime_dir.mkdir(parents=True, exist_ok=True)
+        self._log_path = runtime_dir / f"worker-{os.getpid()}-{uuid.uuid4().hex}.log"
+        self._log_stream = self._log_path.open("ab", buffering=0)
+        environment = os.environ.copy()
+        environment["PYTHONUNBUFFERED"] = "1"
+        worker_request_fd, client_request_fd = os.pipe()
+        client_response_fd, worker_response_fd = os.pipe()
+        environment[ENVIRONMENT_REQUEST_FD] = str(worker_request_fd)
+        environment[ENVIRONMENT_RESPONSE_FD] = str(worker_response_fd)
+        try:
+            self._process = subprocess.Popen(
+                [sys.executable, "-m", ENVIRONMENT_WORKER_MODULE],
+                cwd=PROJECT_ROOT,
+                env=environment,
+                stdin=subprocess.DEVNULL,
+                stdout=self._log_stream,
+                stderr=subprocess.STDOUT,
+                pass_fds=(worker_request_fd, worker_response_fd),
+                start_new_session=True,
+            )
+        except Exception:
+            for descriptor in (
+                client_request_fd,
+                client_response_fd,
+            ):
+                os.close(descriptor)
+            self._log_stream.close()
+            raise
+        finally:
+            os.close(worker_request_fd)
+            os.close(worker_response_fd)
+        self._responses = os.fdopen(
+            client_response_fd,
+            "r",
+            encoding="utf-8",
+            newline="\n",
+        )
+        self._requests = os.fdopen(
+            client_request_fd,
+            "w",
+            encoding="utf-8",
+            newline="\n",
+            buffering=1,
+        )
+        self._lock = threading.Lock()
+        self._closed = False
+        try:
+            self._request("open", config_json)
+        except Exception:
+            self._terminate()
+            raise
+
+    def reset_json(self, seed: int = -1) -> str:
+        return self._request("reset_json", int(seed))
+
+    def step_json(self, action: int) -> str:
+        return self._request("step_json", int(action))
+
+    def press_buttons_json(self, buttons_json: str, duration_ms: int) -> str:
+        return self._request("press_buttons_json", buttons_json, int(duration_ms))
+
+    def load_policy_json(self, policy_config_json: str) -> str:
+        return self._request("load_policy_json", policy_config_json)
+
+    def policy_status_json(self) -> str:
+        return self._request("policy_status_json")
+
+    def policy_step_json(self) -> str:
+        return self._request("policy_step_json")
+
+    def state_json(self, situation: str = "") -> str:
+        return self._request("state_json", situation)
+
+    def interpretation_json(self, situation: str = "") -> str:
+        return self._request("interpretation_json", situation)
+
+    def control_interpretation_json(self, situation: str = "") -> str:
+        return self._request("control_interpretation_json", situation)
+
+    def schema_value_json(self, path: str, situation: str = "") -> str:
+        return self._request("schema_value_json", path, situation)
+
+    def actions_json(self) -> str:
+        return self._request("actions_json")
+
+    def save_frame(self, path: str) -> str:
+        return self._request("save_frame", path)
+
+    def show_frame_json(self) -> str:
+        return self._request("show_frame_json")
+
+    def viewer_status_json(self) -> str:
+        return self._request("viewer_status_json")
+
+    def close_viewer_json(self) -> str:
+        return self._request("close_viewer_json")
+
+    def worker_status_json(self) -> str:
+        process = self._process
+        return _compact_json(
+            {
+                "running": not self._closed and process.poll() is None,
+                "pid": process.pid,
+                "session_id": (
+                    os.getsid(process.pid)
+                    if process.poll() is None
+                    else None
+                ),
+                "log_path": str(self._log_path),
+            }
+        )
+
+    def close(self) -> bool:
+        if self._closed:
+            return True
+        try:
+            self._request("close")
+        finally:
+            self._terminate()
+        return True
+
+    def _request(self, method: str, *args: Any) -> Any:
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Zelda environment worker is closed")
+            process = self._process
+            if process.poll() is not None:
+                raise RuntimeError(
+                    f"Zelda environment worker exited with {process.returncode}; "
+                    f"see {self._log_path}"
+                )
+            request = {"method": method, "args": list(args)}
+            self._requests.write(_compact_json(request) + "\n")
+            self._requests.flush()
+            line = self._responses.readline()
+            if not line:
+                raise RuntimeError(
+                    "Zelda environment worker closed its response pipe; "
+                    f"see {self._log_path}"
+                )
+            response = json.loads(line)
+            if not response.get("ok", False):
+                raise RuntimeError(
+                    f"Zelda environment worker {method} failed: "
+                    f"{response.get('error', 'unknown error')}"
+                )
+            return response.get("result")
+
+    def _terminate(self) -> None:
+        process = self._process
+        self._closed = True
+        for stream in (self._requests, self._responses):
+            with suppress(OSError):
+                stream.close()
+        if process.poll() is None:
+            try:
+                process.wait(timeout=5.0)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                try:
+                    process.wait(timeout=2.0)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=2.0)
+        self._log_stream.close()
 
 
 class AtomicJsonMailbox:

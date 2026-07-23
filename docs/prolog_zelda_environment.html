@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Prolog Zelda Environment Manual</title>
+<meta name="generator" content="md2html">
+<meta charset="UTF-8">
+<link rel="stylesheet" href="reference.css">
+</head>
+<body>
+<h1>Prolog Zelda Environment Manual</h1>
+<p>This manual covers the prompt-oriented Zelda environment in
+<code>examples/neurosymbolic_environment.pl</code>. It is the shortest supported path for
+loading a saved state, controlling Link, inspecting logical state, and running
+a Dreamer policy from Scryer Prolog.</p>
+<p>For SWI-style mode, determinism, examples, and the lower-level predicate
+catalogue, see the
+<a href="prolog_predicate_reference.html">Prolog Zelda Predicate Reference</a>.
+For a copyable learned-predicate example, see the
+<a href="neurosymbolic_predicate_template.html">Neuro-Symbolic Predicate Development Template</a>.
+For the complete low-level API and formal grounding model, see
+<a href="neurosymbolic_interface.md">neurosymbolic_interface.md</a>.</p>
+<h2>Process model</h2>
+<p>A session uses separate operating-system processes:</p>
+<pre><code class="language-text">Scryer Prolog controller
+  |
+  | dedicated JSON request/reply pipes
+  v
+detached Python worker
+  |- PyBoy (headless)
+  |- retained schema/logic snapshots
+  `- optional JAX/Dreamer policy
+
+optional viewer process, launched only by show/0
+</code></pre>
+<p>Scryer embeds only the small message client. The Python worker owns PyBoy and
+the policy. Starting a session is headless and does not open a window.</p>
+<h2>One-time setup</h2>
+<p>From the repository root, create and populate the project environment if it
+does not already exist:</p>
+<pre><code class="language-bash">python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m neurosymbolic.bootstrap
+</code></pre>
+<p>For an AMD machine that will load JAX policies, install the ROCm profile:</p>
+<pre><code class="language-bash">.venv/bin/python \
+  -m training.dreamerv3_tail_cave_r2.bootstrap \
+  --accelerator rocm
+</code></pre>
+<p>ROCm also requires working <code>/dev/kfd</code> and <code>/dev/dri/renderD*</code> permissions. See
+the <a href="training.md#rocm-714-on-ryzen-ai-max-395">ROCm setup section</a> for the
+system requirements.</p>
+<h2>Launch Scryer</h2>
+<p>Always launch from the repository root:</p>
+<pre><code class="language-bash">source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_environment.pl
+</code></pre>
+<p>The activation helper configures the existing <code>.venv</code>, ScryNeuro, and native
+library search path. Its wrapped <code>deactivate</code> restores the exact previous
+environment.</p>
+<p>Keep <code>TERM=dumb</code> on the Scryer command. Some terminals do not answer Scryer's
+enhanced line editor cursor query; in that case a completed Zelda command can
+appear stuck at <code>repl/0</code>. Plain terminal mode avoids that terminal handshake.</p>
+<h2>First session</h2>
+<p>Load a saved state:</p>
+<pre><code class="language-prolog">?- start('game/states/tail_cave_room2.state').
+</code></pre>
+<p>Paths may be absolute or relative to the repository root. Any preserved state
+under <code>save_states/</code> can also be used:</p>
+<pre><code class="language-prolog">?- start('save_states/azle.gbc.state').
+</code></pre>
+<p><code>start/1</code> performs four operations:</p>
+<ol>
+<li>launches a detached Python worker;</li>
+<li>constructs the headless PyBoy environment;</li>
+<li>loads and resets to the requested state;</li>
+<li>imports a small live logical projection.</li>
+</ol>
+<p>It prints the session and situation identifiers, room, Link position, health,
+and worker status. A successful worker has <code>running=true</code>, and its
+<code>session_id</code> equals its <code>pid</code>.</p>
+<p>Only one high-level session may be active in this prompt. Call <code>close.</code> before
+starting another.</p>
+<h2>High-level command reference</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start(StatePath).</code></td>
+<td>Start a headless environment at a saved state.</td>
+</tr>
+<tr>
+<td><code>start(StatePath, RunDir).</code></td>
+<td>Start the environment and load the latest policy checkpoint.</td>
+</tr>
+<tr>
+<td><code>start(StatePath, RunDir, Accelerator, Device).</code></td>
+<td>Start and load a policy on an explicit CPU/CUDA/ROCm device.</td>
+</tr>
+<tr>
+<td><code>button(Button).</code></td>
+<td>Enumerate canonical button atoms on backtracking.</td>
+</tr>
+<tr>
+<td><code>buttons.</code></td>
+<td>Print all buttons and combination restrictions.</td>
+</tr>
+<tr>
+<td><code>buttons(Buttons).</code></td>
+<td>Return the ordered button list.</td>
+</tr>
+<tr>
+<td><code>press_button(Buttons, DurationMs).</code></td>
+<td>Apply one simultaneous button set and return its successor.</td>
+</tr>
+<tr>
+<td><code>load_policy(RunDir).</code></td>
+<td>Load the checkpoint selected by <code>RunDir/ckpt/latest</code>.</td>
+</tr>
+<tr>
+<td><code>load_policy(RunDir, Checkpoint).</code></td>
+<td>Load a specific checkpoint directory.</td>
+</tr>
+<tr>
+<td><code>load_policy(RunDir, Accelerator, Device).</code></td>
+<td>Load the latest checkpoint on an explicit backend/device.</td>
+</tr>
+<tr>
+<td><code>policy_step.</code></td>
+<td>Ask the loaded policy for one action and apply it.</td>
+</tr>
+<tr>
+<td><code>reset.</code></td>
+<td>Reload the session's original saved state.</td>
+</tr>
+<tr>
+<td><code>current_situation(Situation).</code></td>
+<td>Bind the latest immutable situation identifier.</td>
+</tr>
+<tr>
+<td><code>ground.</code></td>
+<td>Import the complete interpretation for the current situation.</td>
+</tr>
+<tr>
+<td><code>worker_status.</code></td>
+<td>Print worker PID, OS session, running state, and log path.</td>
+</tr>
+<tr>
+<td><code>show.</code></td>
+<td>Open or refresh the optional detached viewer.</td>
+</tr>
+<tr>
+<td><code>close.</code></td>
+<td>Close viewer, policy, PyBoy, worker, and ScryNeuro handles.</td>
+</tr>
+<tr>
+<td><code>help.</code></td>
+<td>List documented high-level predicates.</td>
+</tr>
+<tr>
+<td><code>help(Predicate/Arity).</code></td>
+<td>Print the prompt manual for one predicate.</td>
+</tr>
+</tbody>
+</table>
+<h2>Manual controls</h2>
+<p>Button names are case-insensitive:</p>
+<pre><code class="language-prolog">?- press_button([up], 50).
+?- press_button([up, a], 100).
+?- press_button([left, b], 1000).
+?- press_button([start], 50).
+</code></pre>
+<p>Supported buttons are:</p>
+<pre><code class="language-text">up down left right a b start select
+</code></pre>
+<p>They are also discoverable directly at the prompt:</p>
+<pre><code class="language-prolog">?- button(Button).
+?- buttons.
+?- buttons(Buttons).
+?- help(press_button/2).
+</code></pre>
+<p>Every list is one simultaneous set. Thus <code>[up, a]</code> holds UP and A together; it
+is not a sequence of two actions. Unknown buttons and contradictory directions
+such as <code>[up, down]</code> or <code>[left, right]</code> fail before PyBoy advances.</p>
+<p>The duration must be from 1 through 10,000 milliseconds. It denotes emulated
+button-hold time. PyBoy advances the smallest covering number of 60 Hz frames
+as fast as it can; the predicate does not deliberately sleep for that amount
+of wall-clock time. All buttons are released in a cleanup boundary.</p>
+<p>Each successful call creates exactly one immutable successor and prints its
+reward, termination flags, room, position, and health.</p>
+<h2>Viewer</h2>
+<p>Startup is headless. Open the current frame only when needed:</p>
+<pre><code class="language-prolog">?- show.
+</code></pre>
+<p>The viewer is a separate process that polls an atomically replaced PNG. Closing
+its window does not close PyBoy or Scryer. Calling <code>show.</code> again after closing
+the window launches a new viewer.</p>
+<p>The viewer is not the PyBoy emulator window: PyBoy itself uses
+<code>window=&quot;null&quot;</code>.</p>
+<h2>Logical state and <code>ground/0</code></h2>
+<p>Reset and control calls automatically import the low-latency facts needed by
+the prompt and built-in supervisor:</p>
+<ul>
+<li>current room and location;</li>
+<li>Link identity, position, health, and direction;</li>
+<li>sprites and sprite categories.</li>
+</ul>
+<p>These queries work immediately:</p>
+<pre><code class="language-prolog">?- current_situation(S),
+   current_room(S, Room),
+   player_position(S, link, X, Y, Z),
+   player_health(S, link, Health, Maximum).
+</code></pre>
+<p>The automatic projection is intentionally small. Importing all generic and raw
+facts after every button press previously made Prolog much slower than PyBoy.
+For room grids, inventory, progress, effects, flags, action facts, generic
+schema paths, or raw tables, explicitly ground the current situation:</p>
+<pre><code class="language-prolog">?- current_situation(S), ground.
+?- inventory_item(S, link, Slot, Item, ItemId).
+?- progress_value(S, Path, Value).
+?- schema_value(S, 'progress.currency.rupees', Rupees).
+?- raw_entity_value(S, Table, Index, RawValue).
+</code></pre>
+<p><code>ground.</code> imports the complete retained interpretation and may take
+significantly longer than a control call. Use it at a deliberate reasoning or
+debugging boundary, not after every action.</p>
+<p>For a single schema field, the low-level
+<code>zelda_schema_json_value/4</code> predicate can query the worker without importing
+the complete interpretation. See the interface guide for that API.</p>
+<h2>Loading an RL policy</h2>
+<p>Load the checkpoint referenced by a run:</p>
+<pre><code class="language-prolog">?- load_policy('runs/my-run').
+?- policy_step.
+</code></pre>
+<p><code>load_policy/1</code> uses <code>auto</code> accelerator selection. Select the backend explicitly
+from Prolog with:</p>
+<pre><code class="language-prolog">?- load_policy('runs/my-run', cpu, 0).
+?- load_policy('runs/my-run', cuda, 0).
+?- load_policy('runs/my-run', rocm, 0).
+</code></pre>
+<p>The backend atoms are <code>auto</code>, <code>cpu</code>, <code>cuda</code>, and <code>rocm</code>. The device may be an
+integer such as <code>0</code> or a quoted selector such as <code>'0'</code>.</p>
+<p>Choose the backend before the first policy load. JAX backend initialization is
+process-global; to change from CPU to ROCm/CUDA, or between vendor backends,
+close the current session and start a new worker with the new selection. The
+requested profile must already be installed in <code>.venv</code>; on an AMD-only setup,
+<code>rocm</code> and <code>cpu</code> are usable while <code>cuda</code> is expected to fail validation.</p>
+<p>Or start the saved state and policy together:</p>
+<pre><code class="language-prolog">?- start(
+     'game/states/tail_cave_room2.state',
+     'runs/my-run'
+   ).
+</code></pre>
+<p>The combined explicit-backend form is:</p>
+<pre><code class="language-prolog">?- start(
+     'game/states/tail_cave_room2.state',
+     'runs/my-run',
+     rocm,
+     0
+   ).
+</code></pre>
+<p>To choose an explicit checkpoint:</p>
+<pre><code class="language-prolog">?- load_policy(
+     'runs/my-run',
+     'ckpt/20260723T190152F038009'
+   ).
+</code></pre>
+<p>Policy loading reads the run configuration and metadata, validates the
+recorded observation/action contract, restores the checkpoint, and selects the
+accelerator. The Python worker inherits the activated ROCm/JAX environment.
+<code>load_policy/1</code> may take time while JAX initializes or compiles; diagnostics go
+to the worker log rather than the Prolog reply channel.</p>
+<p><code>policy_step.</code> prints the policy index and stable action name, then applies the
+mapped button set to the existing PyBoy session. A manual button call or direct
+discrete step resets recurrent policy carry so the next policy decision cannot
+reuse an invalid action history.</p>
+<p>For uncommon overrides, the low-level
+<code>zelda_load_policy_json/3</code> accepts <code>run_dir</code>, <code>checkpoint</code>, <code>accelerator</code>,
+<code>device</code>, <code>input_mode</code>, and <code>dreamer_root</code>:</p>
+<pre><code class="language-prolog">?- active_session(S),
+   zelda_load_policy_json(
+     S,
+     '{&quot;run_dir&quot;:&quot;runs/my-run&quot;,&quot;accelerator&quot;:&quot;rocm&quot;,&quot;device&quot;:&quot;0&quot;}',
+     Status
+   ).
+</code></pre>
+<h2>Shutdown and crash cleanup</h2>
+<p>The normal shutdown is:</p>
+<pre><code class="language-prolog">?- close.
+</code></pre>
+<p>It should report:</p>
+<pre><code class="language-text">Closed. Live ScryNeuro handles: 0
+</code></pre>
+<p>If the controller exits before <code>close.</code>—for example with <code>halt.</code>, terminal EOF,
+or process termination—the inherited request pipe closes. The worker treats
+EOF as shutdown, closes the viewer, policy, and PyBoy in its cleanup boundary,
+then exits. This controller-exit path is covered by an automated abrupt-client
+test and a real Scryer host test.</p>
+<p>After leaving Scryer, restore the shell environment:</p>
+<pre><code class="language-bash">deactivate
+</code></pre>
+<h2>Diagnostics</h2>
+<h3>No window appears</h3>
+<p>That is expected. <code>start/1</code> is headless. Run:</p>
+<pre><code class="language-prolog">?- show.
+</code></pre>
+<h3>The next prompt appears stuck</h3>
+<p>If Ctrl-C reports <code>error('$interrupt_thrown', repl/0)</code>, the terminal line
+editor—not PyBoy—is waiting for a cursor response. Restart Scryer with the
+documented <code>TERM=dumb ... --no-add-history -f</code> command.</p>
+<h3>Inspect the worker</h3>
+<pre><code class="language-prolog">?- worker_status.
+</code></pre>
+<p>The returned <code>log_path</code> is under ignored
+<code>.runtime/neurosymbolic/environment-workers/</code>. Inspect it from another shell:</p>
+<pre><code class="language-bash">tail -n 100 .runtime/neurosymbolic/environment-workers/worker-*.log
+</code></pre>
+<p>JAX device selection, checkpoint restoration, warnings, and Python tracebacks
+are written there.</p>
+<h3>CPU usage or temperature is high</h3>
+<p>The idle controller and worker block on message pipes; they do not run an
+emulator loop. Measure current CPU rather than the process lifetime average:</p>
+<pre><code class="language-bash">pidstat -p &lt;scryer-pid&gt;,&lt;worker-pid&gt; 1 5
+sensors
+</code></pre>
+<p>Short CPU bursts are expected during reset, emulated frame advancement, full
+grounding, JAX initialization, and policy compilation. Sustained idle usage is
+not expected. The optional viewer performs only a low-rate file poll.</p>
+<h3>Worker exited</h3>
+<p>The Prolog error includes the worker log path. Common causes are:</p>
+<ul>
+<li>missing or unreadable ROM, symbol, or state paths;</li>
+<li>a checkpoint that is absent or incompatible with the run metadata;</li>
+<li>an unavailable requested JAX backend;</li>
+<li>missing ROCm device permissions;</li>
+<li>another real-ROM process racing PyBoy's cartridge-RAM sidecar.</li>
+</ul>
+<p>Avoid running the real-ROM save-state suite and an interactive session
+concurrently against the same ROM path.</p>
+<h3>An active session already exists</h3>
+<p>Close it before starting another:</p>
+<pre><code class="language-prolog">?- close.
+?- start('save_states/azle.gbc.state').
+</code></pre>
+<h2>Verbose end-to-end diagnostic</h2>
+<p>For schema/raw validation, viewer-isolation checks, timed combinations, and the
+independent supervisory Scryer round trip, use:</p>
+<pre><code class="language-bash">source scripts/activate_neurosymbolic.sh
+TERM=dumb scryer-prolog --no-add-history -f \
+  examples/neurosymbolic_manual_test.pl
+</code></pre>
+<p>Then:</p>
+<pre><code class="language-prolog">?- manual_help.
+?- manual_start(Session, Situation).
+</code></pre>
+<p>Always finish that diagnostic with:</p>
+<pre><code class="language-prolog">?- manual_close(Session).
+</code></pre>
+</body>
+</html>
