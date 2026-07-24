@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import ceil
+from math import ceil, isfinite
 from pathlib import Path
 from typing import Callable, Any
 
@@ -62,6 +62,7 @@ class ZeldaEnv(gym.Env if gym is not None else object):
         self.game = game
         self.render_mode = render_mode
         self.frame_skip = frame_skip
+        self.framerate = 0.0
         self.max_episode_steps = max_episode_steps
         self.reward_fn = reward_fn or default_progress_reward
         self.actions = actions
@@ -161,6 +162,15 @@ class ZeldaEnv(gym.Env if gym is not None else object):
         )
         self._previous_info = info
         return observation, 0.0, bool(terminated), bool(truncated), info
+
+    def set_framerate(self, frames_per_second: float) -> float:
+        """Set the wall-clock emulation limit; zero restores unlimited speed."""
+
+        framerate = float(frames_per_second)
+        if not isfinite(framerate) or framerate < 0:
+            raise ValueError("framerate must be zero or a finite positive number")
+        self.framerate = float(self.backend.set_framerate(framerate))
+        return self.framerate
 
     def render(self):
         return self.backend.screen_rgb()

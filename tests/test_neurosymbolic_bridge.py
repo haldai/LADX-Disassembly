@@ -29,6 +29,7 @@ class _FakeEnv(gym.Env):
             dtype=np.uint8,
         )
         self.state = empty_ladx_state(backend="fake")
+        self.framerate = 0.0
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -59,6 +60,13 @@ class _FakeEnv(gym.Env):
                 "manual_control": True,
             },
         }
+
+    def set_framerate(self, frames_per_second):
+        framerate = float(frames_per_second)
+        if not np.isfinite(framerate) or framerate < 0:
+            raise ValueError("framerate must be zero or a finite positive number")
+        self.framerate = framerate
+        return self.framerate
 
 
 class _FakePolicy:
@@ -179,6 +187,32 @@ def test_bridge_timed_button_control_records_a_successor_and_combination():
             bridge.press_buttons_json('["up","down"]', 50)
         with pytest.raises(ValueError, match="between 1 and 10000"):
             bridge.press_buttons_json('["up"]', 0)
+    finally:
+        bridge.close()
+
+
+def test_bridge_framerate_control_sets_queries_and_validates_limit():
+    bridge = ZeldaLogicInterface({"history_limit": 3}, env=_FakeEnv())
+    try:
+        assert json.loads(bridge.framerate_json()) == {
+            "framerate": 0.0,
+            "unlimited": True,
+        }
+        assert json.loads(bridge.set_framerate_json(60)) == {
+            "framerate": 60.0,
+            "unlimited": False,
+        }
+        bridge.reset_json()
+        assert json.loads(bridge.framerate_json()) == {
+            "framerate": 60.0,
+            "unlimited": False,
+        }
+        assert json.loads(bridge.set_framerate_json(0)) == {
+            "framerate": 0.0,
+            "unlimited": True,
+        }
+        with pytest.raises(ValueError, match="finite positive"):
+            bridge.set_framerate_json(-1)
     finally:
         bridge.close()
 

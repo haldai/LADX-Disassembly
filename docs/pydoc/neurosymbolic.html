@@ -236,6 +236,8 @@ the&nbsp;child&nbsp;process&nbsp;and&nbsp;communicate&nbsp;over&nbsp;newline-del
 
 <dl><dt><a name="EnvironmentProcess-control_interpretation_json"><strong>control_interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt></dl>
 
+<dl><dt><a name="EnvironmentProcess-framerate_json"><strong>framerate_json</strong></a>(self) -&gt; str</dt></dl>
+
 <dl><dt><a name="EnvironmentProcess-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt></dl>
 
 <dl><dt><a name="EnvironmentProcess-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt></dl>
@@ -251,6 +253,8 @@ the&nbsp;child&nbsp;process&nbsp;and&nbsp;communicate&nbsp;over&nbsp;newline-del
 <dl><dt><a name="EnvironmentProcess-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt></dl>
 
 <dl><dt><a name="EnvironmentProcess-schema_value_json"><strong>schema_value_json</strong></a>(self, path: str, situation: str = '') -&gt; str</dt></dl>
+
+<dl><dt><a name="EnvironmentProcess-set_framerate_json"><strong>set_framerate_json</strong></a>(self, frames_per_second: float) -&gt; str</dt></dl>
 
 <dl><dt><a name="EnvironmentProcess-show_frame_json"><strong>show_frame_json</strong></a>(self) -&gt; str</dt></dl>
 
@@ -559,7 +563,7 @@ classes&nbsp;in&nbsp;the&nbsp;first&nbsp;place&nbsp;with&nbsp;`class&nbsp;Foo[T]
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
 <td class="decor title-decor" colspan=2><span class="code"><a href="#SchemaV3Grounder">SchemaV3Grounder</a>(<br>
 &nbsp;&nbsp;&nbsp;&nbsp;*,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'A',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'A',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'A',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'A',&nbsp;'RIGHT'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'B',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'B',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'B',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'B',&nbsp;'RIGHT'}))),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;actions:&nbsp;tuple[ActionSpec,&nbsp;...]&nbsp;=&nbsp;(ActionSpec(name='NOOP',&nbsp;buttons=frozenset()),&nbsp;ActionSpec(name='UP',&nbsp;buttons=frozenset({'UP'})),&nbsp;ActionSpec(name='DOWN',&nbsp;buttons=frozenset({'DOWN'})),&nbsp;ActionSpec(name='LEFT',&nbsp;buttons=frozenset({'LEFT'})),&nbsp;ActionSpec(name='RIGHT',&nbsp;buttons=frozenset({'RIGHT'})),&nbsp;ActionSpec(name='A',&nbsp;buttons=frozenset({'A'})),&nbsp;ActionSpec(name='B',&nbsp;buttons=frozenset({'B'})),&nbsp;ActionSpec(name='START',&nbsp;buttons=frozenset({'START'})),&nbsp;ActionSpec(name='SELECT',&nbsp;buttons=frozenset({'SELECT'})),&nbsp;ActionSpec(name='UP_A',&nbsp;buttons=frozenset({'A',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_A',&nbsp;buttons=frozenset({'DOWN',&nbsp;'A'})),&nbsp;ActionSpec(name='LEFT_A',&nbsp;buttons=frozenset({'LEFT',&nbsp;'A'})),&nbsp;ActionSpec(name='RIGHT_A',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'A'})),&nbsp;ActionSpec(name='UP_B',&nbsp;buttons=frozenset({'B',&nbsp;'UP'})),&nbsp;ActionSpec(name='DOWN_B',&nbsp;buttons=frozenset({'B',&nbsp;'DOWN'})),&nbsp;ActionSpec(name='LEFT_B',&nbsp;buttons=frozenset({'B',&nbsp;'LEFT'})),&nbsp;ActionSpec(name='RIGHT_B',&nbsp;buttons=frozenset({'RIGHT',&nbsp;'B'}))),<br>
 &nbsp;&nbsp;&nbsp;&nbsp;include_raw:&nbsp;bool&nbsp;=&nbsp;True<br>
 )&nbsp;-&amp;gt;&nbsp;None<br>
 &nbsp;<br>
@@ -569,7 +573,7 @@ Construct&nbsp;deterministic&nbsp;finite&nbsp;domains&nbsp;and&nbsp;atoms&nbsp;f
 <dl><dt><a name="SchemaV3Grounder-__init__"><strong>__init__</strong></a>(
     self,
     *,
-    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'A', 'UP'})), ActionSpec(name='DOWN_A', buttons=frozenset({'A', 'DOWN'})), ActionSpec(name='LEFT_A', buttons=frozenset({'A', 'LEFT'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'A', 'RIGHT'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'B', 'RIGHT'}))),
+    actions: tuple[ActionSpec, ...] = (ActionSpec(name='NOOP', buttons=frozenset()), ActionSpec(name='UP', buttons=frozenset({'UP'})), ActionSpec(name='DOWN', buttons=frozenset({'DOWN'})), ActionSpec(name='LEFT', buttons=frozenset({'LEFT'})), ActionSpec(name='RIGHT', buttons=frozenset({'RIGHT'})), ActionSpec(name='A', buttons=frozenset({'A'})), ActionSpec(name='B', buttons=frozenset({'B'})), ActionSpec(name='START', buttons=frozenset({'START'})), ActionSpec(name='SELECT', buttons=frozenset({'SELECT'})), ActionSpec(name='UP_A', buttons=frozenset({'A', 'UP'})), ActionSpec(name='DOWN_A', buttons=frozenset({'DOWN', 'A'})), ActionSpec(name='LEFT_A', buttons=frozenset({'LEFT', 'A'})), ActionSpec(name='RIGHT_A', buttons=frozenset({'RIGHT', 'A'})), ActionSpec(name='UP_B', buttons=frozenset({'B', 'UP'})), ActionSpec(name='DOWN_B', buttons=frozenset({'B', 'DOWN'})), ActionSpec(name='LEFT_B', buttons=frozenset({'B', 'LEFT'})), ActionSpec(name='RIGHT_B', buttons=frozenset({'RIGHT', 'B'}))),
     include_raw: bool = True
 ) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
@@ -703,6 +707,8 @@ generic&nbsp;schema&nbsp;values,&nbsp;and&nbsp;raw&nbsp;tables&nbsp;remain&nbsp;
 converting&nbsp;thousands&nbsp;of&nbsp;JSON&nbsp;character&nbsp;lists&nbsp;into&nbsp;Scryer&nbsp;atoms&nbsp;on<br>
 every&nbsp;emulator&nbsp;frame&nbsp;is&nbsp;substantially&nbsp;more&nbsp;expensive&nbsp;than&nbsp;emulation.</span></dd></dl>
 
+<dl><dt><a name="ZeldaLogicInterface-framerate_json"><strong>framerate_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;current&nbsp;wall-clock&nbsp;emulation&nbsp;limit.</span></dd></dl>
+
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt><dd><span class="code">Load&nbsp;Dreamer&nbsp;weights&nbsp;for&nbsp;single-step&nbsp;control&nbsp;of&nbsp;this&nbsp;live&nbsp;session.</span></dd></dl>
@@ -722,6 +728,8 @@ session&nbsp;can&nbsp;issue&nbsp;combinations&nbsp;such&nbsp;as&nbsp;``["UP",&nb
 <dl><dt><a name="ZeldaLogicInterface-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt><dd><span class="code">Save&nbsp;the&nbsp;latest&nbsp;native&nbsp;RGB&nbsp;observation&nbsp;as&nbsp;a&nbsp;PNG.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-schema_value_json"><strong>schema_value_json</strong></a>(self, path: str, situation: str = '') -&gt; str</dt><dd><span class="code">Resolve&nbsp;one&nbsp;generic&nbsp;schema&nbsp;path&nbsp;without&nbsp;requiring&nbsp;a&nbsp;curated&nbsp;predicate.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-set_framerate_json"><strong>set_framerate_json</strong></a>(self, frames_per_second: float) -&gt; str</dt><dd><span class="code">Set&nbsp;the&nbsp;worker's&nbsp;wall-clock&nbsp;emulation&nbsp;limit&nbsp;in&nbsp;frames&nbsp;per&nbsp;second.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-show_frame_json"><strong>show_frame_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Launch&nbsp;or&nbsp;update&nbsp;the&nbsp;nonblocking&nbsp;isolated&nbsp;desktop&nbsp;viewer.</span></dd></dl>
 

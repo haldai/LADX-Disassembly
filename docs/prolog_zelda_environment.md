@@ -114,6 +114,8 @@ starting another.
 | `buttons.` | Print all control tokens and combination restrictions. |
 | `buttons(Buttons).` | Return the ordered control-token list. |
 | `press_button(Buttons, DurationMs).` | Apply one simultaneous button set and return its successor. |
+| `set_framerate(FramesPerSecond).` | Set the wall-clock emulation limit; zero means unlimited. |
+| `framerate(FramesPerSecond).` | Query the active limit; zero means unlimited. |
 | `load_policy(RunDir).` | Load the checkpoint selected by `RunDir/ckpt/latest`. |
 | `load_policy(RunDir, Checkpoint).` | Load a specific checkpoint directory. |
 | `load_policy(RunDir, Accelerator, Device).` | Load the latest checkpoint on an explicit backend/device. |
@@ -164,12 +166,40 @@ unknown buttons, and contradictory directions such as `[up, down]` or
 `[left, right]` fail before PyBoy advances.
 
 The duration must be from 1 through 10,000 milliseconds. It denotes emulated
-button-hold time. PyBoy advances the smallest covering number of 60 Hz frames
-as fast as it can; the predicate does not deliberately sleep for that amount
-of wall-clock time. All buttons are released in a cleanup boundary.
+button-hold time. PyBoy advances the smallest covering number of 60 Hz frames.
+The default `set_framerate(0)` runs those frames as fast as possible; a positive
+limit paces them against wall-clock time. All buttons are released in a cleanup
+boundary.
 
 Each successful call creates exactly one immutable successor and prints its
 reward, termination flags, room, position, and health.
+
+## Framerate control
+
+The detached worker starts in unlimited mode, matching the previous headless
+behavior:
+
+```prolog
+?- framerate(FPS).
+   FPS = 0.0.
+```
+
+Set a positive emulated-frames-per-second limit when real-time or slow-motion
+pacing is useful:
+
+```prolog
+?- set_framerate(60).  % approximately real time
+?- set_framerate(30).  % approximately half speed
+?- set_framerate(120). % approximately double speed
+?- set_framerate(0).   % unlimited again
+```
+
+The limit applies to later `press_button/2`, `policy_step/0`, and low-level
+steps, persists across `reset/0`, and changes only wall-clock pacing. The Game
+Boy still advances at its fixed 60 emulated frames per second, so button
+durations, frame counts, logical situations, rewards, and policy `frame_skip`
+remain unchanged. This setting also does not change the detached viewer's poll
+interval.
 
 ## Viewer
 

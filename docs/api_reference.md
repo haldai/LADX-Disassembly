@@ -144,6 +144,7 @@ from neurosymbolic import ZeldaLogicInterface
 bridge = ZeldaLogicInterface({"state_path": "save_states/azle.gbc.state"})
 try:
     reset = bridge.reset_json(seed=0)
+    pacing = bridge.set_framerate_json(60)
     controlled = bridge.press_buttons_json('["UP","A"]', 100)
     policy = bridge.load_policy_json(
         '{"run_dir":"runs/my-run","accelerator":"auto"}'
@@ -162,6 +163,11 @@ time-limit, history-limit, and raw-data fields. Unknown keys fail immediately.
 The full interpretation and state snapshots are bounded by `history_limit`;
 expired identifiers raise `KeyError` rather than aliasing mutable current
 state.
+
+`set_framerate_json` limits wall-clock emulation pacing in frames per second;
+zero restores the unlimited headless default. `framerate_json` reports the
+active limit. Pacing persists across reset without changing the fixed 60 Hz
+emulated timeline, timed controls, or policy frame skip.
 
 `load_policy_json` lazily restores a Dreamer checkpoint into the bridge
 process. `policy_step_json` encodes the current live frame/state with the
@@ -346,6 +352,13 @@ Resolves the discrete action, presses its buttons, advances `frame_skip` frames,
 ```
 
 The base environment terminates on zero player health. Task wrappers can replace or extend terminal logic.
+
+### `set_framerate(frames_per_second)`
+
+Sets PyBoy's wall-clock emulation limit. Zero selects unlimited execution; a
+positive finite value requests that many emulated frames per wall-clock
+second. The setting affects later frame advancement but does not change
+`frame_skip` or the fixed 60 Hz emulated timeline.
 
 ### `info` contract
 

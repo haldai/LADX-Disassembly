@@ -140,6 +140,12 @@ class EnvironmentProcess:
     def press_buttons_json(self, buttons_json: str, duration_ms: int) -> str:
         return self._request("press_buttons_json", buttons_json, int(duration_ms))
 
+    def set_framerate_json(self, frames_per_second: float) -> str:
+        return self._request("set_framerate_json", float(frames_per_second))
+
+    def framerate_json(self) -> str:
+        return self._request("framerate_json")
+
     def load_policy_json(self, policy_config_json: str) -> str:
         return self._request("load_policy_json", policy_config_json)
 

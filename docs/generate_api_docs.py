@@ -166,7 +166,8 @@ def rewrite_html_reference_links(output: Path) -> None:
     source = output.read_text(encoding="utf-8")
     for markdown_name, html_name in HTML_REFERENCE_LINKS.items():
         source = source.replace(f'href="{markdown_name}"', f'href="{html_name}"')
-    output.write_text(source, encoding="utf-8")
+    normalized = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
+    output.write_text(normalized, encoding="utf-8")
 
 
 def run_md2html(source: Path, output: Path, title: str) -> None:
@@ -191,6 +192,15 @@ def run_md2html(source: Path, output: Path, title: str) -> None:
         check=True,
     )
     rewrite_html_reference_links(output)
+
+
+def run_companion_html(source: Path, output: Path, title: str) -> None:
+    """Build companion HTML with stable md2html styling when available."""
+
+    if shutil.which("md2html") is not None:
+        run_md2html(source, output, title)
+    else:
+        run_pandoc(source, output, title, "--embed-resources")
 
 
 def main() -> int:
@@ -220,23 +230,20 @@ def main() -> int:
             "--variable=linkcolor:blue",
             "--variable=urlcolor:blue",
         )
-        run_pandoc(
+        run_companion_html(
             PROLOG_MANUAL_SOURCE,
             PROLOG_MANUAL_HTML_OUTPUT,
             "Prolog Zelda Environment Manual",
-            "--embed-resources",
         )
-        run_pandoc(
+        run_companion_html(
             PROLOG_REFERENCE_SOURCE,
             PROLOG_REFERENCE_HTML_OUTPUT,
             "Prolog Zelda Predicate Reference",
-            "--embed-resources",
         )
-        run_pandoc(
+        run_companion_html(
             NEURO_PREDICATE_TEMPLATE_SOURCE,
             NEURO_PREDICATE_TEMPLATE_HTML_OUTPUT,
             "Neuro-Symbolic Predicate Development Template",
-            "--embed-resources",
         )
     else:
         if not HTML_OUTPUT.exists() or not PDF_OUTPUT.exists():

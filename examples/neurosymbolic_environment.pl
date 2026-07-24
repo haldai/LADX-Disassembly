@@ -20,6 +20,7 @@ The high-level session is deliberately small:
 ?- start('save_states/azle.gbc.state').
 ?- buttons.
 ?- help(press_button/2).
+?- set_framerate(60).
 ?- press_button([noop], 50).
 ?- press_button([up, a], 100).
 ?- load_policy('/path/to/run').
@@ -206,6 +207,24 @@ press_button(Buttons, DurationMs) :-
     print_situation(Session, Situation),
     !.
 
+%% set_framerate(+FramesPerSecond) is det.
+%
+% Limit wall-clock emulation speed. Zero restores the headless default of
+% unlimited execution; positive values target that many emulated FPS.
+set_framerate(FramesPerSecond) :-
+    active_session(Session),
+    zelda_set_framerate(Session, FramesPerSecond, Status),
+    format("Framerate=~q~n", [Status]),
+    !.
+
+%% framerate(-FramesPerSecond) is det.
+%
+% Return zero for unlimited execution or the active positive FPS limit.
+framerate(FramesPerSecond) :-
+    active_session(Session),
+    zelda_framerate(Session, FramesPerSecond),
+    !.
+
 %% reset is det.
 %
 % Reset the active worker to the saved state supplied to start/1.
@@ -333,6 +352,21 @@ predicate_manual(
         "press_button([up], 50).",
         "press_button([up, a], 100)."
     ]
+).
+predicate_manual(
+    set_framerate/1,
+    "set_framerate(+FramesPerSecond) is det.",
+    "Limit wall-clock emulation speed in FPS; zero restores unlimited execution.",
+    [
+        "set_framerate(60).",
+        "set_framerate(0)."
+    ]
+).
+predicate_manual(
+    framerate/1,
+    "framerate(-FramesPerSecond) is det.",
+    "Return zero for unlimited execution or the active positive FPS limit.",
+    ["framerate(FramesPerSecond)."]
 ).
 predicate_manual(
     load_policy/1,

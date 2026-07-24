@@ -43,6 +43,24 @@ run_prolog_environment_reference :-
         ),
         press_button_manual
     ),
+    must(
+        predicate_manual(
+            set_framerate/1,
+            "set_framerate(+FramesPerSecond) is det.",
+            _,
+            _
+        ),
+        set_framerate_manual
+    ),
+    must(
+        predicate_manual(
+            framerate/1,
+            "framerate(-FramesPerSecond) is det.",
+            _,
+            _
+        ),
+        framerate_manual
+    ),
     must(help(press_button/2), interactive_help),
     format("Prolog Zelda prompt reference test passed.~n", []).
 

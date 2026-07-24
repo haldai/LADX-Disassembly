@@ -154,6 +154,8 @@ generic&nbsp;schema&nbsp;values,&nbsp;and&nbsp;raw&nbsp;tables&nbsp;remain&nbsp;
 converting&nbsp;thousands&nbsp;of&nbsp;JSON&nbsp;character&nbsp;lists&nbsp;into&nbsp;Scryer&nbsp;atoms&nbsp;on<br>
 every&nbsp;emulator&nbsp;frame&nbsp;is&nbsp;substantially&nbsp;more&nbsp;expensive&nbsp;than&nbsp;emulation.</span></dd></dl>
 
+<dl><dt><a name="ZeldaLogicInterface-framerate_json"><strong>framerate_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;current&nbsp;wall-clock&nbsp;emulation&nbsp;limit.</span></dd></dl>
+
 <dl><dt><a name="ZeldaLogicInterface-interpretation_json"><strong>interpretation_json</strong></a>(self, situation: str = '') -&gt; str</dt><dd><span class="code">Return&nbsp;the&nbsp;typed&nbsp;domain&nbsp;and&nbsp;all&nbsp;grounded&nbsp;atoms&nbsp;for&nbsp;one&nbsp;situation.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-load_policy_json"><strong>load_policy_json</strong></a>(self, policy_config_json: str) -&gt; str</dt><dd><span class="code">Load&nbsp;Dreamer&nbsp;weights&nbsp;for&nbsp;single-step&nbsp;control&nbsp;of&nbsp;this&nbsp;live&nbsp;session.</span></dd></dl>
@@ -173,6 +175,8 @@ session&nbsp;can&nbsp;issue&nbsp;combinations&nbsp;such&nbsp;as&nbsp;``["UP",&nb
 <dl><dt><a name="ZeldaLogicInterface-save_frame"><strong>save_frame</strong></a>(self, path: str) -&gt; str</dt><dd><span class="code">Save&nbsp;the&nbsp;latest&nbsp;native&nbsp;RGB&nbsp;observation&nbsp;as&nbsp;a&nbsp;PNG.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-schema_value_json"><strong>schema_value_json</strong></a>(self, path: str, situation: str = '') -&gt; str</dt><dd><span class="code">Resolve&nbsp;one&nbsp;generic&nbsp;schema&nbsp;path&nbsp;without&nbsp;requiring&nbsp;a&nbsp;curated&nbsp;predicate.</span></dd></dl>
+
+<dl><dt><a name="ZeldaLogicInterface-set_framerate_json"><strong>set_framerate_json</strong></a>(self, frames_per_second: float) -&gt; str</dt><dd><span class="code">Set&nbsp;the&nbsp;worker's&nbsp;wall-clock&nbsp;emulation&nbsp;limit&nbsp;in&nbsp;frames&nbsp;per&nbsp;second.</span></dd></dl>
 
 <dl><dt><a name="ZeldaLogicInterface-show_frame_json"><strong>show_frame_json</strong></a>(self) -&gt; str</dt><dd><span class="code">Launch&nbsp;or&nbsp;update&nbsp;the&nbsp;nonblocking&nbsp;isolated&nbsp;desktop&nbsp;viewer.</span></dd></dl>
 

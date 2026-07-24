@@ -167,8 +167,8 @@ live successor projection.
 ```
 
 `DurationMs` must be from 1 through 10,000. The worker converts it to the
-smallest covering number of 60 Hz frames and advances those frames without a
-wall-clock sleep.
+smallest covering number of 60 Hz frames. Frames run without a wall-clock
+limit by default; `set_framerate/1` can pace them.
 
 `[noop]` explicitly advances those frames with no physical button held and is
 equivalent to the empty set `[]`. It cannot be combined with another token.
@@ -183,6 +183,35 @@ The call rejects:
 
 Validation happens before PyBoy advances. Buttons are released in a cleanup
 boundary even if frame advancement fails.
+
+## Framerate control
+
+### `set_framerate(+FramesPerSecond)` is det
+
+Sets the detached worker's wall-clock emulation limit:
+
+```prolog
+?- set_framerate(60).
+Framerate=pairs([string("framerate")-number(60.0),string("unlimited")-boolean(false)])
+```
+
+Zero restores unlimited execution. A positive finite value requests that many
+emulated frames per wall-clock second: `60` is approximately real time, `30`
+is half speed, and `120` is double speed. Negative and non-finite values are
+rejected before changing the active limit.
+
+The setting persists across `reset/0` and affects later manual, policy, and
+low-level steps. It does not change the fixed 60 Hz emulated timeline,
+`DurationMs` conversion, policy `frame_skip`, logical state, or viewer polling.
+
+### `framerate(-FramesPerSecond)` is det
+
+Returns the active positive FPS limit, or `0.0` when execution is unlimited:
+
+```prolog
+?- framerate(FPS).
+   FPS = 60.0.
+```
 
 ## Policy control
 
@@ -275,6 +304,8 @@ execution. Backtracking never repeats an action.
 | `zelda_reset(+Session, +Seed, -Situation)` | `det` | Reset and import the live projection. |
 | `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | `det` | Apply one discrete action. |
 | `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | `det` | Apply one timed simultaneous set. |
+| `zelda_set_framerate(+Session, +FramesPerSecond, -Status)` | `det` | Set wall-clock emulation pacing; zero is unlimited. |
+| `zelda_framerate(+Session, -FramesPerSecond)` | `det` | Query the active FPS limit. |
 | `zelda_load_policy(+Session, +RunDir, -Status)` | `det` | Load latest policy with `auto`. |
 | `zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)` | `det` | Load an explicit checkpoint with `auto`. |
 | `zelda_load_policy_json(+Session, +ConfigJson, -Status)` | `det` | Advanced policy configuration. |

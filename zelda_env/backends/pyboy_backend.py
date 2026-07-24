@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from io import BytesIO
+from math import isfinite
 from pathlib import Path
-from typing import Iterable
+import time
 
 
 class PyBoyBackend:
@@ -44,6 +45,8 @@ class PyBoyBackend:
             kwargs["cgb"] = cgb
         self.pyboy = PyBoy(str(rom_path), **kwargs)
         self._pressed: set[str] = set()
+        self._framerate = 0.0
+        self._next_frame_deadline: float | None = None
 
     def reset(self) -> None:
         self.release_all()
@@ -64,8 +67,43 @@ class PyBoyBackend:
         self._pressed.clear()
 
     def advance(self, frames: int) -> None:
+        if self._framerate <= 0:
+            for _ in range(frames):
+                self.pyboy.tick()
+            self._next_frame_deadline = None
+            return
+
+        interval = 1.0 / self._framerate
+        deadline = self._next_frame_deadline
+        now = time.monotonic()
+        if deadline is None or deadline < now - interval:
+            deadline = now
         for _ in range(frames):
             self.pyboy.tick()
+            assert deadline is not None
+            deadline += interval
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(remaining)
+            elif remaining < -interval:
+                deadline = time.monotonic()
+        self._next_frame_deadline = deadline
+
+    def set_framerate(self, frames_per_second: float) -> float:
+        """Pace frame advancement precisely; zero means unlimited."""
+
+        framerate = float(frames_per_second)
+        if not isfinite(framerate) or framerate < 0:
+            raise ValueError("framerate must be zero or a finite positive number")
+        # The null window is normally unlimited. Keep PyBoy's integer speed
+        # limiter disabled so fractional and non-60-multiple FPS values can be
+        # paced accurately by the monotonic deadline in advance().
+        self.pyboy.set_emulation_speed(0)
+        self._framerate = framerate
+        self._next_frame_deadline = (
+            time.monotonic() if framerate > 0 else None
+        )
+        return self._framerate
 
     def read_u8(self, address: int) -> int:
         return int(self.pyboy.memory[address]) & 0xFF
@@ -101,4 +139,3 @@ class PyBoyBackend:
             return self._BUTTON_MAP[button]
         except KeyError as exc:
             raise ValueError(f"Unsupported Game Boy button: {button}") from exc
-

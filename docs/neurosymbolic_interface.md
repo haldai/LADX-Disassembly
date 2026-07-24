@@ -357,6 +357,8 @@ already parsed by Scryer:
 | `reset_json(seed=-1)` | Reset and compact successor metadata. |
 | `step_json(action)` | One action and compact successor metadata. |
 | `press_buttons_json(buttons_json, duration_ms)` | Timed simultaneous buttons and compact successor metadata. |
+| `set_framerate_json(frames_per_second)` | Set wall-clock pacing; zero is unlimited. |
+| `framerate_json()` | Return the active FPS limit and unlimited flag. |
 | `load_policy_json(config_json)` | Restore a Dreamer run/checkpoint for this live session. |
 | `policy_status_json()` | Loaded checkpoint, input mode, action count, and accelerator. |
 | `policy_step_json()` | Select, translate, and apply one recurrent policy action. |
@@ -397,6 +399,8 @@ The runtime API is:
 | `zelda_reset(+Session, +Seed, -Situation)` | Reset and import its live projection. |
 | `zelda_step(+Session, +Action, -Situation, -Reward, -Terminated, -Truncated)` | Step exactly once and import the live successor projection. |
 | `zelda_press_buttons(+Session, +Buttons, +DurationMs, -Situation, -Reward, -Terminated, -Truncated)` | Press a validated simultaneous key set for 1–10,000 ms and import the live successor projection. |
+| `zelda_set_framerate(+Session, +FramesPerSecond, -Status)` | Set wall-clock emulation pacing; zero is unlimited. |
+| `zelda_framerate(+Session, -FramesPerSecond)` | Query the active FPS limit. |
 | `zelda_load_policy(+Session, +RunDir, -Status)` | Load the checkpoint named by `ckpt/latest`. |
 | `zelda_load_policy(+Session, +RunDir, +Checkpoint, -Status)` | Load an explicit checkpoint directory. |
 | `zelda_load_policy_json(+Session, +ConfigJson, -Status)` | Advanced loader with accelerator/device/input-mode fields. |

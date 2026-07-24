@@ -266,6 +266,36 @@ class ZeldaLogicInterface:
             truncated=bool(truncated),
         )
 
+    def set_framerate_json(self, frames_per_second: float) -> str:
+        """Set the worker's wall-clock emulation limit in frames per second."""
+
+        self._ensure_open()
+        base_env = self.env.unwrapped
+        set_framerate = getattr(base_env, "set_framerate", None)
+        if not callable(set_framerate):
+            raise RuntimeError(
+                "The wrapped environment does not support framerate control"
+            )
+        framerate = float(set_framerate(float(frames_per_second)))
+        return _json(
+            {
+                "framerate": framerate,
+                "unlimited": framerate == 0.0,
+            }
+        )
+
+    def framerate_json(self) -> str:
+        """Return the current wall-clock emulation limit."""
+
+        self._ensure_open()
+        framerate = float(getattr(self.env.unwrapped, "framerate", 0.0))
+        return _json(
+            {
+                "framerate": framerate,
+                "unlimited": framerate == 0.0,
+            }
+        )
+
     def state_json(self, situation: str = "") -> str:
         """Return the complete canonical schema state for one situation."""
 

@@ -28,6 +28,19 @@ run :-
 
 check_session(Session) :-
     must(zelda_reset(Session, 0, First), reset),
+    must(zelda_framerate(Session, 0.0), default_unlimited_framerate),
+    must(
+        zelda_set_framerate(
+            Session,
+            120,
+            pairs([
+                string("framerate")-number(120.0),
+                string("unlimited")-boolean(false)
+            ])
+        ),
+        set_framerate
+    ),
+    must(zelda_framerate(Session, 120.0), query_framerate),
     must(
         zelda_worker_status(Session, pairs([
             string("log_path")-string(_),

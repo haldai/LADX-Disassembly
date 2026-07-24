@@ -20,6 +20,14 @@ def test_environment_process_owns_pyboy_in_a_detached_session():
         assert status["session_id"] == worker_pid
 
         first = json.loads(client.reset_json())
+        assert json.loads(client.framerate_json()) == {
+            "framerate": 0.0,
+            "unlimited": True,
+        }
+        assert json.loads(client.set_framerate_json(120)) == {
+            "framerate": 120.0,
+            "unlimited": False,
+        }
         nooped = json.loads(client.press_buttons_json('["noop"]', 50))
         second = json.loads(client.press_buttons_json('["up","a"]', 100))
         control = json.loads(
@@ -30,6 +38,7 @@ def test_environment_process_owns_pyboy_in_a_detached_session():
         assert nooped["reward"] == 0.0
         assert second["situation"] != nooped["situation"]
         assert second["reward"] == 0.0
+        assert json.loads(client.framerate_json())["framerate"] == 120.0
         assert control["domain"] == []
         assert any(
             atom["predicate"] == "player_position"

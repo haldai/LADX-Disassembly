@@ -3,6 +3,8 @@
     zelda_reset/3,
     zelda_step/6,
     zelda_press_buttons/7,
+    zelda_set_framerate/3,
+    zelda_framerate/2,
     zelda_load_policy/3,
     zelda_load_policy/4,
     zelda_load_policy_json/3,
@@ -218,6 +220,44 @@ zelda_press_buttons(
         Interpretation
     ),
     !.
+
+%% zelda_set_framerate(+Session, +FramesPerSecond, -Status)
+%
+% Limit PyBoy's wall-clock emulation rate. Zero selects unlimited execution;
+% a positive number targets that many emulated frames per wall-clock second.
+zelda_set_framerate(Session, FramesPerSecond, Status) :-
+    framerate_target(FramesPerSecond, Target),
+    session_object(Session, Object),
+    py_from_float(Target, TargetHandle),
+    with_py(TargetHandle, python_json_call1(
+        Object,
+        "set_framerate_json",
+        TargetHandle,
+        Status
+    )),
+    !.
+
+%% zelda_framerate(+Session, -FramesPerSecond)
+%
+% Return zero for unlimited execution or the active positive FPS limit.
+zelda_framerate(Session, FramesPerSecond) :-
+    session_object(Session, Object),
+    python_json_call0(Object, "framerate_json", Status),
+    json_field(framerate, Status, number(FramesPerSecond)),
+    !.
+
+framerate_target(FramesPerSecond, Target) :-
+    ( number(FramesPerSecond) ->
+        true
+    ; throw(error(type_error(number, FramesPerSecond), zelda_set_framerate/3))
+    ),
+    ( FramesPerSecond >= 0 ->
+        Target is FramesPerSecond * 1.0
+    ; throw(error(
+        domain_error(not_less_than_zero, FramesPerSecond),
+        zelda_set_framerate/3
+      ))
+    ).
 
 %% zelda_load_policy(+Session, +RunDir, -Status)
 %

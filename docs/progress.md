@@ -745,3 +745,25 @@ advanced three 60 Hz frames for 50 ms, retained Link's position and health,
 returned zero reward, and closed with zero live ScryNeuro handles. Regenerated
 46 pydoc pages and the linked Prolog HTML manuals; the existing API PDF was
 retained because Pandoc was unavailable.
+
+## 2026-07-24 — Prolog framerate control
+
+- Added prompt `set_framerate/1` and `framerate/1` controls plus matching
+  low-level Prolog, detached-worker, bridge, environment, and PyBoy backend
+  APIs.
+- Preserved unlimited headless execution as the default. Zero restores
+  unlimited speed; positive FPS values pace later manual, policy, and
+  low-level steps against wall-clock time and persist across reset.
+- Kept the Game Boy's fixed 60 Hz emulated timeline, timed-button frame
+  conversion, policy `frame_skip`, logical successors, rewards, and detached
+  viewer polling independent of the pacing limit.
+
+Validation passed all 137 Python tests; the Zelda language, supervisor,
+neuro-predicate, prompt-reference, manual-control, and real-ROM Prolog suites;
+and a literal high-level
+`start(...), set_framerate(120), framerate(120.0), reset, close` session with
+zero live handles. A real-ROM 100 ms no-op measured 0.221 seconds at 30 FPS,
+0.059 seconds at 120 FPS, and 0.010 seconds unlimited. Regenerated all 46
+pydoc pages, the narrative API HTML/PDF, and the linked Prolog HTML manuals.
+Extended generated-HTML whitespace normalization so the documentation build
+remains compatible with `git diff --check`.
